@@ -62,7 +62,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold truncate">多益解密｜訂單管理：處理與配送</h1>
-          <p class="text-xs text-slate-400 truncate">69 張 KK 音標有聲卡 · 記憶曲線複習</p>
+          <p class="text-xs text-slate-400 truncate">109 張 KK 音標有聲卡 · 記憶曲線複習</p>
         </div>
       </div>
 
@@ -272,10 +272,16 @@
                 <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
               </div>
 
-              <!-- Synonyms / Related Words with Chinese -->
-              <div id="backSynonymsWrap" class="mb-3">
-                <span class="text-xs font-semibold text-emerald-400 block mb-1.5">同義 / 相關字（附中文解釋，點擊發音）</span>
-                <div id="backSynonyms" class="flex flex-wrap gap-1.5"></div>
+              <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
+              <div id="backSynonymsWrap" class="mb-3 space-y-2.5">
+                <div id="backSynonymsPdfWrap" class="hidden">
+                  <span class="text-xs font-semibold text-emerald-400 block mb-1.5">📘 講義同義／相關字（多益解密）</span>
+                  <div id="backSynonymsPdf" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="backSynonymsSupWrap" class="hidden">
+                  <span class="text-xs font-semibold text-sky-300 block mb-1.5">💡 補充同義／相關字（延伸詞彙）</span>
+                  <div id="backSynonymsSup" class="flex flex-wrap gap-1.5"></div>
+                </div>
               </div>
 
               <!-- TOEIC Tip -->
@@ -406,7 +412,7 @@
         <div>
           <label for="selectLoopScope" class="block font-bold text-slate-700 mb-1">1. 選擇要朗讀的單字範圍</label>
           <select id="selectLoopScope" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="all">所有單字卡 (69 張)</option>
+            <option value="all">所有單字卡 (109 張)</option>
             <option value="starred">⭐ 我自選的單字卡</option>
             <option value="unmastered">尚不熟的單字卡（未真正掌握）</option>
             <option value="suggested">🔥 建議複習／易忘單字卡（到期或曾忘記）</option>
@@ -564,7 +570,7 @@
         meaning: '訂單編號',
         exampleEn: "I'm calling about order number 48291 placed last week.",
         exampleZh: '我來電是想詢問上週下單的 48291 號訂單。',
-        synonyms: [{ en: 'purchase order', zh: '採購單' }, { en: 'reference number', zh: '查詢編號' }],
+        synonyms: [{ en: 'purchase order', zh: '採購單', fromPdf: true }, { en: 'reference number', zh: '查詢編號', fromPdf: false }],
         tip: 'S（情況說明）開頭最常出現的關鍵號碼，多益 Part 3 開場必考。'
       },
       {
@@ -573,7 +579,7 @@
         meaning: '發票；請款單',
         exampleEn: 'We will send you an updated invoice once the fee is waived.',
         exampleZh: '費用免除後，我們會寄給您更新後的發票。',
-        synonyms: [{ en: 'bill', zh: '帳單' }, { en: 'statement', zh: '對帳單' }],
+        synonyms: [{ en: 'bill', zh: '帳單', fromPdf: false }, { en: 'statement', zh: '對帳單', fromPdf: false }],
         tip: '注意與 receipt（已付款收據）區分，invoice 常指請款或結帳用的發票。'
       },
       {
@@ -582,7 +588,7 @@
         meaning: '追蹤號碼；包裹查詢碼',
         exampleEn: 'The tracking number shows that your parcel is currently in transit.',
         exampleZh: '追蹤號碼顯示您的包裹目前正在運送中。',
-        synonyms: [{ en: 'tracking status', zh: '追蹤狀態' }, { en: 'shipment ID', zh: '貨件編號' }],
+        synonyms: [{ en: 'tracking status', zh: '追蹤狀態', fromPdf: true }, { en: 'shipment ID', zh: '貨件編號', fromPdf: false }],
         tip: '與 order number 並列為訂單管理的「2 個關鍵號碼」。'
       },
       {
@@ -591,7 +597,7 @@
         meaning: '採購單',
         exampleEn: 'Please attach the purchase order before we process the shipment.',
         exampleZh: '在我們處理出貨前，請先附上採購單。',
-        synonyms: [{ en: 'order', zh: '訂單' }, { en: 'transaction', zh: '交易' }],
+        synonyms: [{ en: 'order', zh: '訂單', fromPdf: true }, { en: 'transaction', zh: '交易', fromPdf: true }],
         tip: '商務採購常見縮寫為 PO，Part 7 表格題常出現。'
       },
       {
@@ -600,7 +606,7 @@
         meaning: '追蹤狀態',
         exampleEn: 'Let me check the tracking status of your order in our system.',
         exampleZh: '讓我在系統中幫您確認訂單的追蹤狀態。',
-        synonyms: [{ en: 'order status', zh: '訂單狀態' }, { en: 'delivery progress', zh: '配送進度' }],
+        synonyms: [{ en: 'order status', zh: '訂單狀態', fromPdf: true }, { en: 'delivery progress', zh: '配送進度', fromPdf: false }],
         tip: 'S 階段確認訂單現況的核心指標之一。'
       },
       {
@@ -609,7 +615,7 @@
         meaning: '調出（電腦資料、訂單紀錄）',
         exampleEn: 'Let me pull up your order and verify the shipping address.',
         exampleZh: '讓我調出您的訂單並核對送貨地址。',
-        synonyms: [{ en: 'look up', zh: '查詢' }, { en: 'retrieve', zh: '擷取調閱' }],
+        synonyms: [{ en: 'look up', zh: '查詢', fromPdf: false }, { en: 'retrieve', zh: '擷取調閱', fromPdf: false }],
         tip: '客服常用語 Let me pull up your order...，聽到即表示客服正在系統查詢。'
       },
       {
@@ -618,7 +624,7 @@
         meaning: '送達日期',
         exampleEn: "What's the expected delivery date for our bulk order?",
         exampleZh: '我們這筆大量訂單的預計送達日期是什麼時候？',
-        synonyms: [{ en: 'arrival date', zh: '抵達日期' }, { en: 'new timeline', zh: '新時程' }],
+        synonyms: [{ en: 'arrival date', zh: '抵達日期', fromPdf: false }, { en: 'new timeline', zh: '新時程', fromPdf: true }],
         tip: 'T（任務確認）常問預計日期，需留意回答中的時間標記如 by Thursday。'
       },
       {
@@ -627,7 +633,7 @@
         meaning: '運送方式',
         exampleEn: 'We can upgrade your shipping method to express delivery.',
         exampleZh: '我們可以將您的運送方式升級為快遞服務。',
-        synonyms: [{ en: 'delivery option', zh: '配送選項' }, { en: 'carrier service', zh: '貨運服務' }],
+        synonyms: [{ en: 'delivery option', zh: '配送選項', fromPdf: true }, { en: 'carrier service', zh: '貨運服務', fromPdf: false }],
         tip: '常見三種配送選項：Standard（標準）/ Express（快遞）/ Bulk（批發）。'
       },
       {
@@ -636,7 +642,7 @@
         meaning: '大量訂單；批發訂單',
         exampleEn: 'A bulk order of more than 500 units requires special arrangement.',
         exampleZh: '超過 500 件的大量訂單需要特別安排配送。',
-        synonyms: [{ en: 'wholesale order', zh: '批發訂單' }, { en: 'large-volume order', zh: '大宗訂單' }],
+        synonyms: [{ en: 'wholesale order', zh: '批發訂單', fromPdf: false }, { en: 'large-volume order', zh: '大宗訂單', fromPdf: false }],
         tip: 'PDF 必考數字：500 units 為大量/批發訂單門檻！'
       },
       {
@@ -645,7 +651,7 @@
         meaning: '批發部門',
         exampleEn: 'Our wholesale division will handle your order of 600 units.',
         exampleZh: '我們的批發部門將會處理您 600 件的訂單。',
-        synonyms: [{ en: 'commercial customers', zh: '商業客戶（對應客群）' }, { en: 'business sales team', zh: '企業銷售團隊' }],
+        synonyms: [{ en: 'commercial customers', zh: '商業客戶（對應客群）', fromPdf: true }, { en: 'business sales team', zh: '企業銷售團隊', fromPdf: false }],
         tip: 'Part 4 開頭身分識別常見詞，Part 7 也常與 commercial customers 互相對應。'
       },
       {
@@ -654,7 +660,7 @@
         meaning: '時效性的；對時間敏感的',
         exampleEn: 'Because this is a time-sensitive order, we recommend express delivery.',
         exampleZh: '因為這是時效性訂單，我們建議使用快遞服務。',
-        synonyms: [{ en: 'urgent', zh: '緊急的' }, { en: 'high-priority', zh: '高優先順序的' }],
+        synonyms: [{ en: 'urgent', zh: '緊急的', fromPdf: true }, { en: 'high-priority', zh: '高優先順序的', fromPdf: false }],
         tip: 'T 階段需求類型之一，對應「需加急」或「快遞 $20」考點。'
       },
       {
@@ -663,7 +669,7 @@
         meaning: '注重成本的；精打細算的',
         exampleEn: 'Cost-conscious clients usually choose free standard shipping on orders over $1,000.',
         exampleZh: '注重成本的客戶通常會選擇訂單滿 1,000 美元免運的標準配送。',
-        synonyms: [{ en: 'budget-minded', zh: '考量預算的' }, { en: 'economical', zh: '經濟實惠的' }],
+        synonyms: [{ en: 'budget-minded', zh: '考量預算的', fromPdf: false }, { en: 'economical', zh: '經濟實惠的', fromPdf: false }],
         tip: '看到 cost-conscious 可聯想「滿 $1,000 免運」或「免除額外費用」。'
       },
       {
@@ -672,7 +678,7 @@
         meaning: '安排配送',
         exampleEn: 'I can arrange a different delivery option for you right away.',
         exampleZh: '我可以馬上為您安排不同的配送選項。',
-        synonyms: [{ en: 'schedule delivery', zh: '排定配送時間' }, { en: 'coordinate shipping', zh: '協調出貨' }],
+        synonyms: [{ en: 'schedule delivery', zh: '排定配送時間', fromPdf: false }, { en: 'coordinate shipping', zh: '協調出貨', fromPdf: false }],
         tip: 'A（採取行動）高頻動詞，聽到 I can arrange... 通常是解決方案題答案。'
       },
       {
@@ -681,7 +687,7 @@
         meaning: '處理訂單',
         exampleEn: 'Let me process that order for you immediately.',
         exampleZh: '讓我立刻為您處理那筆訂單。',
-        synonyms: [{ en: 'handle', zh: '處理' }, { en: 'deal with', zh: '應對處理' }],
+        synonyms: [{ en: 'handle', zh: '處理', fromPdf: true }, { en: 'deal with', zh: '應對處理', fromPdf: true }],
         tip: 'process 作動詞重音在第一音節，訂單處理通常需 2–4 小時。'
       },
       {
@@ -690,7 +696,7 @@
         meaning: '加速出貨；加急運送',
         exampleEn: "I'll expedite your shipment so it arrives by Thursday.",
         exampleZh: '我會加速您的出貨，讓它在週四前送達。',
-        synonyms: [{ en: 'rush processing', zh: '急件處理' }, { en: 'speed up', zh: '加快速度' }],
+        synonyms: [{ en: 'rush processing', zh: '急件處理', fromPdf: true }, { en: 'speed up', zh: '加快速度', fromPdf: false }],
         tip: '多益高頻高階動詞 expedite（加速），常見於延遲補償情境。'
       },
       {
@@ -699,7 +705,7 @@
         meaning: '免除費用',
         exampleEn: "We'll waive the additional fee since the delay was on our end.",
         exampleZh: '因為延誤是我方造成的，我們將免除額外費用。',
-        synonyms: [{ en: 'no additional fee', zh: '無額外費用' }, { en: 'drop the charge', zh: '取消收費' }],
+        synonyms: [{ en: 'no additional fee', zh: '無額外費用', fromPdf: true }, { en: 'drop the charge', zh: '取消收費', fromPdf: false }],
         tip: 'waive（免除、放棄權利）是商業書信與客服對話必考詞！'
       },
       {
@@ -708,7 +714,7 @@
         meaning: '優先安排',
         exampleEn: 'Your urgent request has been given priority arrangement.',
         exampleZh: '您的急件需求已獲得優先安排。',
-        synonyms: [{ en: 'immediate processing', zh: '立即處理' }, { en: 'expedited service', zh: '加急服務' }],
+        synonyms: [{ en: 'immediate processing', zh: '立即處理', fromPdf: true }, { en: 'expedited service', zh: '加急服務', fromPdf: false }],
         tip: '行動層級（Action Levels）重要用語，代表高優先度處理。'
       },
       {
@@ -717,7 +723,7 @@
         meaning: '主管授權；經理核准',
         exampleEn: 'Waiving the rush fee requires manager approval first.',
         exampleZh: '免除急件處理費需要先取得主管授權。',
-        synonyms: [{ en: 'supervisor authorization', zh: '上司核可' }, { en: 'clearance', zh: '批准許可' }],
+        synonyms: [{ en: 'supervisor authorization', zh: '上司核可', fromPdf: false }, { en: 'clearance', zh: '批准許可', fromPdf: false }],
         tip: 'Part 3 常見轉折：客服想幫忙但需先經過主管核准。'
       },
 
@@ -728,7 +734,7 @@
         meaning: '待處理（尚未出貨）',
         exampleEn: "Your order is still pending because it hasn't shipped yet.",
         exampleZh: '您的訂單仍處於待處理狀態，因為尚未出貨。',
-        synonyms: [{ en: "hasn't shipped yet", zh: '尚未出貨' }, { en: 'awaiting processing', zh: '等待處理中' }],
+        synonyms: [{ en: "hasn't shipped yet", zh: '尚未出貨', fromPdf: true }, { en: 'awaiting processing', zh: '等待處理中', fromPdf: false }],
         tip: '狀態識別關鍵詞：聽到 "hasn\'t shipped yet" 即對應 Pending。'
       },
       {
@@ -737,7 +743,7 @@
         meaning: '處理中（約 2–4 小時）',
         exampleEn: 'Your order is currently being processed at our warehouse.',
         exampleZh: '您的訂單目前正在我們的倉庫處理中。',
-        synonyms: [{ en: 'being processed', zh: '正在處理中' }, { en: 'under preparation', zh: '備貨準備中' }],
+        synonyms: [{ en: 'being processed', zh: '正在處理中', fromPdf: true }, { en: 'under preparation', zh: '備貨準備中', fromPdf: false }],
         tip: '狀態識別關鍵詞："being processed"；處理時間通常為 2–4 hours。'
       },
       {
@@ -746,7 +752,7 @@
         meaning: '已出貨（已離開設施）',
         exampleEn: 'The package left our facility this morning and is marked as shipped.',
         exampleZh: '包裹今天早上已離開我方設施，狀態標記為已出貨。',
-        synonyms: [{ en: 'dispatched', zh: '已派遣寄出' }, { en: 'sent out', zh: '已寄出' }, { en: 'left our facility', zh: '已離開我方設施' }],
+        synonyms: [{ en: 'dispatched', zh: '已派遣寄出', fromPdf: true }, { en: 'sent out', zh: '已寄出', fromPdf: true }, { en: 'left our facility', zh: '已離開我方設施', fromPdf: true }],
         tip: '狀態識別關鍵詞："left our facility"（已離開我方設施）。'
       },
       {
@@ -755,7 +761,7 @@
         meaning: '運送中（已交由物流商）',
         exampleEn: 'The shipment is now with the carrier and in transit to your city.',
         exampleZh: '貨物目前已交由物流商，正運送往您的城市。',
-        synonyms: [{ en: 'with the carrier', zh: '在物流商手中' }, { en: 'on the way', zh: '在途中' }],
+        synonyms: [{ en: 'with the carrier', zh: '在物流商手中', fromPdf: true }, { en: 'on the way', zh: '在途中', fromPdf: false }],
         tip: '狀態識別關鍵詞："with the carrier"（在貨運業者手中）。'
       },
       {
@@ -764,7 +770,7 @@
         meaning: '已送達',
         exampleEn: 'Records show the parcel was successfully delivered yesterday.',
         exampleZh: '紀錄顯示包裹已於昨天順利送達。',
-        synonyms: [{ en: 'arrived', zh: '已抵達（主詞為貨）' }, { en: 'received', zh: '已收到（主詞為人）' }, { en: 'successfully delivered', zh: '已成功送達' }],
+        synonyms: [{ en: 'arrived', zh: '已抵達（主詞為貨）', fromPdf: true }, { en: 'received', zh: '已收到（主詞為人）', fromPdf: true }, { en: 'successfully delivered', zh: '已成功送達', fromPdf: true }],
         tip: '訂單追蹤 4 大階段終點：Pending → Processing → Shipped → Delivered。'
       },
       {
@@ -773,7 +779,7 @@
         meaning: '統一費率；單一固定價',
         exampleEn: 'Express delivery guarantees 24-hour arrival for a flat $20 rate.',
         exampleZh: '快遞服務保證 24 小時內送達，統一收費 20 美元。',
-        synonyms: [{ en: 'fixed fee', zh: '固定費用' }, { en: 'standard charge', zh: '標準統一收費' }],
+        synonyms: [{ en: 'fixed fee', zh: '固定費用', fromPdf: false }, { en: 'standard charge', zh: '標準統一收費', fromPdf: false }],
         tip: 'PDF 考試重點：Express 永遠是 $20 統一價（24 hours guaranteed）。'
       },
       {
@@ -782,7 +788,7 @@
         meaning: '急件處理（費）',
         exampleEn: 'An additional charge applies for rush processing on same-day orders.',
         exampleZh: '當日訂單若需急件處理，將收取額外費用。',
-        synonyms: [{ en: 'expedited handling', zh: '加急處理' }, { en: 'priority fee', zh: '優先處理費' }],
+        synonyms: [{ en: 'expedited handling', zh: '加急處理', fromPdf: false }, { en: 'priority fee', zh: '優先處理費', fromPdf: false }],
         tip: '屬於「額外費用 Additional Charges」項目之一。'
       },
       {
@@ -791,7 +797,7 @@
         meaning: '手續費；處理費',
         exampleEn: 'The handling fee is waived for orders over $1,000.',
         exampleZh: '超過 1,000 美元的訂單可免除處理費。',
-        synonyms: [{ en: 'processing charge', zh: '作業處理費' }, { en: 'service fee', zh: '服務費' }],
+        synonyms: [{ en: 'processing charge', zh: '作業處理費', fromPdf: false }, { en: 'service fee', zh: '服務費', fromPdf: false }],
         tip: '標準配送基本門檻：未滿 $1,000 收 $15，超過 $1,000 免運費。'
       },
       {
@@ -800,7 +806,7 @@
         meaning: '偏遠地區（附加費）',
         exampleEn: 'Deliveries to a remote area may take 10–14 days and incur a surcharge.',
         exampleZh: '偏遠地區配送可能需要 10–14 天並產生附加費。',
-        synonyms: [{ en: 'outlying region', zh: '離島或外圍地區' }, { en: 'surcharge', zh: '額外附加費' }],
+        synonyms: [{ en: 'outlying region', zh: '離島或外圍地區', fromPdf: false }, { en: 'surcharge', zh: '額外附加費', fromPdf: false }],
         tip: '常見於 Part 7 網頁題 Important Notice 框內的附加費說明。'
       },
       {
@@ -809,7 +815,7 @@
         meaning: '延誤是我方造成的',
         exampleEn: 'Since the delay was on our end, there will be no additional fee.',
         exampleZh: '由於延誤是我方造成的，將不會收取額外費用。',
-        synonyms: [{ en: 'our fault', zh: '我方疏失' }, { en: 'company error', zh: '公司系統或作業失誤' }],
+        synonyms: [{ en: 'our fault', zh: '我方疏失', fromPdf: false }, { en: 'company error', zh: '公司系統或作業失誤', fromPdf: false }],
         tip: '高頻必考短語！看到 on our end 即代表公司承擔責任並免除費用或補償。'
       },
       {
@@ -818,7 +824,7 @@
         meaning: '可議價費率',
         exampleEn: 'Orders exceeding 500 units qualify for negotiable rates and custom pricing.',
         exampleZh: '超過 500 件的訂單適用可議價費率與客製報價。',
-        synonyms: [{ en: 'custom pricing', zh: '客製化報價' }, { en: 'flexible terms', zh: '彈性條款' }],
+        synonyms: [{ en: 'custom pricing', zh: '客製化報價', fromPdf: true }, { en: 'flexible terms', zh: '彈性條款', fromPdf: false }],
         tip: '批發配送（Bulk/Wholesale）專屬條件。'
       },
 
@@ -829,7 +835,7 @@
         meaning: '購買；訂購（可替換 order）',
         exampleEn: 'Your recent purchase has been recorded as transaction #9021.',
         exampleZh: '您近期的購買已記錄為交易編號 9021。',
-        synonyms: [{ en: 'order', zh: '訂單' }, { en: 'transaction', zh: '交易紀錄' }],
+        synonyms: [{ en: 'order', zh: '訂單', fromPdf: true }, { en: 'transaction', zh: '交易紀錄', fromPdf: true }],
         tip: '聽力聽到 order，題目選項常換成 purchase 或 transaction。'
       },
       {
@@ -838,7 +844,7 @@
         meaning: '處理；應對（可替換 process）',
         exampleEn: 'Our wholesale team will handle your request right away.',
         exampleZh: '我們的批發團隊將立即處理您的請求。',
-        synonyms: [{ en: 'process', zh: '處理（訂單）' }, { en: 'deal with', zh: '處置應對' }],
+        synonyms: [{ en: 'process', zh: '處理（訂單）', fromPdf: true }, { en: 'deal with', zh: '處置應對', fromPdf: true }],
         tip: 'Part 3/4 常將原文的 process 替換為選項中的 handle 或 deal with。'
       },
       {
@@ -847,7 +853,7 @@
         meaning: '已派遣；已發送出貨（可替換 shipped）',
         exampleEn: 'All express parcels are dispatched before 5:00 p.m.',
         exampleZh: '所有快遞包裹均於下午五點前寄出。',
-        synonyms: [{ en: 'shipped', zh: '已出貨' }, { en: 'sent out', zh: '已寄出' }],
+        synonyms: [{ en: 'shipped', zh: '已出貨', fromPdf: true }, { en: 'sent out', zh: '已寄出', fromPdf: true }],
         tip: 'dispatched（發送、派遣）是多益極高頻的同義替換字。'
       },
       {
@@ -856,7 +862,7 @@
         meaning: '已抵達；已送達（可替換 delivered）',
         exampleEn: 'The shipment arrived ahead of schedule on Wednesday.',
         exampleZh: '貨物已於週三提前送達。',
-        synonyms: [{ en: 'delivered', zh: '已送達（被動）' }, { en: 'received', zh: '已收到（主詞為收件人）' }],
+        synonyms: [{ en: 'delivered', zh: '已送達（被動）', fromPdf: true }, { en: 'received', zh: '已收到（主詞為收件人）', fromPdf: true }],
         tip: '注意主詞差異：貨物 arrived / was delivered，收件人 received。'
       },
       {
@@ -865,7 +871,7 @@
         meaning: '馬上；立刻（可替換 immediately）',
         exampleEn: 'We will update your delivery address right away.',
         exampleZh: '我們會馬上更新您的送貨地址。',
-        synonyms: [{ en: 'immediately', zh: '立即' }, { en: 'at once', zh: '立刻（較正式）' }],
+        synonyms: [{ en: 'immediately', zh: '立即', fromPdf: true }, { en: 'at once', zh: '立刻（較正式）', fromPdf: true }],
         tip: '時間相關同義轉換，對話中常用 right away，選項常寫 immediately。'
       },
       {
@@ -874,7 +880,7 @@
         meaning: '一小時內（即 60 分鐘內）',
         exampleEn: 'You should receive a confirmation email within the hour.',
         exampleZh: '您應該會在一小時內收到確認郵件。',
-        synonyms: [{ en: 'in 60 minutes', zh: '60 分鐘內' }, { en: 'shortly', zh: '很快地' }],
+        synonyms: [{ en: 'in 60 minutes', zh: '60 分鐘內', fromPdf: true }, { en: 'shortly', zh: '很快地', fromPdf: false }],
         tip: '數字轉換陷阱！音檔講 within the hour，題目可能寫 60 minutes。'
       },
       {
@@ -883,7 +889,7 @@
         meaning: '不遲於週四（即週四前）',
         exampleEn: 'The replacement parts must arrive no later than Thursday.',
         exampleZh: '替換零件最遲必須在週四送達。',
-        synonyms: [{ en: 'by Thursday', zh: '週四前（含週四）' }, { en: 'before Friday', zh: '週五之前' }],
+        synonyms: [{ en: 'by Thursday', zh: '週四前（含週四）', fromPdf: true }, { en: 'before Friday', zh: '週五之前', fromPdf: false }],
         tip: 'by + 時間相當於 no later than + 時間（截止期限）。'
       },
       {
@@ -892,7 +898,7 @@
         meaning: '儘快（縮寫 ASAP）',
         exampleEn: 'Please send us the updated invoice as soon as possible.',
         exampleZh: '請儘快將更新後的發票寄給我們。',
-        synonyms: [{ en: 'ASAP', zh: '儘快（電子郵件常用縮寫）' }, { en: 'promptly', zh: '迅速地' }],
+        synonyms: [{ en: 'ASAP', zh: '儘快（電子郵件常用縮寫）', fromPdf: true }, { en: 'promptly', zh: '迅速地', fromPdf: false }],
         tip: '電子郵件題常見縮寫 ASAP，口語或正式選項多展開為 as soon as possible。'
       },
       {
@@ -901,7 +907,7 @@
         meaning: '耽擱；受阻延誤（可替換 delayed）',
         exampleEn: 'The shipment was held up due to severe weather conditions.',
         exampleZh: '貨物因惡劣天候而耽擱了。',
-        synonyms: [{ en: 'delayed', zh: '延誤的' }, { en: 'postponed', zh: '推遲延後的' }],
+        synonyms: [{ en: 'delayed', zh: '延誤的', fromPdf: true }, { en: 'postponed', zh: '推遲延後的', fromPdf: true }],
         tip: 'held up（受阻、延誤）在 Part 3 聽力非常愛考。'
       },
       {
@@ -910,7 +916,7 @@
         meaning: '疑慮；關切問題（可替換 issue）',
         exampleEn: 'Please contact us if you have any concern regarding your order.',
         exampleZh: '若您對訂單有任何疑慮，請與我們聯繫。',
-        synonyms: [{ en: 'issue', zh: '議題／狀況' }, { en: 'problem', zh: '問題（較直接負面）' }],
+        synonyms: [{ en: 'issue', zh: '議題／狀況', fromPdf: true }, { en: 'problem', zh: '問題（較直接負面）', fromPdf: true }],
         tip: '商務禮貌用語常以 concern 或 issue 代替較負面的 problem。'
       },
       {
@@ -919,7 +925,7 @@
         meaning: '差異；誤差不符（可替換 error）',
         exampleEn: 'There appears to be a discrepancy on the updated invoice.',
         exampleZh: '這張更新後的發票上似乎有一處金額不符。',
-        synonyms: [{ en: 'error', zh: '錯誤' }, { en: 'mistake', zh: '失誤' }],
+        synonyms: [{ en: 'error', zh: '錯誤', fromPdf: true }, { en: 'mistake', zh: '失誤', fromPdf: true }],
         tip: 'discrepancy（差異、不符）是進階高分必背單字！'
       },
       {
@@ -928,7 +934,7 @@
         meaning: '缺貨（可替換 unavailable）',
         exampleEn: 'The requested item is currently out of stock at our distribution center.',
         exampleZh: '您指定的品項目前在我們的配送中心缺貨中。',
-        synonyms: [{ en: 'unavailable', zh: '無法提供／無貨' }, { en: 'not in inventory', zh: '庫存中沒有' }],
+        synonyms: [{ en: 'unavailable', zh: '無法提供／無貨', fromPdf: true }, { en: 'not in inventory', zh: '庫存中沒有', fromPdf: true }],
         tip: 'inventory（庫存）常出現在庫存與補貨情境。'
       },
       {
@@ -937,7 +943,7 @@
         meaning: '商業客戶（對應批發部門）',
         exampleEn: 'Commercial customers should contact our wholesale division directly.',
         exampleZh: '商業客戶應直接聯繫我們的批發部門。',
-        synonyms: [{ en: 'wholesale division', zh: '批發部門（原文對應窗口）' }, { en: 'corporate clients', zh: '企業客戶' }],
+        synonyms: [{ en: 'wholesale division', zh: '批發部門（原文對應窗口）', fromPdf: true }, { en: 'corporate clients', zh: '企業客戶', fromPdf: false }],
         tip: 'Part 7 最愛考「不是直接複製」的同義轉換陷阱！'
       },
 
@@ -948,7 +954,7 @@
         meaning: '我來電是想詢問訂單編號⋯⋯',
         exampleEn: "Hello, I'm calling about order number 30512 that hasn't arrived.",
         exampleZh: '您好，我來電是想詢問尚未送達的 30512 號訂單。',
-        synonyms: [{ en: 'Let me check...', zh: '讓我查一下（客服回應）' }, { en: 'I see here...', zh: '我在系統看到⋯⋯' }],
+        synonyms: [{ en: 'Let me check...', zh: '讓我查一下（客服回應）', fromPdf: true }, { en: 'I see here...', zh: '我在系統看到⋯⋯', fromPdf: true }],
         tip: 'Part 3 客戶來電開場句，聽完這句就能預判本題為「訂單查詢」。'
       },
       {
@@ -957,7 +963,7 @@
         meaning: '根據我們的紀錄⋯⋯',
         exampleEn: 'According to our records, your package left our facility this morning.',
         exampleZh: '根據我們的紀錄，您的包裹今天早上已經離開我方設施。',
-        synonyms: [{ en: 'I see here...', zh: '我在這上面看到⋯⋯' }, { en: 'Our system shows...', zh: '我們的系統顯示⋯⋯' }],
+        synonyms: [{ en: 'I see here...', zh: '我在這上面看到⋯⋯', fromPdf: true }, { en: 'Our system shows...', zh: '我們的系統顯示⋯⋯', fromPdf: false }],
         tip: '客服查完系統後的標準回覆開頭，後方常接訂單目前真實狀態。'
       },
       {
@@ -966,7 +972,7 @@
         meaning: '預計送達日期是什麼時候？',
         exampleEn: "What's the expected delivery date if we switch to standard shipping?",
         exampleZh: '如果我們改用標準配送，預計送達日期是什麼時候？',
-        synonyms: [{ en: 'When do you need this by?', zh: '您最晚何時需要收到？' }, { en: 'estimated arrival', zh: '預估抵達時間' }],
+        synonyms: [{ en: 'When do you need this by?', zh: '您最晚何時需要收到？', fromPdf: true }, { en: 'estimated arrival', zh: '預估抵達時間', fromPdf: false }],
         tip: '詢問時程與截止日的核心句型。'
       },
       {
@@ -975,7 +981,7 @@
         meaning: '有必要使用快遞服務嗎？',
         exampleEn: 'Is express delivery necessary, or would standard shipping work?',
         exampleZh: '有必要使用快遞服務嗎，還是標準配送就可以了？',
-        synonyms: [{ en: 'Would standard shipping work?', zh: '標準配送可以嗎？' }, { en: 'rush option', zh: '急件選項' }],
+        synonyms: [{ en: 'Would standard shipping work?', zh: '標準配送可以嗎？', fromPdf: true }, { en: 'rush option', zh: '急件選項', fromPdf: false }],
         tip: '釐清客戶屬於 Time-sensitive 還是 Cost-conscious。'
       },
       {
@@ -984,7 +990,7 @@
         meaning: '我可以為您安排不同的配送選項。',
         exampleEn: 'Since you need it urgently, I can arrange a different delivery option.',
         exampleZh: '既然您急需這批貨，我可以為您安排其他配送選項。',
-        synonyms: [{ en: 'Let me process that for you', zh: '讓我為您處理' }, { en: 'switch shipping methods', zh: '更換運送方式' }],
+        synonyms: [{ en: 'Let me process that for you', zh: '讓我為您處理', fromPdf: true }, { en: 'switch shipping methods', zh: '更換運送方式', fromPdf: false }],
         tip: '注意主動語態標示（I can / We\'ll / Let me），答案常藏在這裡。'
       },
       {
@@ -993,7 +999,7 @@
         meaning: '我們將免除額外費用。',
         exampleEn: "Because of the system error, we'll waive the additional fee.",
         exampleZh: '因為系統錯誤，我們將免除額外費用。',
-        synonyms: [{ en: 'no additional fee', zh: '不收額外費用' }, { en: 'full refund', zh: '全額退費' }],
+        synonyms: [{ en: 'no additional fee', zh: '不收額外費用', fromPdf: true }, { en: 'full refund', zh: '全額退費', fromPdf: false }],
         tip: '延遲或系統錯誤補償的必考承諾句型。'
       },
       {
@@ -1002,7 +1008,7 @@
         meaning: '您應該會在⋯⋯前收到。',
         exampleEn: 'You should receive it by Friday afternoon at the latest.',
         exampleZh: '您最遲應該會在週五下午前收到。',
-        synonyms: [{ en: "I'll send you the details", zh: '我會把詳細資訊寄給您' }, { en: 'confirmation sent', zh: '已發送確認信' }],
+        synonyms: [{ en: "I'll send you the details", zh: '我會把詳細資訊寄給您', fromPdf: true }, { en: 'confirmation sent', zh: '已發送確認信', fromPdf: true }],
         tip: 'Part 3 必考題 "What will happen next?" 的答案線索！'
       },
       {
@@ -1011,7 +1017,7 @@
         meaning: '來自配送中心（說話者身分線索）',
         exampleEn: 'This is a quick update from the distribution center regarding new rates.',
         exampleZh: '這是來自配送中心關於新費率的簡短更新通知。',
-        synonyms: [{ en: 'customer service department', zh: '客服部門' }, { en: 'wholesale division', zh: '批發部門' }],
+        synonyms: [{ en: 'customer service department', zh: '客服部門', fromPdf: true }, { en: 'wholesale division', zh: '批發部門', fromPdf: true }],
         tip: 'Part 4 獨白開頭 30 秒內必出現說話者身分，常搭配 announce / remind / update。'
       },
       {
@@ -1020,7 +1026,7 @@
         meaning: '注重品質的；品質要求高的',
         exampleEn: 'Quality-focused buyers often inspect product samples before placing a bulk order.',
         exampleZh: '注重品質的買家通常會在下大量訂單前先檢查產品樣品。',
-        synonyms: [{ en: 'high-standard', zh: '高標準的' }, { en: 'detail-oriented', zh: '注重細節的' }],
+        synonyms: [{ en: 'high-standard', zh: '高標準的', fromPdf: false }, { en: 'detail-oriented', zh: '注重細節的', fromPdf: false }],
         tip: 'PDF p.7 四大需求類型：Time-sensitive（時效）、Cost-conscious（成本）、Quality-focused（品質）、Volume-based（數量）。'
       },
       {
@@ -1029,7 +1035,7 @@
         meaning: '數量需求的；依訂購量計價的',
         exampleEn: 'We offer volume-based discounts for commercial orders over 500 units.',
         exampleZh: '我們為超過 500 件的商業訂單提供依數量計算的折扣。',
-        synonyms: [{ en: 'quantity-driven', zh: '數量導向的' }, { en: 'bulk pricing', zh: '大量定價' }],
+        synonyms: [{ en: 'quantity-driven', zh: '數量導向的', fromPdf: false }, { en: 'bulk pricing', zh: '大量定價', fromPdf: false }],
         tip: '看到 volume-based 可聯想批發部門（wholesale division）與 500 件以上門檻。'
       },
       {
@@ -1038,7 +1044,7 @@
         meaning: '系統更新',
         exampleEn: 'Due to a scheduled system update, order tracking may be temporarily unavailable.',
         exampleZh: '由於預定的系統更新，訂單追蹤功能可能會暫時無法使用。',
-        synonyms: [{ en: 'system maintenance', zh: '系統維護' }, { en: 'platform upgrade', zh: '平台升級' }],
+        synonyms: [{ en: 'system maintenance', zh: '系統維護', fromPdf: false }, { en: 'platform upgrade', zh: '平台升級', fromPdf: false }],
         tip: 'Part 4 必考場景之一：系統更新公告說明。'
       },
       {
@@ -1047,7 +1053,7 @@
         meaning: '確認郵件',
         exampleEn: 'You will receive a confirmation email as soon as your shipment leaves our facility.',
         exampleZh: '貨物一離開我方設施，您就會收到一封確認郵件。',
-        synonyms: [{ en: 'confirmation message', zh: '確認訊息' }, { en: 'order receipt', zh: '訂單收據' }],
+        synonyms: [{ en: 'confirmation message', zh: '確認訊息', fromPdf: false }, { en: 'order receipt', zh: '訂單收據', fromPdf: false }],
         tip: 'STAR 的 R（Results 結果確認）關鍵詞彙，常出現在對話結尾。'
       },
       {
@@ -1056,7 +1062,7 @@
         meaning: '更新後的發票',
         exampleEn: 'We have waived the handling fee and attached an updated invoice to this email.',
         exampleZh: '我們已免除處理費，並在此郵件中附上更新後的發票。',
-        synonyms: [{ en: 'revised bill', zh: '修訂帳單' }, { en: 'adjusted statement', zh: '調整後對帳單' }],
+        synonyms: [{ en: 'revised bill', zh: '修訂帳單', fromPdf: false }, { en: 'adjusted statement', zh: '調整後對帳單', fromPdf: false }],
         tip: '費用調整或免除後，客服通常會寄出 updated invoice。'
       },
       {
@@ -1065,7 +1071,7 @@
         meaning: '新追蹤號碼',
         exampleEn: 'Once we upgrade to express delivery, we will send you a new tracking number.',
         exampleZh: '我們升級為快遞配送後，會寄給您一組新的追蹤號碼。',
-        synonyms: [{ en: 'updated tracking ID', zh: '更新後追蹤代碼' }, { en: 'replacement tracking code', zh: '替換追蹤碼' }],
+        synonyms: [{ en: 'updated tracking ID', zh: '更新後追蹤代碼', fromPdf: false }, { en: 'replacement tracking code', zh: '替換追蹤碼', fromPdf: false }],
         tip: '更改配送方式或補寄貨件時，會產生 new tracking number。'
       },
       {
@@ -1074,7 +1080,7 @@
         meaning: '後續追蹤電話',
         exampleEn: 'Our representative will make a follow-up call tomorrow to confirm delivery satisfaction.',
         exampleZh: '我們的專員明天會撥打後續追蹤電話，確認您對配送是否滿意。',
-        synonyms: [{ en: 'check-in call', zh: '關懷確認電話' }, { en: 'follow-up check', zh: '後續確認' }],
+        synonyms: [{ en: 'check-in call', zh: '關懷確認電話', fromPdf: false }, { en: 'follow-up check', zh: '後續確認', fromPdf: false }],
         tip: '對應 STAR 的 R（Results）滿意度確認與後續追蹤。'
       },
       {
@@ -1083,7 +1089,7 @@
         meaning: '標準配送（5–7 工作天 / $15 / 滿千免運）',
         exampleEn: 'Standard delivery takes five to seven business days and operates Monday through Friday.',
         exampleZh: '標準配送需要五到七個工作天，服務時間為週一至週五。',
-        synonyms: [{ en: 'regular shipping', zh: '一般運送' }, { en: 'standard shipping', zh: '標準運送' }],
+        synonyms: [{ en: 'regular shipping', zh: '一般運送', fromPdf: false }, { en: 'standard shipping', zh: '標準運送', fromPdf: true }],
         tip: '講義 p.14 重點：Standard Delivery 為 5–7 business days、$15（滿 $1,000 免運）、週一至週五配送。'
       },
       {
@@ -1092,7 +1098,7 @@
         meaning: '快遞服務（24 小時送達 / 統一 $20）',
         exampleEn: 'Express delivery guarantees arrival within 24 hours for a flat $20 rate.',
         exampleZh: '快遞服務保證 24 小時內送達，統一收費 20 美元。',
-        synonyms: [{ en: 'expedited shipping', zh: '加速運送' }, { en: 'overnight courier', zh: '隔夜快遞' }],
+        synonyms: [{ en: 'expedited shipping', zh: '加速運送', fromPdf: false }, { en: 'overnight courier', zh: '隔夜快遞', fromPdf: false }],
         tip: '講義 p.14 考試重點：Express 永遠是 $20 統一價，且所有營業日皆可配送！'
       },
       {
@@ -1101,7 +1107,7 @@
         meaning: '保險費；貨運保險',
         exampleEn: 'Optional shipping insurance is available to cover high-value parcels against damage.',
         exampleZh: '高單價包裹可加購運送保險，以保障貨品損壞風險。',
-        synonyms: [{ en: 'coverage fee', zh: '保障費用' }, { en: 'cargo protection', zh: '貨物保障' }],
+        synonyms: [{ en: 'coverage fee', zh: '保障費用', fromPdf: false }, { en: 'cargo protection', zh: '貨物保障', fromPdf: false }],
         tip: '講義 p.15 四大額外費用（Additional Charges）：Rush processing、Insurance、Handling fee、Remote area。'
       },
       {
@@ -1110,7 +1116,7 @@
         meaning: '顧客忠誠度（常搭配老客戶折扣優惠）',
         exampleEn: 'As a token of customer loyalty, we are pleased to apply a 15% discount to your order.',
         exampleZh: '為感謝老客戶的支持，我們很高興為您的訂單提供 85 折優惠。',
-        synonyms: [{ en: 'loyalty discount', zh: '忠誠度折扣' }, { en: 'repeat customer perk', zh: '回購客優惠' }],
+        synonyms: [{ en: 'loyalty discount', zh: '忠誠度折扣', fromPdf: false }, { en: 'repeat customer perk', zh: '回購客優惠', fromPdf: false }],
         tip: '講義 p.15 費用調整情境：customer loyalty ＝ 折扣優惠！'
       },
       {
@@ -1119,7 +1125,7 @@
         meaning: '系統錯誤（常搭配全額退費）',
         exampleEn: 'Because the double charge was caused by a system error, you will receive a full refund.',
         exampleZh: '由於重複扣款是系統錯誤所致，您將會獲得全額退費。',
-        synonyms: [{ en: 'technical glitch', zh: '技術故障' }, { en: 'billing mistake', zh: '帳務錯誤' }],
+        synonyms: [{ en: 'technical glitch', zh: '技術故障', fromPdf: false }, { en: 'billing mistake', zh: '帳務錯誤', fromPdf: false }],
         tip: '講義 p.15 費用調整情境：system error ＝ 全額退費（full refund）！'
       },
       {
@@ -1128,7 +1134,7 @@
         meaning: '首購客戶（常搭配首購優惠）',
         exampleEn: 'Every first-time buyer receives complimentary standard shipping on their initial order.',
         exampleZh: '每位首購客戶的首筆訂單皆可享有免費標準配送優惠。',
-        synonyms: [{ en: 'new customer', zh: '新客戶' }, { en: 'welcome discount', zh: '首購歡迎折扣' }],
+        synonyms: [{ en: 'new customer', zh: '新客戶', fromPdf: false }, { en: 'welcome discount', zh: '首購歡迎折扣', fromPdf: false }],
         tip: '講義 p.15 費用調整情境：first-time buyer ＝ 首購優惠！'
       },
       {
@@ -1137,7 +1143,7 @@
         meaning: '不幸的是；很遺憾（壞消息來了）',
         exampleEn: 'Unfortunately, the item you ordered is temporarily out of stock at our main warehouse.',
         exampleZh: '很遺憾，您訂購的商品目前在我們的主倉庫暫時缺貨。',
-        synonyms: [{ en: 'regrettably', zh: '遺憾地' }, { en: 'sadly', zh: '可惜地' }],
+        synonyms: [{ en: 'regrettably', zh: '遺憾地', fromPdf: false }, { en: 'sadly', zh: '可惜地', fromPdf: false }],
         tip: '講義 p.18 Part 3 對話中段轉折詞：聽到 unfortunately 就代表「壞消息／問題出現」！'
       },
       {
@@ -1146,7 +1152,7 @@
         meaning: '然而；不過（情況有變）',
         exampleEn: 'Your parcel was scheduled for Tuesday; however, severe weather delayed the flight.',
         exampleZh: '您的包裹原定週二送達；然而，惡劣天候延誤了航班。',
-        synonyms: [{ en: 'nevertheless', zh: '儘管如此' }, { en: 'on the other hand', zh: '另一方面' }],
+        synonyms: [{ en: 'nevertheless', zh: '儘管如此', fromPdf: false }, { en: 'on the other hand', zh: '另一方面', fromPdf: false }],
         tip: '講義 p.18 Part 3 轉折訊號詞：however 後面往往緊接著真正考題所在！'
       },
       {
@@ -1155,7 +1161,7 @@
         meaning: '宣布（重要事項）',
         exampleEn: 'I am calling to announce a new shipping schedule starting next month.',
         exampleZh: '我來電是要宣布下個月起實施的新配送時程。',
-        synonyms: [{ en: 'declare', zh: '宣告' }, { en: 'inform', zh: '通知' }],
+        synonyms: [{ en: 'declare', zh: '宣告', fromPdf: false }, { en: 'inform', zh: '通知', fromPdf: false }],
         tip: '講義 p.19 Part 4 獨白主要訊息標誌詞：announce / remind / update / starting from。'
       },
       {
@@ -1164,7 +1170,7 @@
         meaning: '提醒（注意事項）',
         exampleEn: 'This message is to remind commercial clients to submit purchase orders before Friday.',
         exampleZh: '這則訊息旨在提醒商業客戶於週五前提交採購單。',
-        synonyms: [{ en: 'notify', zh: '提醒通知' }, { en: 'alert', zh: '警示提醒' }],
+        synonyms: [{ en: 'notify', zh: '提醒通知', fromPdf: false }, { en: 'alert', zh: '警示提醒', fromPdf: false }],
         tip: 'Part 4 獨白常考題型 "What is the speaker reminding listeners about?" 的核心動詞。'
       },
       {
@@ -1173,7 +1179,7 @@
         meaning: '更新（最新資訊）',
         exampleEn: 'We would like to update you on the revised express delivery rates.',
         exampleZh: '我們想向您更新調整後的快遞服務費率資訊。',
-        synonyms: [{ en: 'revise', zh: '修訂' }, { en: 'latest information', zh: '最新資訊' }],
+        synonyms: [{ en: 'revise', zh: '修訂', fromPdf: false }, { en: 'latest information', zh: '最新資訊', fromPdf: false }],
         tip: '聽力中出現 update 常代表「時程或費率有所變更」。'
       },
       {
@@ -1182,8 +1188,368 @@
         meaning: '自…起生效（新政策開始時間）',
         exampleEn: 'Starting from April 1st, free standard shipping applies to orders over $1,000.',
         exampleZh: '自四月一日起，訂單滿 1,000 美元即享免費標準配送。',
-        synonyms: [{ en: 'effective from', zh: '自…起生效' }, { en: 'beginning on', zh: '自…開始' }],
+        synonyms: [{ en: 'effective from', zh: '自…起生效', fromPdf: false }, { en: 'beginning on', zh: '自…開始', fromPdf: false }],
         tip: '講義 p.19 數字陷阱：聽到 starting from 後面常接日期（如 April 1st），要特別記下生效日！'
+      },
+      {
+        id: 70, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'order', phonetic: 'KK [ˋɔrdɚ]', pos: '名詞／動詞',
+        meaning: '訂單；訂購',
+        exampleEn: 'Thank you for placing an order with our online store today.',
+        exampleZh: '感謝您今天在我們的網路商店下單。',
+        synonyms: [{ en: 'purchase', zh: '購買', fromPdf: true }, { en: 'transaction', zh: '交易', fromPdf: true }],
+        tip: '講義 p.16 訂單相關同義轉換：order = purchase = transaction。'
+      },
+      {
+        id: 71, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'transaction', phonetic: 'KK [trænˋzækʃən]', pos: '名詞',
+        meaning: '交易（常代指訂單）',
+        exampleEn: 'Please keep the confirmation number for this transaction.',
+        exampleZh: '請保留這筆交易的確認編號。',
+        synonyms: [{ en: 'order', zh: '訂單', fromPdf: true }, { en: 'purchase', zh: '購買', fromPdf: true }],
+        tip: '講義 p.16 同義轉換：聽力說 order，選項常換成 transaction。'
+      },
+      {
+        id: 72, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.3',
+        term: 'order status', phonetic: 'KK [ˋɔrdɚ ˋstætəs]', pos: '名詞片語',
+        meaning: '訂單狀態',
+        exampleEn: 'You can check your order status anytime on our website.',
+        exampleZh: '您隨時都可以在我們的網站上查詢訂單狀態。',
+        synonyms: [{ en: 'tracking status', zh: '追蹤狀態', fromPdf: true }, { en: 'delivery progress', zh: '配送進度', fromPdf: false }],
+        tip: '講義 p.2–3：訂單狀態查詢（Order Status Inquiry）是第一常見情境。'
+      },
+      {
+        id: 73, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.3',
+        term: 'new timeline', phonetic: 'KK [nju ˋtaɪmlaɪn]', pos: '名詞片語',
+        meaning: '新時程；新的預計送達時間',
+        exampleEn: 'We will email you a new timeline once the carrier confirms the flight.',
+        exampleZh: '物流商確認航班後，我們會寄給您新的時程表。',
+        synonyms: [{ en: 'delivery date', zh: '送達日期', fromPdf: true }, { en: 'revised schedule', zh: '修訂時程', fromPdf: false }],
+        tip: '講義 p.3 STAR 的 R（Results 結果確認）成效指標之一。'
+      },
+      {
+        id: 74, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.9',
+        term: 'delivery option', phonetic: 'KK [dɪˋlɪvərɪ ˋɑpʃən]', pos: '名詞片語',
+        meaning: '配送選項',
+        exampleEn: 'Which delivery option would best fit your schedule this week?',
+        exampleZh: '哪一種配送選項最符合您本週的時程安排？',
+        synonyms: [{ en: 'shipping method', zh: '運送方式', fromPdf: true }, { en: 'carrier service', zh: '貨運服務', fromPdf: false }],
+        tip: '講義 p.9 必考句型 "I can arrange a different delivery option"。'
+      },
+      {
+        id: 75, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.14',
+        term: 'urgent', phonetic: 'KK [ˋɝdʒənt]', pos: '形容詞',
+        meaning: '緊急的；急迫的',
+        exampleEn: 'For urgent needs, express delivery guarantees arrival within 24 hours.',
+        exampleZh: '針對緊急需求，快遞服務保證 24 小時內送達。',
+        synonyms: [{ en: 'time-sensitive', zh: '時效性的', fromPdf: true }, { en: 'high-priority', zh: '高優先級的', fromPdf: false }],
+        tip: '講義 p.14：Best for Urgent needs → Express Delivery（$20 flat rate）。'
+      },
+      {
+        id: 76, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'deal with', phonetic: 'KK [dil wɪð]', pos: '動詞片語',
+        meaning: '處理；應對',
+        exampleEn: 'Our wholesale team will deal with bulk orders over 500 units.',
+        exampleZh: '我們的批發團隊將會處理超過 500 件的大量訂單。',
+        synonyms: [{ en: 'process', zh: '處理', fromPdf: true }, { en: 'handle', zh: '處理', fromPdf: true }],
+        tip: '講義 p.16 動詞同義轉換：process = handle = deal with。'
+      },
+      {
+        id: 77, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.21',
+        term: 'no additional fee', phonetic: 'KK [no əˋdɪʃən! fi]', pos: '名詞片語',
+        meaning: '無額外費用',
+        exampleEn: 'Because the delay was on our end, there will be no additional fee.',
+        exampleZh: '因為延誤是我方造成的，將不會收取額外費用。',
+        synonyms: [{ en: 'waive fee', zh: '免除費用', fromPdf: true }, { en: 'free of charge', zh: '免費', fromPdf: false }],
+        tip: '講義 p.21 必考短語：delay was on our end → no additional fee。'
+      },
+      {
+        id: 78, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.9',
+        term: 'immediate processing', phonetic: 'KK [ɪˋmidɪət ˋprɑsɛsɪŋ]', pos: '名詞片語',
+        meaning: '立即處理',
+        exampleEn: 'Your replacement order has been flagged for immediate processing.',
+        exampleZh: '您的補寄訂單已被標記為立即處理。',
+        synonyms: [{ en: 'priority arrangement', zh: '優先安排', fromPdf: true }, { en: 'expedited service', zh: '加速服務', fromPdf: false }],
+        tip: '講義 p.9 行動層級（Action Levels）四大重點之一。'
+      },
+      {
+        id: 79, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.5',
+        term: "hasn't shipped yet", phonetic: 'KK [ˋhæznt ʃɪpt jɛt]', pos: '狀態片語',
+        meaning: '尚未出貨（對應 Pending）',
+        exampleEn: "According to our records, your order hasn't shipped yet.",
+        exampleZh: '根據我們的紀錄，您的訂單尚未出貨。',
+        synonyms: [{ en: 'Pending', zh: '待處理', fromPdf: true }, { en: 'awaiting dispatch', zh: '等待寄出', fromPdf: false }],
+        tip: "講義 p.13 狀態識別關鍵詞：hasn't shipped yet → Pending。"
+      },
+      {
+        id: 80, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.13',
+        term: 'being processed', phonetic: 'KK [ˋbiɪŋ ˋprɑsɛst]', pos: '狀態片語',
+        meaning: '正在處理中（對應 Processing）',
+        exampleEn: 'Your purchase order is currently being processed at the warehouse.',
+        exampleZh: '您的採購單目前正在倉庫處理中。',
+        synonyms: [{ en: 'Processing', zh: '處理中', fromPdf: true }, { en: 'under preparation', zh: '備貨準備中', fromPdf: false }],
+        tip: '講義 p.13 & p.21 必考短語：being processed → Processing（約 2–4 小時）。'
+      },
+      {
+        id: 81, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'sent out', phonetic: 'KK [sɛnt aʊt]', pos: '動詞片語',
+        meaning: '已寄出；已發出',
+        exampleEn: 'All confirmed packages were sent out earlier this afternoon.',
+        exampleZh: '所有已確認的包裹都已於今天下午稍早寄出。',
+        synonyms: [{ en: 'shipped', zh: '已出貨', fromPdf: true }, { en: 'dispatched', zh: '已寄出', fromPdf: true }],
+        tip: '講義 p.16 同義轉換：shipped = dispatched = sent out。'
+      },
+      {
+        id: 82, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.13',
+        term: 'left our facility', phonetic: 'KK [lɛft aʊr fəˋsɪlətɪ]', pos: '狀態片語',
+        meaning: '已離開我方設施（對應 Shipped）',
+        exampleEn: 'Your parcel left our facility at 8:00 a.m. via express courier.',
+        exampleZh: '您的包裹已於早上八點透過快遞離開我方設施。',
+        synonyms: [{ en: 'Shipped', zh: '已出貨', fromPdf: true }, { en: 'dispatched', zh: '已寄出', fromPdf: true }],
+        tip: '講義 p.13 狀態識別關鍵詞：left our facility → Shipped。'
+      },
+      {
+        id: 83, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.13',
+        term: 'with the carrier', phonetic: 'KK [wɪð ðə ˋkærɪɚ]', pos: '狀態片語',
+        meaning: '在物流商手中（對應 In Transit）',
+        exampleEn: 'The shipment is now with the carrier and on schedule for Friday.',
+        exampleZh: '貨物目前已交由物流商運送，預計如期於週五送達。',
+        synonyms: [{ en: 'In Transit', zh: '運送中', fromPdf: true }, { en: 'on the way', zh: '在路上', fromPdf: false }],
+        tip: '講義 p.13 狀態識別關鍵詞：with the carrier → In Transit。'
+      },
+      {
+        id: 84, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'received', phonetic: 'KK [rɪˋsivd]', pos: '動詞過去分詞',
+        meaning: '已收到（主詞通常為客戶）',
+        exampleEn: 'Please let us know once the replacement parts have been received.',
+        exampleZh: '收到替換零件後，請通知我們一聲。',
+        synonyms: [{ en: 'delivered', zh: '已送達', fromPdf: true }, { en: 'arrived', zh: '已抵達', fromPdf: true }],
+        tip: '講義 p.16 同義轉換：delivered = arrived = received。'
+      },
+      {
+        id: 85, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.13',
+        term: 'successfully delivered', phonetic: 'KK [səkˋsɛsfəlɪ dɪˋlɪvɚd]', pos: '狀態片語',
+        meaning: '已成功送達（對應 Delivered）',
+        exampleEn: 'The tracking log confirms the box was successfully delivered to reception.',
+        exampleZh: '追蹤紀錄確認該箱貨物已成功送達接待櫃台。',
+        synonyms: [{ en: 'Delivered', zh: '已送達', fromPdf: true }, { en: 'arrived', zh: '已抵達', fromPdf: true }],
+        tip: '講義 p.13 狀態識別關鍵詞：successfully delivered → Delivered。'
+      },
+      {
+        id: 86, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.15',
+        term: 'custom pricing', phonetic: 'KK [ˋkʌstəm ˋpraɪsɪŋ]', pos: '名詞片語',
+        meaning: '客製化報價（大量訂單適用）',
+        exampleEn: 'Bulk orders exceeding 500 units qualify for custom pricing.',
+        exampleZh: '超過 500 件的大量訂單適用客製化報價。',
+        synonyms: [{ en: 'negotiable rates', zh: '可議價費率', fromPdf: true }, { en: 'volume discount', zh: '大量折扣', fromPdf: false }],
+        tip: '講義 p.15 基本運費：Bulk orders → Custom pricing。'
+      },
+      {
+        id: 87, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'process', phonetic: 'KK [ˋprɑsɛs]', pos: '動詞',
+        meaning: '處理（訂單、申請）',
+        exampleEn: 'We need two to four hours to process your order before dispatch.',
+        exampleZh: '我們需要兩到四小時處理您的訂單後再寄出。',
+        synonyms: [{ en: 'handle', zh: '處理', fromPdf: true }, { en: 'deal with', zh: '應對處理', fromPdf: true }],
+        tip: '講義 p.16 動詞同義轉換：process = handle = deal with。'
+      },
+      {
+        id: 88, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'immediately', phonetic: 'KK [ɪˋmidɪətlɪ]', pos: '副詞',
+        meaning: '立即；馬上',
+        exampleEn: 'Our team will immediately investigate the discrepancy on your invoice.',
+        exampleZh: '我們的團隊將立即調查您發票上的金額差異。',
+        synonyms: [{ en: 'right away', zh: '馬上', fromPdf: true }, { en: 'at once', zh: '立刻', fromPdf: true }],
+        tip: '講義 p.16 時間同義轉換：immediately = right away = at once。'
+      },
+      {
+        id: 89, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'at once', phonetic: 'KK [æt wʌns]', pos: '副詞片語',
+        meaning: '立刻；馬上（較正式）',
+        exampleEn: 'Please notify the shipping department at once if the address changes.',
+        exampleZh: '若地址有變更，請立刻通知出貨部門。',
+        synonyms: [{ en: 'immediately', zh: '立即', fromPdf: true }, { en: 'right away', zh: '馬上', fromPdf: true }],
+        tip: '講義 p.16 時間同義轉換：at once 與 immediately 常互換考。'
+      },
+      {
+        id: 90, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'in 60 minutes', phonetic: 'KK [ɪn ˋsɪkstɪ ˋmɪnɪts]', pos: '時間片語',
+        meaning: '60 分鐘內（＝ within the hour）',
+        exampleEn: 'The updated tracking number will arrive in your inbox in 60 minutes.',
+        exampleZh: '更新後的追蹤號碼將在 60 分鐘內寄達您的信箱。',
+        synonyms: [{ en: 'within the hour', zh: '一小時內', fromPdf: true }, { en: 'shortly', zh: '不久後', fromPdf: false }],
+        tip: '講義 p.16 時間同義轉換：within the hour = in 60 minutes。'
+      },
+      {
+        id: 91, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'by Thursday', phonetic: 'KK [baɪ ˋθɝzdɪ]', pos: '時間片語',
+        meaning: '週四前（含週四）',
+        exampleEn: 'We need the wholesale shipment delivered by Thursday afternoon.',
+        exampleZh: '我們需要這批批發貨物在週四下午前送達。',
+        synonyms: [{ en: 'no later than Thursday', zh: '最遲週四', fromPdf: true }, { en: 'before Friday', zh: '週五前', fromPdf: false }],
+        tip: '講義 p.16 時間同義轉換：by Thursday = no later than Thursday。'
+      },
+      {
+        id: 92, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.16',
+        term: 'ASAP', phonetic: 'KK [͵e͵ɛs͵eˋpi]', pos: '縮寫副詞',
+        meaning: '儘快（As Soon As Possible）',
+        exampleEn: 'Please send the signed purchase order ASAP so we can ship today.',
+        exampleZh: '請儘快寄回簽署好的採購單，好讓我們今天出貨。',
+        synonyms: [{ en: 'as soon as possible', zh: '儘快', fromPdf: true }, { en: 'promptly', zh: '迅速地', fromPdf: false }],
+        tip: '講義 p.16 同義轉換：ASAP = as soon as possible。'
+      },
+      {
+        id: 93, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'delayed', phonetic: 'KK [dɪˋled]', pos: '形容詞',
+        meaning: '延誤的；延遲的',
+        exampleEn: 'Your international parcel was delayed due to customs inspection.',
+        exampleZh: '您的國際包裹因海關查驗而延誤了。',
+        synonyms: [{ en: 'postponed', zh: '推遲延後的', fromPdf: true }, { en: 'held up', zh: '耽擱的', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：delayed = postponed = held up。'
+      },
+      {
+        id: 94, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'postponed', phonetic: 'KK [postˋpond]', pos: '形容詞／動詞',
+        meaning: '推遲的；延期的',
+        exampleEn: 'The scheduled delivery has been postponed until next Monday morning.',
+        exampleZh: '原定的配送已推遲至下週一早上。',
+        synonyms: [{ en: 'delayed', zh: '延誤的', fromPdf: true }, { en: 'held up', zh: '耽擱的', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：delayed = postponed = held up。'
+      },
+      {
+        id: 95, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'issue', phonetic: 'KK [ˋɪʃu]', pos: '名詞',
+        meaning: '問題；狀況',
+        exampleEn: 'Let me check what caused the issue with your tracking number.',
+        exampleZh: '讓我確認一下是什麼原因導致您的追蹤號碼出狀況。',
+        synonyms: [{ en: 'problem', zh: '問題', fromPdf: true }, { en: 'concern', zh: '疑慮', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：issue = problem = concern。'
+      },
+      {
+        id: 96, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'problem', phonetic: 'KK [ˋprɑbləm]', pos: '名詞',
+        meaning: '問題；難題',
+        exampleEn: 'We apologize for the problem and will waive the rush processing fee.',
+        exampleZh: '我們對這個問題深感抱歉，並將免除急件處理費。',
+        synonyms: [{ en: 'issue', zh: '狀況', fromPdf: true }, { en: 'concern', zh: '疑慮', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：issue = problem = concern。'
+      },
+      {
+        id: 97, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'error', phonetic: 'KK [ˋɛrɚ]', pos: '名詞',
+        meaning: '錯誤',
+        exampleEn: 'A billing error occurred on your recent invoice, and we will fix it.',
+        exampleZh: '您近期的發票發生帳務錯誤，我們會立即修正。',
+        synonyms: [{ en: 'mistake', zh: '失誤', fromPdf: true }, { en: 'discrepancy', zh: '差異不符', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：error = mistake = discrepancy。'
+      },
+      {
+        id: 98, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'mistake', phonetic: 'KK [mɪˋstek]', pos: '名詞',
+        meaning: '失誤；錯誤',
+        exampleEn: 'Because the shipping mistake was on our end, there is no extra charge.',
+        exampleZh: '由於出貨失誤是我方造成的，因此不會收取額外費用。',
+        synonyms: [{ en: 'error', zh: '錯誤', fromPdf: true }, { en: 'discrepancy', zh: '差異不符', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：error = mistake = discrepancy。'
+      },
+      {
+        id: 99, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'unavailable', phonetic: 'KK [͵ʌnəˋveləb!]', pos: '形容詞',
+        meaning: '缺貨的；無法提供的',
+        exampleEn: 'That model is currently unavailable, but we expect new stock Friday.',
+        exampleZh: '該型號目前暫時缺貨，但預計週五會有新貨入庫。',
+        synonyms: [{ en: 'out of stock', zh: '缺貨中', fromPdf: true }, { en: 'not in inventory', zh: '庫存中沒有', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：unavailable = out of stock = not in inventory。'
+      },
+      {
+        id: 100, cat: 'paraphrase', catLabel: '同義轉換 (Paraphrase)', page: 'p.17',
+        term: 'not in inventory', phonetic: 'KK [nɑt ɪn ˋɪnvən͵torɪ]', pos: '形容詞片語',
+        meaning: '庫存中沒有（＝缺貨）',
+        exampleEn: 'The requested items are not in inventory at our regional warehouse.',
+        exampleZh: '您指定的品項在我們區域倉庫的庫存中沒有現貨。',
+        synonyms: [{ en: 'unavailable', zh: '無法提供', fromPdf: true }, { en: 'out of stock', zh: '缺貨中', fromPdf: true }],
+        tip: '講義 p.17 問題同義轉換：unavailable = out of stock = not in inventory。'
+      },
+      {
+        id: 101, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.18',
+        term: 'Let me check...', phonetic: 'KK [lɛt mi tʃɛk]', pos: 'Part 3 句型',
+        meaning: '讓我查一下⋯⋯（客服確認）',
+        exampleEn: 'Let me check your purchase order number in our tracking system.',
+        exampleZh: '讓我在追蹤系統中查一下您的採購單編號。',
+        synonyms: [{ en: 'Let me pull up your order', zh: '讓我調出您的訂單', fromPdf: true }, { en: 'I see here...', zh: '我在系統看到…', fromPdf: true }],
+        tip: '講義 p.18 開場識別：服務確認常用 "Let me check..."。'
+      },
+      {
+        id: 102, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.18',
+        term: 'I see here...', phonetic: 'KK [aɪ si hɪr]', pos: 'Part 3 句型',
+        meaning: '我在系統這裡看到⋯⋯',
+        exampleEn: 'I see here that your shipment was dispatched yesterday afternoon.',
+        exampleZh: '我在系統看到您的貨物已於昨天下午寄出。',
+        synonyms: [{ en: 'According to our records...', zh: '根據我們的紀錄…', fromPdf: true }, { en: 'Let me check...', zh: '讓我查一下…', fromPdf: true }],
+        tip: '講義 p.18 開場識別：系統查詢常用 "I see here..."。'
+      },
+      {
+        id: 103, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.7',
+        term: 'When do you need this by?', phonetic: 'KK [hwɛn du ju nid ðɪs baɪ]', pos: 'Part 3 句型',
+        meaning: '您最晚何時需要收到？',
+        exampleEn: 'When do you need this by so I can recommend the right shipping option?',
+        exampleZh: '您最晚何時需要收到，好讓我推薦合適的運送選項？',
+        synonyms: [{ en: "What's the expected delivery date?", zh: '預計送達日是哪天？', fromPdf: true }, { en: 'new timeline', zh: '新時程', fromPdf: true }],
+        tip: '講義 p.7 必考句型：釐清客戶是否為 Time-sensitive 需求。'
+      },
+      {
+        id: 104, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.7',
+        term: 'Would standard shipping work?', phonetic: 'KK [wʊd ˋstændɚd ˋʃɪpɪŋ wɝk]', pos: 'Part 3 句型',
+        meaning: '標準配送可以嗎？',
+        exampleEn: 'Since the event is next month, would standard shipping work for you?',
+        exampleZh: '既然活動在下個月，使用標準配送對您來說可以嗎？',
+        synonyms: [{ en: 'Is express delivery necessary?', zh: '有必要使用快遞嗎？', fromPdf: true }, { en: 'standard delivery', zh: '標準配送', fromPdf: true }],
+        tip: '講義 p.7 必考句型：與 Is express delivery necessary? 成對出現。'
+      },
+      {
+        id: 105, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.9',
+        term: 'Let me process that for you', phonetic: 'KK [lɛt mi ˋprɑsɛs ðæt fɔr ju]', pos: 'Part 3 句型',
+        meaning: '讓我立刻為您處理這件事',
+        exampleEn: 'I have your updated address; let me process that for you right away.',
+        exampleZh: '我收到您更新後的地址了；讓我立刻為您處理。',
+        synonyms: [{ en: 'I can arrange a different delivery option.', zh: '我能安排其他配送選項', fromPdf: true }, { en: 'process order', zh: '處理訂單', fromPdf: true }],
+        tip: '講義 p.9 必考句型 & p.18 主動語態 "Let me..." 解決方案標誌！'
+      },
+      {
+        id: 106, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.11',
+        term: "I'll send you the details", phonetic: 'KK [aɪl sɛnd ju ðə ˋditelz]', pos: 'Part 3 句型',
+        meaning: '我會把詳細資訊寄給您',
+        exampleEn: "I'll send you the details and the new tracking number within the hour.",
+        exampleZh: '我會在一小時內把詳細資訊與新追蹤號碼寄給您。',
+        synonyms: [{ en: 'You should receive it by...', zh: '您應該會在…前收到', fromPdf: true }, { en: 'confirmation email', zh: '確認郵件', fromPdf: true }],
+        tip: '講義 p.11 & p.18 結尾行動必考：常是 "What will the speaker do next?" 答案！'
+      },
+      {
+        id: 107, cat: 'star', catLabel: 'STAR 核心詞彙', page: 'p.3',
+        term: 'confirmation sent', phonetic: 'KK [͵kɑnfɚˋmeʃən sɛnt]', pos: '結果指標',
+        meaning: '已發送確認信',
+        exampleEn: 'Once the order is updated, a confirmation sent notice appears in the log.',
+        exampleZh: '訂單更新後，系統紀錄中會顯示「已發送確認信」的通知。',
+        synonyms: [{ en: 'confirmation email', zh: '確認郵件', fromPdf: true }, { en: "I'll send you the details", zh: '我會寄給您詳細資訊', fromPdf: true }],
+        tip: '講義 p.3 STAR 的 R（Results）成效指標之一。'
+      },
+      {
+        id: 108, cat: 'patterns', catLabel: 'Part 3/4 必考句型', page: 'p.19',
+        term: 'customer service department', phonetic: 'KK [ˋkʌstəmɚ ˋsɝvɪs dɪˋpɑrtmənt]', pos: 'Part 4 身分',
+        meaning: '客服部門',
+        exampleEn: 'Hello, this is Maya from the customer service department calling about your order.',
+        exampleZh: '您好，這裡是客服部門的 Maya，致電關於您的訂單。',
+        synonyms: [{ en: 'from the distribution center', zh: '來自配送中心', fromPdf: true }, { en: 'wholesale division', zh: '批發部門', fromPdf: true }],
+        tip: '講義 p.19 Part 4 說話者身分三大線索之一。'
+      },
+      {
+        id: 109, cat: 'status', catLabel: '訂單狀態與費用', page: 'p.14',
+        term: 'standard shipping', phonetic: 'KK [ˋstændɚd ˋʃɪpɪŋ]', pos: '名詞片語',
+        meaning: '標準運送（$15，滿 $1,000 免運）',
+        exampleEn: 'Standard shipping is free for any purchase exceeding $1,000.',
+        exampleZh: '任何超過 1,000 美元的購買皆享免費標準運送。',
+        synonyms: [{ en: 'standard delivery', zh: '標準配送', fromPdf: true }, { en: 'regular shipping', zh: '一般運送', fromPdf: false }],
+        tip: '講義 p.7 & p.14：Cost-conscious 客戶常選 standard shipping。'
       }
     ];
 
@@ -1306,7 +1672,10 @@
       backPos: document.getElementById('backPos'),
       backExampleEn: document.getElementById('backExampleEn'),
       backExampleZh: document.getElementById('backExampleZh'),
-      backSynonyms: document.getElementById('backSynonyms'),
+      backSynonymsPdf: document.getElementById('backSynonymsPdf'),
+      backSynonymsPdfWrap: document.getElementById('backSynonymsPdfWrap'),
+      backSynonymsSup: document.getElementById('backSynonymsSup'),
+      backSynonymsSupWrap: document.getElementById('backSynonymsSupWrap'),
       backSynonymsWrap: document.getElementById('backSynonymsWrap'),
       backTip: document.getElementById('backTip'),
       btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
@@ -1861,20 +2230,31 @@
       el.backExampleZh.textContent = card.exampleZh;
       el.backTip.textContent = card.tip;
 
-      el.backSynonyms.innerHTML = '';
-      if (card.synonyms && card.synonyms.length > 0) {
-        el.backSynonymsWrap.classList.remove('hidden');
-        card.synonyms.forEach(syn => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-xs font-medium text-emerald-300 hover:text-white transition';
-          btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
-          btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
-          el.backSynonyms.appendChild(btn);
-        });
-      } else {
-        el.backSynonymsWrap.classList.add('hidden');
-      }
+      el.backSynonymsPdf.innerHTML = '';
+      el.backSynonymsSup.innerHTML = '';
+      const synsAll = card.synonyms || [];
+      const pdfSyns = synsAll.filter(s => s.fromPdf);
+      const supSyns = synsAll.filter(s => !s.fromPdf);
+      el.backSynonymsWrap.classList.toggle('hidden', synsAll.length === 0);
+      el.backSynonymsPdfWrap.classList.toggle('hidden', pdfSyns.length === 0);
+      el.backSynonymsSupWrap.classList.toggle('hidden', supSyns.length === 0);
+
+      pdfSyns.forEach(syn => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-emerald-500/40 text-xs font-medium text-emerald-300 hover:text-white transition';
+        btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
+        el.backSynonymsPdf.appendChild(btn);
+      });
+      supSyns.forEach(syn => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-sky-600 border border-slate-600 text-xs font-medium text-sky-300 hover:text-white transition';
+        btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
+        el.backSynonymsSup.appendChild(btn);
+      });
     }
 
     function renderList() {
@@ -1922,8 +2302,17 @@
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            ${(card.synonyms || []).map((s, idx) => `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>`).join('')}
+          <div class="space-y-1.5">
+            ${(card.synonyms || []).some(s => s.fromPdf) ? `
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] font-bold text-emerald-700 mr-0.5">📘 多益解密：</span>
+                ${(card.synonyms || []).map((s, idx) => s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+              </div>` : ''}
+            ${(card.synonyms || []).some(s => !s.fromPdf) ? `
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] font-bold text-sky-700 mr-0.5">💡 補充：</span>
+                ${(card.synonyms || []).map((s, idx) => !s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+              </div>` : ''}
           </div>
         `;
 
