@@ -1,0 +1,3780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多益解密 Ch4-3 交易進行：定價與結帳｜語音單字卡</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .perspective-1000 { perspective: 1200px; }
+    .card-inner {
+      display: grid;
+      width: 100%;
+      min-height: 380px;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      grid-area: 1 / 1;
+      width: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .card-face-back { transform: rotateY(180deg); }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    .speaking-active {
+      animation: pulseRing 1.2s infinite;
+      background-color: #4338ca !important;
+      color: #ffffff !important;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="bg-slate-950/70 border-b border-slate-800/80">
+      <div class="max-w-5xl mx-auto px-4 py-1.5 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
+        <a href="../../index.html" class="hover:text-white transition">TOEIC</a>
+        <span>&gt;</span>
+        <a href="../index.html" class="hover:text-white transition">第 4 章</a>
+        <span>&gt;</span>
+        <span class="text-indigo-300">4-3 交易進行：定價與結帳</span>
+      </div>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="px-2.5 h-9 rounded-lg bg-indigo-600 flex items-center justify-center font-extrabold text-xs sm:text-sm tracking-tight whitespace-nowrap shrink-0 shadow-sm">
+          Ch4-3
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold truncate">多益解密｜交易進行：定價與結帳</h1>
+          <p class="text-xs text-slate-400 truncate">71 張 KK 音標有聲卡 · 記憶曲線複習</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
+        <button id="btnModeFlashcard" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white">
+          單字卡
+        </button>
+        <button id="btnModeList" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          全部列表
+        </button>
+        <button id="btnModeQuiz" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          聽力測驗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean, Organized Toolbar -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col gap-2.5">
+      <!-- Row 1: Primary Actions & Stats -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenLoopModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <span>🔁</span>
+            <span>循環朗讀</span>
+          </button>
+          <button id="btnStopLoopTop" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            <span>⏹</span>
+            <span>停止循環</span>
+          </button>
+          <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>🔊</span>
+            <span id="voiceSummaryLabel">美式 女聲 · 1.0x</span>
+            <span class="text-slate-400">▾</span>
+          </button>
+          <button id="btnOpenTools" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>⚙️</span>
+            <span>進度與匯出</span>
+          </button>
+        </div>
+
+        <!-- Clickable Progress Filter Badges -->
+        <div class="flex items-center gap-1.5 text-xs font-semibold flex-wrap">
+          <button id="btnFilterAll" type="button" title="顯示全部單字" class="bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition">
+            📚 全部 <span id="progressAllCount">71</span>
+          </button>
+          <button id="btnFilterNew" type="button" title="篩選尚未學習的單字" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+            ⚪ 未學 <span id="newCount">50</span>
+          </button>
+          <button id="btnFilterLearning" type="button" title="篩選記憶曲線學習中的單字" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
+            🔵 學習中 <span id="learningCount">0</span>
+          </button>
+          <button id="btnFilterMastered" type="button" title="篩選已真正掌握的單字" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
+            👑 掌握 <span id="masteredCount">0</span>/<span id="totalCount">71</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Loop Status Banner (shown only while looping) -->
+      <div id="loopStatusBar" class="hidden px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span id="loopStatusText" class="font-semibold">🔁 準備開始循環朗讀...</span>
+        <button id="btnStopLoopBar" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
+          ⏹ 停止
+        </button>
+      </div>
+
+      <!-- Row 2: Category Tabs (full-width wrap so nothing is ever clipped) -->
+      <div id="categoryTabs" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (<span id="catAllCount">0/71</span>)</button>
+        <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
+        <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
+        <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙 (<span id="catStarCount">0/21</span>)</button>
+        <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">費用與付款 (<span id="catStatusCount">0/19</span>)</button>
+        <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 (<span id="catParaphraseCount">0/18</span>)</button>
+        <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型 (<span id="catPatternsCount">0/13</span>)</button>
+      </div>
+
+      <!-- Row 3: Unlearned Toggle & Global Live Search -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
+          <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>只學未學習過</span>
+        </label>
+
+        <div class="relative w-full sm:w-72">
+          <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋任何單字、中文、同義字或例句..." class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="searchDropdown" class="hidden absolute right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+    <!-- Storage Warning Banner -->
+    <div id="storageWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      <span>⚠️ 目前瀏覽器環境（預覽視窗、檔案預覽或無痕模式）不支援自動保存進度，請點「⚙️ 進度與匯出」手動存檔。</span>
+    </div>
+
+    <!-- Forgetting Curve Reminder Banner -->
+    <div id="srsReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">⏰</span>
+        <div>
+          <p id="srsReminderTitle" class="text-sm font-bold text-rose-900"></p>
+          <p id="srsReminderSub" class="text-xs text-rose-700"></p>
+        </div>
+      </div>
+      <button id="btnReviewDueNow" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+        立即複習快忘記的單字
+      </button>
+    </div>
+
+    <!-- Speech Warning Banner -->
+    <div id="speechWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+      您的瀏覽器目前不支援內建 Web Speech 語音合成，請改用 Chrome、Edge 或 Safari 開啟以體驗完整語音朗讀功能。
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+      <p class="text-slate-500 font-medium mb-3">沒有符合條件的單字卡</p>
+      <button id="btnResetFilters" type="button" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
+        顯示全部單字卡
+      </button>
+    </div>
+
+    <!-- VIEW 1: FLASHCARD MODE -->
+    <section id="viewFlashcard" class="flex flex-col items-center">
+      <div class="w-full max-w-2xl mb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="cardCounter" class="text-sm font-bold text-slate-700">1 / 50</span>
+          <span id="cardCategoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">STAR 核心詞彙</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnToggleStarFront" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition">
+            ☆ 自選
+          </button>
+          <button id="btnShuffle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+            🔀 洗牌
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full max-w-2xl h-1.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+        <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 2%"></div>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="w-full max-w-2xl perspective-1000 mb-5">
+        <div id="flashcardInner" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="點擊翻轉單字卡">
+          <!-- FRONT -->
+          <div class="card-face bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="frontTag" class="text-xs font-semibold uppercase tracking-wider text-slate-400">WORD UP · TOEIC</span>
+              <div class="flex items-center gap-2">
+                <span id="frontSrsDots" class="text-xs tracking-widest" title="記憶曲線階段 (0~4)">○○○○</span>
+                <span id="frontSrsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">⚪ 0/4 未學</span>
+              </div>
+            </div>
+
+            <div class="my-auto py-6 text-center flex flex-col items-center">
+              <h2 id="frontTerm" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug mb-2">
+                order number
+              </h2>
+              <p id="frontPhonetic" class="text-sm sm:text-base text-slate-500 font-mono mb-5">KK [ˋɔrdɚ ˋnʌmbɚ]</p>
+
+              <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                <span>🔊</span>
+                <span>播放單字語音</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-100">
+              <span>點擊卡片或按 Space 翻面</span>
+              <span id="frontPageRef">PDF p.4</span>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="card-face card-face-back bg-slate-900 text-white border border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="backTerm" class="text-xl sm:text-2xl font-bold text-white">order number</h3>
+                    <button id="btnSpeakBackTerm" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white transition">
+                      🔊 發音
+                    </button>
+                  </div>
+                  <p id="backMeaning" class="text-lg sm:text-xl font-bold text-amber-400 mt-1">訂單編號</p>
+                </div>
+                <span id="backPos" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 shrink-0">名詞片語</span>
+              </div>
+
+              <!-- Example Sentence -->
+              <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-semibold text-indigo-300">多益實戰例句</span>
+                  <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                    <span>🔊</span>
+                    <span>朗讀例句</span>
+                  </button>
+                </div>
+                <p id="backExampleEn" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
+                <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+              </div>
+
+              <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
+              <div id="backSynonymsWrap" class="mb-3 space-y-2.5">
+                <div id="backSynonymsPdfWrap" class="hidden">
+                  <span class="text-xs font-semibold text-emerald-400 block mb-1.5">📘 講義同義／相關字（多益解密）</span>
+                  <div id="backSynonymsPdf" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="backSynonymsSupWrap" class="hidden">
+                  <span class="text-xs font-semibold text-sky-300 block mb-1.5">💡 補充同義／相關字（延伸詞彙）</span>
+                  <div id="backSynonymsSup" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </div>
+
+              <!-- TOEIC Tip -->
+              <div id="backTipWrap" class="text-xs text-slate-300 bg-slate-800/50 rounded-lg px-3 py-2 border-l-4 border-amber-400">
+                <span class="font-bold text-amber-400">考點提示：</span><span id="backTip"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 mt-3 border-t border-slate-800">
+              <span>快捷鍵：← 上張 · → 下張 · R 朗讀 · E 例句</span>
+              <span>點擊翻回正面</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation & Mastery Controls -->
+      <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnPrev" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
+          ← 上一張
+        </button>
+
+        <div class="flex items-center gap-2 flex-1 sm:flex-none justify-center">
+          <button id="btnMarkReview" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-sm hover:bg-rose-100 transition">
+            ↺ 忘記了
+          </button>
+          <button id="btnMarkMastered" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
+            ✓ 記住了
+          </button>
+        </div>
+
+        <button id="btnNext" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
+          下一張 →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LIST MODE -->
+    <section id="viewList" class="hidden">
+      <div id="listGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 3: AUDIO QUIZ MODE -->
+    <section id="viewQuiz" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">聽力語音測驗</h2>
+            <p class="text-xs text-slate-500">先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）</p>
+          </div>
+          <div class="text-right">
+            <span id="quizProgressLabel" class="text-xs text-slate-500 block">第 0 / 0 題</span>
+            <span id="quizScore" class="text-lg font-extrabold text-indigo-600">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Quiz Scope Selector -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnQuizScopeUnanswered" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white">
+              只測未答對 (<span id="quizUnansweredCount">50</span>)
+            </button>
+            <button id="btnQuizScopeAll" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              全部重答 (<span id="quizAllCount">50</span>)
+            </button>
+          </div>
+          <span id="quizCumulativeLabel" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">累積答對 0/71</span>
+        </div>
+
+        <!-- Active Question Body -->
+        <div id="quizBody">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
+            <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
+              <span>🔊</span>
+              <span>播放題目語音</span>
+            </button>
+            <div class="mt-3">
+              <button id="btnQuizToggleHint" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline">
+                顯示 / 隱藏英文原文提示
+              </button>
+              <p id="quizHintText" class="hidden mt-2 text-base font-bold text-slate-800"></p>
+            </div>
+          </div>
+
+          <div id="quizOptions" class="grid grid-cols-1 gap-3 mb-5"></div>
+          <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm mb-4"></div>
+
+          <div class="flex justify-end">
+            <button id="btnQuizNext" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              下一題 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Completion Summary -->
+        <div id="quizSummary" class="hidden text-center py-6 space-y-4">
+          <div class="text-4xl">🎉</div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">本輪聽力測驗完成！</h3>
+            <p id="quizSummaryStats" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div id="quizWrongListWrap" class="hidden text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <p class="text-xs font-bold text-rose-800">本輪答錯單字（建議再聽一次）：</p>
+            <div id="quizWrongList" class="space-y-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <button id="btnQuizRetryUnanswered" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              只測未答對過
+            </button>
+            <button id="btnQuizRetryAll" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+              全部重答一輪
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
+  <div id="loopModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🔁 循環朗讀設定</h3>
+        <button id="btnCloseLoopModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="selectLoopScope" class="block font-bold text-slate-700 mb-1">1. 選擇要朗讀的單字範圍</label>
+          <select id="selectLoopScope" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">所有單字卡 (71 張)</option>
+            <option value="starred">⭐ 我自選的單字卡</option>
+            <option value="unmastered">尚不熟的單字卡（未真正掌握）</option>
+            <option value="suggested">🔥 建議複習／易忘單字卡（到期或曾忘記）</option>
+            <option value="current">目前畫面篩選結果</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="selectLoopType" class="block font-bold text-slate-700 mb-1">2. 朗讀內容模式</label>
+          <select id="selectLoopType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="en">只讀單字英文</option>
+            <option value="en_zh">單字英文 ＋ 中文</option>
+            <option value="en_zh_ex" selected>單字英文 ＋ 中文 ＋ 例句 ＋ 例句中文</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="selectCardRepeat" class="block font-bold text-slate-700 mb-1">3. 每張卡片重複朗讀</label>
+            <select id="selectCardRepeat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">每張唸 1 次</option>
+              <option value="2" selected>每張重複 2 次</option>
+              <option value="3">每張重複 3 次</option>
+              <option value="5">每張重複 5 次</option>
+            </select>
+          </div>
+          <div>
+            <label for="selectTotalLoops" class="block font-bold text-slate-700 mb-1">4. 整組循環幾輪 (Loop)</label>
+            <select id="selectTotalLoops" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">循環 1 輪</option>
+              <option value="2">循環 2 輪</option>
+              <option value="3">循環 3 輪</option>
+              <option value="0" selected>無限循環 (∞)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button id="btnStartLoopConfirm" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+          ▶ 立即開始循環朗讀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: VOICE SETTINGS & DIAGNOSTICS -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🔊 語音與發音設定</h3>
+        <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div>
+          <label for="selectAccent" class="block font-bold text-slate-700 mb-1">英語口音</label>
+          <select id="selectAccent" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="en-US">美式發音 (US)</option>
+            <option value="en-GB">英式發音 (UK)</option>
+            <option value="en-CA">加拿大發音 (CA)</option>
+            <option value="en-AU">澳洲發音 (AU)</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectGender" class="block font-bold text-slate-700 mb-1">語音性別</label>
+          <select id="selectGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="female">女聲 (Female)</option>
+            <option value="male">男聲 (Male)</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectRate" class="block font-bold text-slate-700 mb-1">朗讀語速</label>
+          <select id="selectRate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="0.75">0.75x 慢速</option>
+            <option value="0.95" selected>1.0x 正常</option>
+            <option value="1.2">1.2x 快速</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700">
+          <input id="chkAutoPlay" type="checkbox" class="rounded text-indigo-600" checked />
+          <span>切換單字卡時自動朗讀英文</span>
+        </label>
+        <button id="btnTestVoice" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          🔊 試聽目前語音
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+        <p id="voiceStatusText" class="text-slate-700">正在偵測系統語音庫...</p>
+        <div id="voiceInventorySummary" class="grid grid-cols-4 gap-1.5 text-[11px]"></div>
+        <p class="text-[11px] text-slate-500">Windows 建議使用 Microsoft Edge 開啟（免下載直接支援 4 國男女自然語音）；或於系統「文字轉語音」安裝對應語音包。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PROGRESS, SRS & EXPORT TOOLS -->
+  <div id="toolsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">⚙️ 進度備份與曲線工具</h3>
+        <button id="btnCloseTools" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <p class="font-bold text-slate-700">學習進度存檔與還原</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSaveProgress" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 transition">
+            💾 存檔進度 (.json)
+          </button>
+          <button id="btnLoadProgress" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 transition">
+            📂 匯入進度 (.json)
+          </button>
+          <input id="fileLoadProgress" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <p class="font-bold text-slate-700 pt-2">複習提醒與字表匯出</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btnExportIcs" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold border border-indigo-200 text-left transition">
+            📅 匯出遺忘曲線行事曆 (.ics) — 依時段自動合併
+          </button>
+          <button id="btnCopySrsPrompt" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 text-left transition">
+            📋 複製各時段到期清單給 Gemini 排程
+          </button>
+          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 text-left transition">
+            📊 匯出 WORD UP / Anki 字表 (.csv)
+          </button>
+        </div>
+
+        <p class="font-bold text-slate-700 pt-2">曲線測試與重設</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSimDay1" type="button" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 transition">
+            ⏩ 模擬快轉 +1 天
+          </button>
+          <button id="btnResetProgress" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition">
+            🗑 重設所有進度
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg transition"></div>
+
+  <script>
+    const CARDS = [
+      {
+            "id": 1,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3-4",
+            "term": "discount",
+            "phonetic": "KK [ˋdɪskaʊnt]",
+            "pos": "名詞／動詞",
+            "meaning": "折扣；打折",
+            "exampleEn": "Employees receive a 20% discount on all office electronics this month.",
+            "exampleZh": "員工本月購買所有辦公電子產品可享八折優惠。",
+            "synonyms": [
+                  {
+                        "en": "reduced price",
+                        "zh": "降價價格",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "savings",
+                        "zh": "省下的金額",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 價格同義轉換：discount = reduced price = savings。"
+      },
+      {
+            "id": 2,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3-4",
+            "term": "special offer",
+            "phonetic": "KK [ˋspɛʃəl ˋɔfɚ]",
+            "pos": "名詞片語",
+            "meaning": "特價優惠",
+            "exampleEn": "This weekend only, we have a special offer on wireless headphones.",
+            "exampleZh": "僅限本週末，我們針對無線耳機推出特價優惠。",
+            "synonyms": [
+                  {
+                        "en": "promotion",
+                        "zh": "促銷活動",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "special",
+                        "zh": "特價",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 價格同義轉換：special offer = promotion = special。"
+      },
+      {
+            "id": 3,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.4,12",
+            "term": "special",
+            "phonetic": "KK [ˋspɛʃəl]",
+            "pos": "名詞／形容詞",
+            "meaning": "特價；特別優惠",
+            "exampleEn": "We're having a special on ergonomic office chairs through Sunday.",
+            "exampleZh": "我們到週日前都在舉辦人體工學辦公椅特價活動。",
+            "synonyms": [
+                  {
+                        "en": "special offer",
+                        "zh": "特價優惠",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "promotion",
+                        "zh": "促銷活動",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.5 必考句型：\"We're having a special on...\""
+      },
+      {
+            "id": 4,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.4",
+            "term": "promotional event",
+            "phonetic": "KK [prəˋmoʃən! ɪˋvɛnt]",
+            "pos": "名詞片語",
+            "meaning": "促銷活動",
+            "exampleEn": "The seasonal promotional event begins on Friday morning.",
+            "exampleZh": "季節性促銷活動將於週五早上開跑。",
+            "synonyms": [
+                  {
+                        "en": "promotion",
+                        "zh": "促銷活動",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "special offer",
+                        "zh": "特價優惠",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.4 S 價格詢問關鍵詞彙。"
+      },
+      {
+            "id": 5,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.4",
+            "term": "waive charges",
+            "phonetic": "KK [wev ˋtʃɑrdʒɪz]",
+            "pos": "動詞片語",
+            "meaning": "免除費用",
+            "exampleEn": "The manager agreed to waive charges for rush delivery.",
+            "exampleZh": "經理同意免除急件配送的費用。",
+            "synonyms": [
+                  {
+                        "en": "waive",
+                        "zh": "免除",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free of charge",
+                        "zh": "免費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "no charge",
+                        "zh": "不收費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.4 & p.12：waive = free of charge = no charge。"
+      },
+      {
+            "id": 6,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3-4",
+            "term": "coupon",
+            "phonetic": "KK [ˋkupɑn]",
+            "pos": "名詞",
+            "meaning": "優惠券；折價券",
+            "exampleEn": "This corporate coupon gives you an additional 10% off your subtotal.",
+            "exampleZh": "這張企業優惠券可讓您的小計金額再打九折。",
+            "synonyms": [
+                  {
+                        "en": "voucher",
+                        "zh": "抵用券",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "discount code",
+                        "zh": "折扣碼",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 價格同義轉換：coupon = voucher = discount code。"
+      },
+      {
+            "id": 7,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.4",
+            "term": "unit cost",
+            "phonetic": "KK [ˋjunɪt kɔst]",
+            "pos": "名詞片語",
+            "meaning": "單位成本；單價",
+            "exampleEn": "Ordering in larger quantities significantly lowers the unit cost.",
+            "exampleZh": "大量訂購能顯著降低單位成本。",
+            "synonyms": [
+                  {
+                        "en": "price per item",
+                        "zh": "每件單價",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "original unit price",
+                        "zh": "原單價",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：unit cost = price per item。"
+      },
+      {
+            "id": 8,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.6",
+            "term": "minimum purchase",
+            "phonetic": "KK [ˋmɪnəməm ˋpɝtʃəs]",
+            "pos": "名詞片語",
+            "meaning": "最低消費金額",
+            "exampleEn": "Free delivery requires a minimum purchase of $500 before tax.",
+            "exampleZh": "免費配送需要稅前最低消費滿 500 美元。",
+            "synonyms": [
+                  {
+                        "en": "order amount",
+                        "zh": "訂單金額",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "orders exceeding $500",
+                        "zh": "超過 500 美元的訂單",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.6–7：注意金額門檻（$500, $1,000）！"
+      },
+      {
+            "id": 9,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3,6",
+            "term": "payment method",
+            "phonetic": "KK [ˋpemənt ˋmɛθəd]",
+            "pos": "名詞片語",
+            "meaning": "付款方式",
+            "exampleEn": "What payment methods are accepted for corporate wholesale orders?",
+            "exampleZh": "企業批發訂單接受哪幾種付款方式？",
+            "synonyms": [
+                  {
+                        "en": "way to pay",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "payment option",
+                        "zh": "付款選項",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 & p.17：payment method = way to pay = payment option。"
+      },
+      {
+            "id": 10,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.6",
+            "term": "expiration date",
+            "phonetic": "KK [͵ɛkspəˋreʃən det]",
+            "pos": "名詞片語",
+            "meaning": "有效期限；到期日",
+            "exampleEn": "Please check the expiration date printed at the bottom of the voucher.",
+            "exampleZh": "請確認印在抵用券底部的有效期限。",
+            "synonyms": [
+                  {
+                        "en": "valid until",
+                        "zh": "有效期至",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "validity period",
+                        "zh": "有效期間",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.3 & p.6 T 條件確認關鍵詞。"
+      },
+      {
+            "id": 11,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.6",
+            "term": "valid until",
+            "phonetic": "KK [ˋvælɪd ənˋtɪl]",
+            "pos": "形容詞片語",
+            "meaning": "有效期至⋯⋯",
+            "exampleEn": "The 30% promotional discount is valid until the end of this month.",
+            "exampleZh": "這項七折促銷優惠有效期至本月底。",
+            "synonyms": [
+                  {
+                        "en": "expiration date",
+                        "zh": "有效期限",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "validity period",
+                        "zh": "有效期間",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.6–7：注意時間限制（weekend only, this month）。"
+      },
+      {
+            "id": 12,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3",
+            "term": "validity period",
+            "phonetic": "KK [vəˋlɪdətɪ ˋpɪrɪəd]",
+            "pos": "名詞片語",
+            "meaning": "有效期間",
+            "exampleEn": "Coupons cannot be redeemed outside their stated validity period.",
+            "exampleZh": "優惠券在標示的有效期間之外無法兌換使用。",
+            "synonyms": [
+                  {
+                        "en": "expiration date",
+                        "zh": "有效期限",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "valid until",
+                        "zh": "有效期至",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.3 STAR T 階段確認依據。"
+      },
+      {
+            "id": 13,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.6",
+            "term": "membership status",
+            "phonetic": "KK [ˋmɛmbɚʃɪp ˋstætəs]",
+            "pos": "名詞片語",
+            "meaning": "會員資格",
+            "exampleEn": "Your gold membership status qualifies you for complimentary shipping.",
+            "exampleZh": "您的金卡會員資格讓您享有免費運送服務。",
+            "synonyms": [
+                  {
+                        "en": "member tier",
+                        "zh": "會員等級",
+                        "fromPdf": false
+                  },
+                  {
+                        "en": "loyalty level",
+                        "zh": "忠誠等級",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.6 T 條件確認：確認優惠資格常看會員資格或消費門檻。"
+      },
+      {
+            "id": 14,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3,6",
+            "term": "order amount",
+            "phonetic": "KK [ˋɔrdɚ əˋmaʊnt]",
+            "pos": "名詞片語",
+            "meaning": "訂單金額",
+            "exampleEn": "If your order amount reaches $1,000, the shipping fee is waived.",
+            "exampleZh": "若您的訂單金額達到 1,000 美元，即可免除運費。",
+            "synonyms": [
+                  {
+                        "en": "minimum purchase",
+                        "zh": "最低消費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.3 & p.6 T 階段確認依據。"
+      },
+      {
+            "id": 15,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.6",
+            "term": "corporate coupon",
+            "phonetic": "KK [ˋkɔrpərɪt ˋkupɑn]",
+            "pos": "名詞片語",
+            "meaning": "企業優惠券",
+            "exampleEn": "After the 30% sale, applying a corporate coupon takes another 10% off.",
+            "exampleZh": "七折特價後，再使用企業優惠券可額外再打九折。",
+            "synonyms": [
+                  {
+                        "en": "coupon",
+                        "zh": "優惠券",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "voucher",
+                        "zh": "抵用券",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.9 計算順序範例：$1,500 → 30% off ($1,050) → 企業優惠券 10% off ($945)！"
+      },
+      {
+            "id": 16,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3,11",
+            "term": "receipt",
+            "phonetic": "KK [rɪˋsit]",
+            "pos": "名詞",
+            "meaning": "收據",
+            "exampleEn": "All returns must be accompanied by the original sales receipt.",
+            "exampleZh": "所有退貨都必須附上原始銷售收據。",
+            "synonyms": [
+                  {
+                        "en": "proof of purchase",
+                        "zh": "購買憑證",
+                        "fromPdf": false
+                  },
+                  {
+                        "en": "invoice",
+                        "zh": "發票",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.7 & p.22：退貨要求 \"Must be accompanied by a receipt\"。"
+      },
+      {
+            "id": 17,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.3,11",
+            "term": "invoice",
+            "phonetic": "KK [ˋɪnvɔɪs]",
+            "pos": "名詞",
+            "meaning": "發票；請款單",
+            "exampleEn": "I'll email you the invoice and receipt within three business days.",
+            "exampleZh": "我會在三個工作天內將發票與收據寄到您的信箱。",
+            "synonyms": [
+                  {
+                        "en": "receipt",
+                        "zh": "收據",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "billing statement",
+                        "zh": "帳單明細",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.11 R 階段必考句型。"
+      },
+      {
+            "id": 18,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.11",
+            "term": "bank card",
+            "phonetic": "KK [bæŋk kɑrd]",
+            "pos": "名詞片語",
+            "meaning": "銀行卡；金融卡",
+            "exampleEn": "You may pay by cash, bank card, or corporate credit card.",
+            "exampleZh": "您可以使用現金、銀行卡或企業信用卡付款。",
+            "synonyms": [
+                  {
+                        "en": "credit card",
+                        "zh": "信用卡",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "debit card",
+                        "zh": "簽帳金融卡",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.11 & p.18 付款方式題關鍵詞。"
+      },
+      {
+            "id": 19,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.11",
+            "term": "bank transfer",
+            "phonetic": "KK [bæŋk ˋtrænsfɚ]",
+            "pos": "名詞片語",
+            "meaning": "銀行轉帳；匯款",
+            "exampleEn": "Wholesale clients often settle large invoices via bank transfer.",
+            "exampleZh": "批發客戶通常透過銀行轉帳結清大額發票。",
+            "synonyms": [
+                  {
+                        "en": "wire transfer",
+                        "zh": "電匯",
+                        "fromPdf": false
+                  },
+                  {
+                        "en": "payment method",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.11 & p.18 付款方式題解題關鍵。"
+      },
+      {
+            "id": 20,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.11",
+            "term": "process payment",
+            "phonetic": "KK [ˋprɑsɛs ˋpemənt]",
+            "pos": "動詞片語",
+            "meaning": "處理付款",
+            "exampleEn": "We will ship the goods right after we process your payment.",
+            "exampleZh": "我們會在處理完您的付款後立即出貨。",
+            "synonyms": [
+                  {
+                        "en": "handle transaction",
+                        "zh": "處理交易",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "charge credit card",
+                        "zh": "信用卡扣款",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 交易同義轉換：process payment = handle transaction。"
+      },
+      {
+            "id": 21,
+            "cat": "star",
+            "catLabel": "STAR 核心詞彙",
+            "page": "p.11",
+            "term": "charge credit card",
+            "phonetic": "KK [tʃɑrdʒ ˋkrɛdɪt kɑrd]",
+            "pos": "動詞片語",
+            "meaning": "信用卡扣款",
+            "exampleEn": "We will not charge your credit card until the item is dispatched.",
+            "exampleZh": "在商品寄出前，我們不會向您的信用卡扣款。",
+            "synonyms": [
+                  {
+                        "en": "bill to card",
+                        "zh": "從卡片扣款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "credit card",
+                        "zh": "信用卡",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 交易同義轉換：charge credit card = bill to card。"
+      },
+      {
+            "id": 22,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8",
+            "term": "original price",
+            "phonetic": "KK [əˋrɪdʒən! praɪs]",
+            "pos": "名詞片語",
+            "meaning": "原價",
+            "exampleEn": "The original price was $1,500 before any promotional discounts.",
+            "exampleZh": "在套用任何促銷折扣前，原價是 1,500 美元。",
+            "synonyms": [
+                  {
+                        "en": "original unit price",
+                        "zh": "原單價",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "list price",
+                        "zh": "定價",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.9 計算順序第一步：先從原價計算第一個折扣（如 30% off）。"
+      },
+      {
+            "id": 23,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8",
+            "term": "original unit price",
+            "phonetic": "KK [əˋrɪdʒən! ˋjunɪt praɪs]",
+            "pos": "名詞片語",
+            "meaning": "原單價",
+            "exampleEn": "Even though the original unit price is $50, bulk buyers pay $35.",
+            "exampleZh": "雖然原單價為 50 美元，但大量買家只需付 35 美元。",
+            "synonyms": [
+                  {
+                        "en": "original price",
+                        "zh": "原價",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "unit cost",
+                        "zh": "單位成本",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.8 A 計算過程關鍵詞。"
+      },
+      {
+            "id": 24,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.3,8",
+            "term": "subtotal",
+            "phonetic": "KK [ˋsʌbtot!]",
+            "pos": "名詞",
+            "meaning": "小計（稅前折扣後金額）",
+            "exampleEn": "Your subtotal would be around $945 before sales tax is added.",
+            "exampleZh": "在加上銷售稅之前，您的小計金額大約是 945 美元。",
+            "synonyms": [
+                  {
+                        "en": "before tax",
+                        "zh": "稅前",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.20 考試陷阱：Subtotal ≠ Total charges（小計不等於含稅總額）！"
+      },
+      {
+            "id": 25,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.3,9",
+            "term": "tax",
+            "phonetic": "KK [tæks]",
+            "pos": "名詞",
+            "meaning": "稅金",
+            "exampleEn": "Remember to add 8% sales tax after calculating the discounted subtotal.",
+            "exampleZh": "計算完折扣後的小計金額，別忘了加上 8% 的銷售稅。",
+            "synonyms": [
+                  {
+                        "en": "plus tax",
+                        "zh": "加上稅金",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "before tax",
+                        "zh": "稅前",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "after tax",
+                        "zh": "稅後",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.9 計算順序：折扣後算小計（subtotal）→ 加上稅金（plus tax）。"
+      },
+      {
+            "id": 26,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8,23",
+            "term": "before tax",
+            "phonetic": "KK [bɪˋfɔr tæks]",
+            "pos": "介系詞片語",
+            "meaning": "稅前",
+            "exampleEn": "That's $945 before tax; shipping will be free since it exceeds $500.",
+            "exampleZh": "稅前是 945 美元；因為超過 500 美元所以免運費。",
+            "synonyms": [
+                  {
+                        "en": "excluding tax",
+                        "zh": "不含稅",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "after tax",
+                        "zh": "稅後",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.16 & p.23 兩個關鍵：務必聽清楚價格是 Before tax 還是 After tax！"
+      },
+      {
+            "id": 27,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8,23",
+            "term": "after tax",
+            "phonetic": "KK [ˋæftɚ tæks]",
+            "pos": "介系詞片語",
+            "meaning": "稅後（含稅總額）",
+            "exampleEn": "Could you tell me the final amount after tax and shipping?",
+            "exampleZh": "請問可以告訴我含稅和運費後的最終金額嗎？",
+            "synonyms": [
+                  {
+                        "en": "before tax",
+                        "zh": "稅前",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "final amount",
+                        "zh": "最終金額",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.8 & p.23 兩個關鍵之一。"
+      },
+      {
+            "id": 28,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.20",
+            "term": "excluding tax",
+            "phonetic": "KK [ɪkˋskludɪŋ tæks]",
+            "pos": "介系詞片語",
+            "meaning": "不含稅（＝ before tax）",
+            "exampleEn": "All prices listed in the wholesale catalog are excluding tax.",
+            "exampleZh": "批發型錄上所列的所有價格皆不含稅。",
+            "synonyms": [
+                  {
+                        "en": "before tax",
+                        "zh": "稅前",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "plus tax",
+                        "zh": "另加稅金",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.20 費用計算題解題關鍵：excluding tax = before tax。"
+      },
+      {
+            "id": 29,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.9",
+            "term": "plus tax",
+            "phonetic": "KK [plʌs tæks]",
+            "pos": "介系詞片語",
+            "meaning": "加上稅金",
+            "exampleEn": "Your total comes to $945 plus tax, with complimentary standard delivery.",
+            "exampleZh": "您的總額為 945 美元另加稅金，並附免費標準配送。",
+            "synonyms": [
+                  {
+                        "en": "tax",
+                        "zh": "稅金",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "after tax",
+                        "zh": "稅後",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.9 計算順序第四步：加上稅金（plus tax）。"
+      },
+      {
+            "id": 30,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8",
+            "term": "shipping charge",
+            "phonetic": "KK [ˋʃɪpɪŋ tʃɑrdʒ]",
+            "pos": "名詞片語",
+            "meaning": "運費",
+            "exampleEn": "How much are the shipping charges for orders under $500?",
+            "exampleZh": "請問未滿 500 美元的訂單運費是多少？",
+            "synonyms": [
+                  {
+                        "en": "freight",
+                        "zh": "運費／貨運",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free shipping",
+                        "zh": "免運費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.8 & p.19 費用計算題典型問法。"
+      },
+      {
+            "id": 31,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8",
+            "term": "free shipping",
+            "phonetic": "KK [fri ˋʃɪpɪŋ]",
+            "pos": "名詞片語",
+            "meaning": "免運費",
+            "exampleEn": "Orders exceeding $500 automatically qualify for free shipping.",
+            "exampleZh": "超過 500 美元的訂單自動享有免運費優惠。",
+            "synonyms": [
+                  {
+                        "en": "free of charge",
+                        "zh": "免費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "no charge",
+                        "zh": "不收費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.8 & p.22 免運條件關鍵詞。"
+      },
+      {
+            "id": 32,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.8,20",
+            "term": "flat rate",
+            "phonetic": "KK [flæt ret]",
+            "pos": "名詞片語",
+            "meaning": "固定費率；統一運費",
+            "exampleEn": "All express deliveries carry a flat rate of $25 regardless of weight.",
+            "exampleZh": "所有快遞配送無論重量，統一收取固定費率 25 美元。",
+            "synonyms": [
+                  {
+                        "en": "fixed shipping fee",
+                        "zh": "固定運費",
+                        "fromPdf": false
+                  },
+                  {
+                        "en": "shipping charge",
+                        "zh": "運費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.20 費用計算題解題關鍵：flat rate of $25。"
+      },
+      {
+            "id": 33,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.3,20",
+            "term": "total charges",
+            "phonetic": "KK [ˋtot! ˋtʃɑrdʒɪz]",
+            "pos": "名詞片語",
+            "meaning": "總費用（含折扣、稅金、運費）",
+            "exampleEn": "The total charges will be $1,020.60 after tax and handling.",
+            "exampleZh": "加上稅金與手續費後，總費用將為 1,020.60 美元。",
+            "synonyms": [
+                  {
+                        "en": "final amount",
+                        "zh": "最終金額",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "total",
+                        "zh": "總計",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：total charges = final amount = total。"
+      },
+      {
+            "id": 34,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.18",
+            "term": "cash",
+            "phonetic": "KK [kæʃ]",
+            "pos": "名詞",
+            "meaning": "現金",
+            "exampleEn": "Walk-in customers may pay in cash or by major credit card.",
+            "exampleZh": "現場購物的顧客可以使用現金或主要信用卡付款。",
+            "synonyms": [
+                  {
+                        "en": "payment method",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "bank card",
+                        "zh": "銀行卡",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.18 付款方式題解題關鍵之一。"
+      },
+      {
+            "id": 35,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.18",
+            "term": "credit card",
+            "phonetic": "KK [ˋkrɛdɪt kɑrd]",
+            "pos": "名詞片語",
+            "meaning": "信用卡",
+            "exampleEn": "Will you be paying with a personal or company credit card today?",
+            "exampleZh": "請問您今天要使用個人信用卡還是公司信用卡付款？",
+            "synonyms": [
+                  {
+                        "en": "company credit card",
+                        "zh": "公司信用卡",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "bank card",
+                        "zh": "銀行卡",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.18 付款方式題常考：personal vs. company credit card 區分！"
+      },
+      {
+            "id": 36,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.18",
+            "term": "company credit card",
+            "phonetic": "KK [ˋkʌmpənɪ ˋkrɛdɪt kɑrd]",
+            "pos": "名詞片語",
+            "meaning": "公司信用卡（公務卡）",
+            "exampleEn": "For business travel expenses, please use your company credit card.",
+            "exampleZh": "商務差旅費用請使用您的公司信用卡付款。",
+            "synonyms": [
+                  {
+                        "en": "credit card",
+                        "zh": "信用卡",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "corporate account",
+                        "zh": "企業帳戶",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.18 付款方式題關鍵詞。"
+      },
+      {
+            "id": 37,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.18",
+            "term": "store gift cards",
+            "phonetic": "KK [stɔr gɪft kɑrdz]",
+            "pos": "名詞片語",
+            "meaning": "商店禮品卡",
+            "exampleEn": "Can store gift cards be combined with seasonal discount coupons?",
+            "exampleZh": "請問商店禮品卡可以與季節性折扣優惠券併用嗎？",
+            "synonyms": [
+                  {
+                        "en": "voucher",
+                        "zh": "抵用券",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "payment method",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.18 付款方式題五大選項之一。"
+      },
+      {
+            "id": 38,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.22",
+            "term": "installment plans",
+            "phonetic": "KK [ɪnˋstɔlmənt plænz]",
+            "pos": "名詞片語",
+            "meaning": "分期付款方案",
+            "exampleEn": "Interest-free installment plans are available for purchases over $1,000.",
+            "exampleZh": "消費滿 1,000 美元可享有零利率分期付款方案。",
+            "synonyms": [
+                  {
+                        "en": "monthly payments",
+                        "zh": "按月付款",
+                        "fromPdf": false
+                  },
+                  {
+                        "en": "late payment fees",
+                        "zh": "逾期付款費用",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.22 政策理解題關鍵詞：分期付款（installment plans）。"
+      },
+      {
+            "id": 39,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.22",
+            "term": "late payment fees",
+            "phonetic": "KK [let ˋpemənt fiz]",
+            "pos": "名詞片語",
+            "meaning": "逾期付款手續費／滯納金",
+            "exampleEn": "Please settle your balance before the due date to avoid late payment fees.",
+            "exampleZh": "請在到期日前結清餘額，以免產生逾期付款滯納金。",
+            "synonyms": [
+                  {
+                        "en": "installment plans",
+                        "zh": "分期付款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "penalty charge",
+                        "zh": "罰款費用",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.22 政策理解題關鍵詞。"
+      },
+      {
+            "id": 40,
+            "cat": "status",
+            "catLabel": "費用計算與付款方式",
+            "page": "p.20",
+            "term": "orders exceeding $500",
+            "phonetic": "KK [ˋɔrdɚz ɪkˋsidɪŋ faɪv ˋhʌndrəd ˋdɑlɚz]",
+            "pos": "名詞片語",
+            "meaning": "超過 500 美元的訂單",
+            "exampleEn": "Standard shipping is waived for all orders exceeding $500.",
+            "exampleZh": "所有超過 500 美元的訂單皆免收標準運費。",
+            "synonyms": [
+                  {
+                        "en": "minimum purchase",
+                        "zh": "最低消費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free shipping",
+                        "zh": "免運費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.20 & p.22：注意 $500 / $1,000 免運門檻文字替換（exceeding / over）。"
+      },
+      {
+            "id": 41,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "reduced price",
+            "phonetic": "KK [rɪˋdust praɪs]",
+            "pos": "名詞片語",
+            "meaning": "折扣後價格；降價價格",
+            "exampleEn": "Members can purchase last season's printers at a reduced price.",
+            "exampleZh": "會員可以用折扣後的優惠價格購買上一季的印表機。",
+            "synonyms": [
+                  {
+                        "en": "discount",
+                        "zh": "折扣",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "savings",
+                        "zh": "省下的金額",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：discount = reduced price = savings。"
+      },
+      {
+            "id": 42,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "savings",
+            "phonetic": "KK [ˋsevɪŋz]",
+            "pos": "名詞（複數）",
+            "meaning": "省下的錢；折扣優惠",
+            "exampleEn": "Combining both offers results in total savings of $555.",
+            "exampleZh": "同時使用兩項優惠總共可省下 555 美元。",
+            "synonyms": [
+                  {
+                        "en": "discount",
+                        "zh": "折扣",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "reduced price",
+                        "zh": "降價價格",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 & p.15：\"How much will the customer save?\" 對應 savings！"
+      },
+      {
+            "id": 43,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "promotion",
+            "phonetic": "KK [prəˋmoʃən]",
+            "pos": "名詞",
+            "meaning": "促銷活動；特價方案",
+            "exampleEn": "This coupon cannot be combined with any other ongoing promotion.",
+            "exampleZh": "這張優惠券不可與其他進行中的促銷活動併用。",
+            "synonyms": [
+                  {
+                        "en": "special offer",
+                        "zh": "特價優惠",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "special",
+                        "zh": "特價",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：special offer = promotion = special。"
+      },
+      {
+            "id": 44,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "voucher",
+            "phonetic": "KK [ˋvaʊtʃɚ]",
+            "pos": "名詞",
+            "meaning": "抵用券；優惠券",
+            "exampleEn": "Present this digital voucher at checkout to receive $5 off.",
+            "exampleZh": "結帳時出示此電子抵用券即可現折 5 美元。",
+            "synonyms": [
+                  {
+                        "en": "coupon",
+                        "zh": "優惠券",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "discount code",
+                        "zh": "折扣碼",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：coupon = voucher = discount code。"
+      },
+      {
+            "id": 45,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "discount code",
+            "phonetic": "KK [ˋdɪskaʊnt kod]",
+            "pos": "名詞片語",
+            "meaning": "折扣碼",
+            "exampleEn": "Enter the discount code at the online payment page before submitting.",
+            "exampleZh": "提交訂單前，請先在線上付款頁面輸入折扣碼。",
+            "synonyms": [
+                  {
+                        "en": "coupon",
+                        "zh": "優惠券",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "voucher",
+                        "zh": "抵用券",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：coupon = voucher = discount code。"
+      },
+      {
+            "id": 46,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "waive",
+            "phonetic": "KK [wev]",
+            "pos": "動詞",
+            "meaning": "免除（費用）",
+            "exampleEn": "We will gladly waive the delivery charge for orders over $1,000.",
+            "exampleZh": "超過 1,000 美元的訂單，我們很樂意為您免除運費。",
+            "synonyms": [
+                  {
+                        "en": "free of charge",
+                        "zh": "免費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "no charge",
+                        "zh": "不收費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "waive charges",
+                        "zh": "免除費用",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：waive = free of charge = no charge。"
+      },
+      {
+            "id": 47,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.8,12",
+            "term": "free of charge",
+            "phonetic": "KK [fri əv tʃɑrdʒ]",
+            "pos": "形容詞／副詞片語",
+            "meaning": "免費的；不收費",
+            "exampleEn": "Shipping is free of charge when you spend more than $500.",
+            "exampleZh": "消費滿 500 美元以上即可享免運費服務。",
+            "synonyms": [
+                  {
+                        "en": "waive",
+                        "zh": "免除",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "no charge",
+                        "zh": "不收費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free shipping",
+                        "zh": "免運費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.8, 10, 12：waive = free of charge = no charge。"
+      },
+      {
+            "id": 48,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "no charge",
+            "phonetic": "KK [no tʃɑrdʒ]",
+            "pos": "名詞片語",
+            "meaning": "不收費；免費",
+            "exampleEn": "There is no charge for standard delivery on qualifying corporate orders.",
+            "exampleZh": "符合資格的企業訂單享有免標準運費服務。",
+            "synonyms": [
+                  {
+                        "en": "waive",
+                        "zh": "免除",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free of charge",
+                        "zh": "免費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：waive = free of charge = no charge。"
+      },
+      {
+            "id": 49,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.12",
+            "term": "price per item",
+            "phonetic": "KK [praɪs pɝ ˋaɪtəm]",
+            "pos": "名詞片語",
+            "meaning": "每件單價",
+            "exampleEn": "Buying a dozen boxes lowers the price per item by 15%.",
+            "exampleZh": "購買一打可讓每件商品的單價降低 15%。",
+            "synonyms": [
+                  {
+                        "en": "unit cost",
+                        "zh": "單位成本",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "original unit price",
+                        "zh": "原單價",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.12 同義轉換：unit cost = price per item。"
+      },
+      {
+            "id": 50,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "final amount",
+            "phonetic": "KK [ˋfaɪn! əˋmaʊnt]",
+            "pos": "名詞片語",
+            "meaning": "最終金額",
+            "exampleEn": "What is the final amount the customer has to pay after tax?",
+            "exampleZh": "請問顧客含稅後最終需要支付的金額是多少？",
+            "synonyms": [
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "total",
+                        "zh": "總計",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 & p.19：total charges = final amount = total。"
+      },
+      {
+            "id": 51,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "total",
+            "phonetic": "KK [ˋtot!]",
+            "pos": "名詞",
+            "meaning": "總計；總額",
+            "exampleEn": "The total comes to $1,050 after applying the seasonal discount.",
+            "exampleZh": "套用季節性折扣後，總額為 1,050 美元。",
+            "synonyms": [
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "final amount",
+                        "zh": "最終金額",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：total charges = final amount = total。"
+      },
+      {
+            "id": 52,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "way to pay",
+            "phonetic": "KK [we tu pe]",
+            "pos": "名詞片語",
+            "meaning": "付款方式",
+            "exampleEn": "Bank transfer is the fastest way to pay for international wholesale orders.",
+            "exampleZh": "銀行轉帳是支付國際批發訂單最快速的方式。",
+            "synonyms": [
+                  {
+                        "en": "payment method",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "payment option",
+                        "zh": "付款選項",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：payment method = way to pay = payment option。"
+      },
+      {
+            "id": 53,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "payment option",
+            "phonetic": "KK [ˋpemənt ˋɑpʃən]",
+            "pos": "名詞片語",
+            "meaning": "付款選項",
+            "exampleEn": "Which payment option did the customer choose at checkout?",
+            "exampleZh": "顧客在結帳時選擇了哪一種付款選項？",
+            "synonyms": [
+                  {
+                        "en": "payment method",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "way to pay",
+                        "zh": "付款方式",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 & p.17：payment method = payment option。"
+      },
+      {
+            "id": 54,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "handle transaction",
+            "phonetic": "KK [ˋhænd! trænˋzækʃən]",
+            "pos": "動詞片語",
+            "meaning": "處理交易（＝ process payment）",
+            "exampleEn": "Our accounting desk will handle the transaction by tomorrow afternoon.",
+            "exampleZh": "我們的會計部門將在明天下午前處理這筆交易。",
+            "synonyms": [
+                  {
+                        "en": "process payment",
+                        "zh": "處理付款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "bill to card",
+                        "zh": "從卡片扣款",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：process payment = handle transaction。"
+      },
+      {
+            "id": 55,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "bill to card",
+            "phonetic": "KK [bɪl tu kɑrd]",
+            "pos": "動詞片語",
+            "meaning": "從卡片扣款（＝ charge credit card）",
+            "exampleEn": "Please bill the remaining balance to my company credit card.",
+            "exampleZh": "請將剩餘尾款從我的公司信用卡扣款。",
+            "synonyms": [
+                  {
+                        "en": "charge credit card",
+                        "zh": "信用卡扣款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "credit card",
+                        "zh": "信用卡",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：charge credit card = bill to card。"
+      },
+      {
+            "id": 56,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "shipping",
+            "phonetic": "KK [ˋʃɪpɪŋ]",
+            "pos": "名詞",
+            "meaning": "運送；運費",
+            "exampleEn": "Express shipping adds a flat $25 charge to your invoice.",
+            "exampleZh": "快遞運送會在您的發票上增加 25 美元的固定費用。",
+            "synonyms": [
+                  {
+                        "en": "delivery",
+                        "zh": "配送",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "freight",
+                        "zh": "貨運",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：shipping = delivery = freight。"
+      },
+      {
+            "id": 57,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.3,13",
+            "term": "delivery",
+            "phonetic": "KK [dɪˋlɪvərɪ]",
+            "pos": "名詞",
+            "meaning": "配送；交貨",
+            "exampleEn": "What are the conditions for free delivery on corporate orders?",
+            "exampleZh": "企業訂單享有免費配送的條件是什麼？",
+            "synonyms": [
+                  {
+                        "en": "shipping",
+                        "zh": "運送",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "freight",
+                        "zh": "貨運",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 & p.21：shipping = delivery = freight。"
+      },
+      {
+            "id": 58,
+            "cat": "paraphrase",
+            "catLabel": "同義轉換 (Paraphrase)",
+            "page": "p.13",
+            "term": "freight",
+            "phonetic": "KK [fret]",
+            "pos": "名詞",
+            "meaning": "貨運；運費（商業常用）",
+            "exampleEn": "Freight charges are calculated separately for bulk commercial shipments.",
+            "exampleZh": "大量商業貨件的貨運費用會分開計算。",
+            "synonyms": [
+                  {
+                        "en": "shipping",
+                        "zh": "運送",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "delivery",
+                        "zh": "配送",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.13 同義轉換：shipping = delivery = freight（看到 freight 就要想到運費！）。"
+      },
+      {
+            "id": 59,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.5",
+            "term": "We're having a special on...",
+            "phonetic": "KK [wɪr ˋhævɪŋ ə ˋspɛʃəl ɑn]",
+            "pos": "Part 3 句型",
+            "meaning": "我們正在特價⋯⋯",
+            "exampleEn": "We're having a special on all laser printers—they are 40 percent off.",
+            "exampleZh": "我們所有的雷射印表機正在特價——一律打六折。",
+            "synonyms": [
+                  {
+                        "en": "special offer",
+                        "zh": "特價優惠",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "special",
+                        "zh": "特價",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.5 S 價格詢問必考句型。"
+      },
+      {
+            "id": 60,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.5",
+            "term": "This weekend only",
+            "phonetic": "KK [ðɪs ˋwikɛnd ˋonlɪ]",
+            "pos": "時間限制片語",
+            "meaning": "僅限本週末",
+            "exampleEn": "This weekend only, receive $5 off any purchase over $50.",
+            "exampleZh": "僅限本週末，消費滿 50 美元即可現折 5 美元。",
+            "synonyms": [
+                  {
+                        "en": "valid until",
+                        "zh": "有效期至",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "promotional event",
+                        "zh": "促銷活動",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.5 & p.7 重點提醒：注意促銷的時間限制！"
+      },
+      {
+            "id": 61,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.5",
+            "term": "Receive $5 off any product",
+            "phonetic": "KK [rɪˋsiv faɪv ˋdɑlɚz ɔf ˋɛnɪ ˋprɑdəkt]",
+            "pos": "促銷句型",
+            "meaning": "任何產品減 5 元",
+            "exampleEn": "Show your newsletter coupon to receive $5 off any product in store.",
+            "exampleZh": "出示您的電子報優惠券，店內任何產品皆可折抵 5 美元。",
+            "synonyms": [
+                  {
+                        "en": "discount",
+                        "zh": "折扣",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "coupon",
+                        "zh": "優惠券",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.5 & p.16：區分「金額折扣（$5 off）」與「百分比折扣（30% off）」。"
+      },
+      {
+            "id": 62,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.7",
+            "term": "Cannot be combined with other promotions",
+            "phonetic": "KK [kænˋɑt bi kəmˋbaɪnd wɪð ˋʌðɚ prəˋmoʃənz]",
+            "pos": "政策規則句型",
+            "meaning": "不可與其他優惠併用",
+            "exampleEn": "Please note that employee discounts cannot be combined with other promotions.",
+            "exampleZh": "請注意，員工折扣不可與其他促銷優惠同時併用。",
+            "synonyms": [
+                  {
+                        "en": "promotion",
+                        "zh": "促銷活動",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "coupon",
+                        "zh": "優惠券",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.7 & p.22 疊加規則：題目常問 \"When can coupons be combined?\""
+      },
+      {
+            "id": 63,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.7",
+            "term": "Must be accompanied by a receipt",
+            "phonetic": "KK [mʌst bi əˋkʌmpənɪd baɪ ə rɪˋsit]",
+            "pos": "退換貨規則",
+            "meaning": "必須附上收據",
+            "exampleEn": "All refund requests must be accompanied by a receipt within 30 days.",
+            "exampleZh": "所有退費申請皆須在 30 天內附上收據辦理。",
+            "synonyms": [
+                  {
+                        "en": "receipt",
+                        "zh": "收據",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "invoice",
+                        "zh": "發票",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.7 & p.22 退貨要求核心句型。"
+      },
+      {
+            "id": 64,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.10",
+            "term": "The total charges will be...",
+            "phonetic": "KK [ðə ˋtot! ˋtʃɑrdʒɪz wɪl bi]",
+            "pos": "結帳句型",
+            "meaning": "總費用是⋯⋯",
+            "exampleEn": "The total charges will be $945 before tax, with free standard shipping.",
+            "exampleZh": "稅前總費用為 945 美元，並享有免費標準運送。",
+            "synonyms": [
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "That's before tax",
+                        "zh": "這是稅前價格",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.10 A 計算過程必考句型。"
+      },
+      {
+            "id": 65,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.10",
+            "term": "That's before tax",
+            "phonetic": "KK [ðæts bɪˋfɔr tæks]",
+            "pos": "結帳句型",
+            "meaning": "這是稅前價格",
+            "exampleEn": "Your discounted subtotal is $945, and that's before tax.",
+            "exampleZh": "您折扣後的小計是 945 美元，這是稅前價格。",
+            "synonyms": [
+                  {
+                        "en": "before tax",
+                        "zh": "稅前",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "excluding tax",
+                        "zh": "不含稅",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.10 提醒：聽到這句代表最終結帳金額還要再加稅！"
+      },
+      {
+            "id": 66,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.10",
+            "term": "After both discounts",
+            "phonetic": "KK [ˋæftɚ boθ ˋdɪskaʊnts]",
+            "pos": "計算句型",
+            "meaning": "兩個折扣套用後",
+            "exampleEn": "After both discounts, the $1,500 laptop comes down to $945.",
+            "exampleZh": "套用兩個折扣後，原價 1,500 美元的筆電降為 945 美元。",
+            "synonyms": [
+                  {
+                        "en": "discount",
+                        "zh": "折扣",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "savings",
+                        "zh": "省下金額",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.9–10 多重折扣陷阱：先打 7 折再打 9 折 ≠ 總共打 6 折（1500×0.7×0.9=945）！"
+      },
+      {
+            "id": 67,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.10",
+            "term": "Your subtotal would be around...",
+            "phonetic": "KK [jʊr ˋsʌbtot! wʊd bi əˋraʊnd]",
+            "pos": "結帳句型",
+            "meaning": "您的小計大約是⋯⋯",
+            "exampleEn": "With the 20% member discount, your subtotal would be around $400.",
+            "exampleZh": "搭配八折會員折扣後，您的小計大約是 400 美元。",
+            "synonyms": [
+                  {
+                        "en": "subtotal",
+                        "zh": "小計",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "total charges",
+                        "zh": "總費用",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.10 A 計算過程必考句型。"
+      },
+      {
+            "id": 68,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.10",
+            "term": "Shipping is free of charge",
+            "phonetic": "KK [ˋʃɪpɪŋ ɪz fri əv tʃɑrdʒ]",
+            "pos": "結帳句型",
+            "meaning": "免運費",
+            "exampleEn": "Because your order exceeds $500, shipping is free of charge.",
+            "exampleZh": "因為您的訂單超過 500 美元，所以免收運費。",
+            "synonyms": [
+                  {
+                        "en": "free of charge",
+                        "zh": "免費",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "free shipping",
+                        "zh": "免運費",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.10 A 計算過程必考句型。"
+      },
+      {
+            "id": 69,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.11",
+            "term": "I'll email you the invoice and receipt",
+            "phonetic": "KK [aɪl ˋimel ju ði ˋɪnvɔɪs ænd rɪˋsit]",
+            "pos": "結尾句型",
+            "meaning": "我會把發票和收據寄給您",
+            "exampleEn": "I'll email you the invoice and receipt as soon as the payment clears.",
+            "exampleZh": "款項入帳後，我就會把發票與收據寄到您的信箱。",
+            "synonyms": [
+                  {
+                        "en": "invoice",
+                        "zh": "發票",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "receipt",
+                        "zh": "收據",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.11 R 交易完成必考句型。"
+      },
+      {
+            "id": 70,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.11",
+            "term": "Within three business days",
+            "phonetic": "KK [wɪðˋɪn θri ˋbɪznɪs dez]",
+            "pos": "時間片語",
+            "meaning": "三個工作天內",
+            "exampleEn": "Refunds to your credit card are processed within three business days.",
+            "exampleZh": "退回至您信用卡的款項會在三個工作天內處理完成。",
+            "synonyms": [
+                  {
+                        "en": "process payment",
+                        "zh": "處理付款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "business days",
+                        "zh": "工作天",
+                        "fromPdf": false
+                  }
+            ],
+            "tip": "講義 p.11 R 階段必考時間線索。"
+      },
+      {
+            "id": 71,
+            "cat": "patterns",
+            "catLabel": "Part 3/4/7 必考句型",
+            "page": "p.11",
+            "term": "Right after we process your payment",
+            "phonetic": "KK [raɪt ˋæftɚ wi ˋprɑsɛs jʊr ˋpemənt]",
+            "pos": "結尾句型",
+            "meaning": "在我們處理完您的付款後立刻⋯⋯",
+            "exampleEn": "Right after we process your payment, we will issue your receipt.",
+            "exampleZh": "我們處理完您的付款後，就會立即開立收據給您。",
+            "synonyms": [
+                  {
+                        "en": "process payment",
+                        "zh": "處理付款",
+                        "fromPdf": true
+                  },
+                  {
+                        "en": "handle transaction",
+                        "zh": "處理交易",
+                        "fromPdf": true
+                  }
+            ],
+            "tip": "講義 p.11 R 階段必考句型。"
+      }
+];
+
+    // Ebbinghaus SRS & Starred Storage
+    const SRS_INTERVALS_DAYS = [0, 1, 2, 4, 7];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const SRS_STORAGE_KEY = 'toeic_ch4_3_srs_v2';
+    const STAR_STORAGE_KEY = 'toeic_ch4_3_starred_v1';
+    const PREFS_STORAGE_KEY = 'toeic_ch4_3_prefs_v1';
+    const QUIZ_STORAGE_KEY = 'toeic_ch4_3_quiz_correct_v1';
+
+    let srsData = {};
+    let starredIds = new Set();
+    let quizCorrectIds = new Set();
+    let savedPrefs = {};
+    try {
+      const savedSrs = localStorage.getItem(SRS_STORAGE_KEY);
+      if (savedSrs) srsData = JSON.parse(savedSrs) || {};
+      const savedStar = localStorage.getItem(STAR_STORAGE_KEY);
+      if (savedStar) starredIds = new Set(JSON.parse(savedStar) || []);
+      const savedQuiz = localStorage.getItem(QUIZ_STORAGE_KEY);
+      if (savedQuiz) {
+        const arr = JSON.parse(savedQuiz) || [];
+        quizCorrectIds = new Set(arr.map(x => typeof x === 'number' ? `card_${x}` : String(x)));
+      }
+      const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (rawPrefs) savedPrefs = JSON.parse(rawPrefs) || {};
+    } catch (e) {}
+
+    let state = {
+      mode: 'flashcard',
+      category: savedPrefs.category || 'all',
+      unlearnedOnly: Boolean(savedPrefs.unlearnedOnly),
+      lastCardIdByCat: (savedPrefs.lastCardIdByCat && typeof savedPrefs.lastCardIdByCat === 'object') ? savedPrefs.lastCardIdByCat : {},
+      search: '',
+      filtered: [...CARDS],
+      index: 0,
+      flipped: false,
+      accent: savedPrefs.accent || 'en-US',
+      gender: savedPrefs.gender || 'female',
+      rate: savedPrefs.rate || 0.95,
+      autoPlay: true,
+      simOffsetDays: 0,
+      loopActive: false,
+      loopScope: 'all',
+      loopType: 'en_zh_ex',
+      cardRepeat: 2,
+      totalLoops: 0,
+      quiz: {
+        scope: 'unanswered',
+        queue: [],
+        pos: 0,
+        wrongItems: [],
+        current: null,
+        options: [],
+        answered: false,
+        score: 0,
+        total: 0,
+        showHint: false
+      }
+    };
+
+    const el = {
+      btnModeFlashcard: document.getElementById('btnModeFlashcard'),
+      btnModeList: document.getElementById('btnModeList'),
+      btnModeQuiz: document.getElementById('btnModeQuiz'),
+      viewFlashcard: document.getElementById('viewFlashcard'),
+      viewList: document.getElementById('viewList'),
+      viewQuiz: document.getElementById('viewQuiz'),
+      emptyState: document.getElementById('emptyState'),
+      storageWarning: document.getElementById('storageWarning'),
+      speechWarning: document.getElementById('speechWarning'),
+      srsReminderBanner: document.getElementById('srsReminderBanner'),
+      srsReminderTitle: document.getElementById('srsReminderTitle'),
+      srsReminderSub: document.getElementById('srsReminderSub'),
+      btnReviewDueNow: document.getElementById('btnReviewDueNow'),
+      btnOpenLoopModal: document.getElementById('btnOpenLoopModal'),
+      btnStopLoopTop: document.getElementById('btnStopLoopTop'),
+      btnOpenSettings: document.getElementById('btnOpenSettings'),
+      voiceSummaryLabel: document.getElementById('voiceSummaryLabel'),
+      btnOpenTools: document.getElementById('btnOpenTools'),
+      loopStatusBar: document.getElementById('loopStatusBar'),
+      loopStatusText: document.getElementById('loopStatusText'),
+      btnStopLoopBar: document.getElementById('btnStopLoopBar'),
+      progressAllCount: document.getElementById('progressAllCount'),
+      btnFilterAll: document.getElementById('btnFilterAll'),
+      newCount: document.getElementById('newCount'),
+      btnFilterNew: document.getElementById('btnFilterNew'),
+      btnFilterLearning: document.getElementById('btnFilterLearning'),
+      btnFilterMastered: document.getElementById('btnFilterMastered'),
+      frontSrsDots: document.getElementById('frontSrsDots'),
+      learningCount: document.getElementById('learningCount'),
+      masteredCount: document.getElementById('masteredCount'),
+      totalCount: document.getElementById('totalCount'),
+      catAllCount: document.getElementById('catAllCount'),
+      catStarCount: document.getElementById('catStarCount'),
+      catStatusCount: document.getElementById('catStatusCount'),
+      catParaphraseCount: document.getElementById('catParaphraseCount'),
+      catPatternsCount: document.getElementById('catPatternsCount'),
+      dueTabCount: document.getElementById('dueTabCount'),
+      starredTabCount: document.getElementById('starredTabCount'),
+      chkUnlearnedOnly: document.getElementById('chkUnlearnedOnly'),
+      searchInput: document.getElementById('searchInput'),
+      searchDropdown: document.getElementById('searchDropdown'),
+      btnResetFilters: document.getElementById('btnResetFilters'),
+      // Flashcard
+      cardCounter: document.getElementById('cardCounter'),
+      cardCategoryBadge: document.getElementById('cardCategoryBadge'),
+      progressBar: document.getElementById('progressBar'),
+      btnToggleStarFront: document.getElementById('btnToggleStarFront'),
+      btnShuffle: document.getElementById('btnShuffle'),
+      flashcardInner: document.getElementById('flashcardInner'),
+      frontSrsBadge: document.getElementById('frontSrsBadge'),
+      frontTerm: document.getElementById('frontTerm'),
+      frontPhonetic: document.getElementById('frontPhonetic'),
+      frontPageRef: document.getElementById('frontPageRef'),
+      btnSpeakFront: document.getElementById('btnSpeakFront'),
+      backTerm: document.getElementById('backTerm'),
+      backMeaning: document.getElementById('backMeaning'),
+      backPos: document.getElementById('backPos'),
+      backExampleEn: document.getElementById('backExampleEn'),
+      backExampleZh: document.getElementById('backExampleZh'),
+      backSynonymsPdf: document.getElementById('backSynonymsPdf'),
+      backSynonymsPdfWrap: document.getElementById('backSynonymsPdfWrap'),
+      backSynonymsSup: document.getElementById('backSynonymsSup'),
+      backSynonymsSupWrap: document.getElementById('backSynonymsSupWrap'),
+      backSynonymsWrap: document.getElementById('backSynonymsWrap'),
+      backTip: document.getElementById('backTip'),
+      btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
+      btnSpeakExample: document.getElementById('btnSpeakExample'),
+      btnPrev: document.getElementById('btnPrev'),
+      btnNext: document.getElementById('btnNext'),
+      btnMarkMastered: document.getElementById('btnMarkMastered'),
+      btnMarkReview: document.getElementById('btnMarkReview'),
+      listGrid: document.getElementById('listGrid'),
+      // Quiz
+      quizScore: document.getElementById('quizScore'),
+      quizProgressLabel: document.getElementById('quizProgressLabel'),
+      btnQuizScopeUnanswered: document.getElementById('btnQuizScopeUnanswered'),
+      btnQuizScopeAll: document.getElementById('btnQuizScopeAll'),
+      quizUnansweredCount: document.getElementById('quizUnansweredCount'),
+      quizAllCount: document.getElementById('quizAllCount'),
+      quizCumulativeLabel: document.getElementById('quizCumulativeLabel'),
+      quizBody: document.getElementById('quizBody'),
+      quizSummary: document.getElementById('quizSummary'),
+      quizSummaryStats: document.getElementById('quizSummaryStats'),
+      quizWrongListWrap: document.getElementById('quizWrongListWrap'),
+      quizWrongList: document.getElementById('quizWrongList'),
+      btnQuizRetryUnanswered: document.getElementById('btnQuizRetryUnanswered'),
+      btnQuizRetryAll: document.getElementById('btnQuizRetryAll'),
+      btnQuizPlay: document.getElementById('btnQuizPlay'),
+      btnQuizToggleHint: document.getElementById('btnQuizToggleHint'),
+      quizHintText: document.getElementById('quizHintText'),
+      quizOptions: document.getElementById('quizOptions'),
+      quizFeedback: document.getElementById('quizFeedback'),
+      btnQuizNext: document.getElementById('btnQuizNext'),
+      // Modals
+      loopModal: document.getElementById('loopModal'),
+      btnCloseLoopModal: document.getElementById('btnCloseLoopModal'),
+      selectLoopScope: document.getElementById('selectLoopScope'),
+      selectLoopType: document.getElementById('selectLoopType'),
+      selectCardRepeat: document.getElementById('selectCardRepeat'),
+      selectTotalLoops: document.getElementById('selectTotalLoops'),
+      btnStartLoopConfirm: document.getElementById('btnStartLoopConfirm'),
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      selectAccent: document.getElementById('selectAccent'),
+      selectGender: document.getElementById('selectGender'),
+      selectRate: document.getElementById('selectRate'),
+      chkAutoPlay: document.getElementById('chkAutoPlay'),
+      btnTestVoice: document.getElementById('btnTestVoice'),
+      voiceStatusText: document.getElementById('voiceStatusText'),
+      voiceInventorySummary: document.getElementById('voiceInventorySummary'),
+      toolsModal: document.getElementById('toolsModal'),
+      btnCloseTools: document.getElementById('btnCloseTools'),
+      btnSaveProgress: document.getElementById('btnSaveProgress'),
+      btnLoadProgress: document.getElementById('btnLoadProgress'),
+      fileLoadProgress: document.getElementById('fileLoadProgress'),
+      btnExportIcs: document.getElementById('btnExportIcs'),
+      btnCopySrsPrompt: document.getElementById('btnCopySrsPrompt'),
+      btnExportCsv: document.getElementById('btnExportCsv'),
+      btnSimDay1: document.getElementById('btnSimDay1'),
+      btnResetProgress: document.getElementById('btnResetProgress'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2600);
+    }
+
+    function isStorageAvailable() {
+      try {
+        const k = '__toeic_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return true;
+      } catch (e) { return false; }
+    }
+    if (!isStorageAvailable()) el.storageWarning.classList.remove('hidden');
+
+    // SRS Helpers
+    function getVirtualNow() { return Date.now() + state.simOffsetDays * DAY_MS; }
+    function getCardSrs(id) { return srsData[id] || { status: 'new', stage: 0, reps: 0, forgotten: false, lastReviewedAt: null, nextReviewAt: null }; }
+    function isCardDue(id) {
+      const s = getCardSrs(id);
+      if (s.status !== 'learning' || !s.nextReviewAt) return false;
+      return getVirtualNow() >= s.nextReviewAt;
+    }
+    function isCardExpiringSoon(id) {
+      const s = getCardSrs(id);
+      if (s.status !== 'learning' || !s.nextReviewAt) return false;
+      const diff = s.nextReviewAt - getVirtualNow();
+      return diff > 0 && diff <= DAY_MS;
+    }
+    function isCardSuggested(id) {
+      const s = getCardSrs(id);
+      return isCardDue(id) || isCardExpiringSoon(id) || Boolean(s.forgotten);
+    }
+
+    function saveSrs() {
+      try { localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(srsData)); }
+      catch (e) { el.storageWarning.classList.remove('hidden'); }
+      updateSrsStats();
+    }
+    function saveStarred() {
+      try { localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify([...starredIds])); }
+      catch (e) {}
+      el.starredTabCount.textContent = starredIds.size;
+    }
+
+    function saveQuizCorrect() {
+      try { localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify([...quizCorrectIds])); }
+      catch (e) {}
+    }
+
+    function savePrefs() {
+      try {
+        const currentCard = state.filtered[state.index];
+        if (currentCard) {
+          state.lastCardIdByCat[state.category] = currentCard.id;
+        }
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+          lastCardId: currentCard ? currentCard.id : null,
+          lastCardIdByCat: state.lastCardIdByCat,
+          category: state.category,
+          unlearnedOnly: state.unlearnedOnly,
+          accent: state.accent,
+          gender: state.gender,
+          rate: state.rate
+        }));
+      } catch (e) {}
+    }
+
+    function startLearningIfNew(id) {
+      const s = getCardSrs(id);
+      if (s.status === 'new') {
+        const now = getVirtualNow();
+        srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: false, lastReviewedAt: now, nextReviewAt: now + SRS_INTERVALS_DAYS[1] * DAY_MS };
+        saveSrs();
+        return true;
+      }
+      return false;
+    }
+
+    function advanceCardSrs(id) {
+      const s = getCardSrs(id);
+      const now = getVirtualNow();
+      const nextStage = Math.min(4, (s.stage || 0) + 1);
+      const nextReps = (s.reps || 0) + 1;
+      if (nextStage >= 4 && nextReps >= 4) {
+        srsData[id] = { status: 'mastered', stage: 4, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: null };
+        saveSrs();
+        return { mastered: true, days: 0, stage: 4 };
+      } else {
+        const days = SRS_INTERVALS_DAYS[nextStage] || 1;
+        srsData[id] = { status: 'learning', stage: nextStage, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: now + days * DAY_MS };
+        saveSrs();
+        return { mastered: false, days, stage: nextStage };
+      }
+    }
+
+    function resetCardSrs(id) {
+      const now = getVirtualNow();
+      srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: true, lastReviewedAt: now, nextReviewAt: now };
+      saveSrs();
+    }
+
+    function formatSrsDots(id) {
+      const s = getCardSrs(id);
+      const stage = s.status === 'mastered' ? 4 : (s.stage || 0);
+      return '●'.repeat(stage) + '○'.repeat(4 - stage);
+    }
+
+    function formatSrsBadge(id) {
+      const s = getCardSrs(id);
+      if (s.status === 'new') return { text: '⚪ 0/4 未學', cls: 'bg-slate-100 text-slate-600' };
+      if (s.status === 'mastered') return { text: `👑 4/4 已掌握`, cls: 'bg-emerald-100 text-emerald-700' };
+      if (isCardDue(id)) return { text: `🔥 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
+      const d = new Date(s.nextReviewAt);
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      const icon = s.stage === 1 ? '🔵' : s.stage === 2 ? '🟣' : '🟠';
+      return { text: `${icon} ${s.stage}/4 · ${mm}/${dd} ${hh}:${mi}`, cls: 'bg-indigo-50 text-indigo-800' };
+    }
+
+    function updateSrsStats() {
+      let newCnt = 0, learning = 0, mastered = 0, due = 0, soon = 0;
+      CARDS.forEach(c => {
+        const s = getCardSrs(c.id);
+        if (s.status === 'new') newCnt++;
+        else if (s.status === 'learning') learning++;
+        else if (s.status === 'mastered') mastered++;
+        if (isCardDue(c.id)) due++;
+        else if (isCardExpiringSoon(c.id)) soon++;
+      });
+      el.newCount.textContent = newCnt;
+      el.learningCount.textContent = learning;
+      el.masteredCount.textContent = mastered;
+      el.totalCount.textContent = CARDS.length;
+      el.progressAllCount.textContent = CARDS.length;
+      el.dueTabCount.textContent = due;
+      el.starredTabCount.textContent = starredIds.size;
+
+      const countLearned = (catKey) => {
+        const list = catKey === 'all' ? CARDS : CARDS.filter(c => c.cat === catKey);
+        const learned = list.filter(c => getCardSrs(c.id).status !== 'new').length;
+        return `${learned}/${list.length}`;
+      };
+      el.catAllCount.textContent = countLearned('all');
+      el.catStarCount.textContent = countLearned('star');
+      el.catStatusCount.textContent = countLearned('status');
+      el.catParaphraseCount.textContent = countLearned('paraphrase');
+      el.catPatternsCount.textContent = countLearned('patterns');
+
+      if (due > 0 || soon > 0) {
+        el.srsReminderBanner.classList.remove('hidden');
+        if (due > 0) {
+          el.srsReminderTitle.textContent = `快忘記提醒：有 ${due} 張單字卡已到達遺忘臨界點！`;
+          el.srsReminderSub.textContent = soon > 0 ? `另有 ${soon} 張將在 24 小時內到期，請立即複習。` : '請趕快點擊右側按鈕複習，避免記憶消退。';
+        } else {
+          el.srsReminderTitle.textContent = `複習預告：有 ${soon} 張單字卡將在 24 小時內到期`;
+          el.srsReminderSub.textContent = '提前複習可穩固記憶曲線。';
+        }
+      } else {
+        el.srsReminderBanner.classList.add('hidden');
+      }
+    }
+
+    // Speech Engine
+    const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    if (!hasSpeech) el.speechWarning.classList.remove('hidden');
+
+    const FEMALE_HINTS = ['female', 'woman', 'aria', 'jenny', 'michelle', 'sara', 'sonia', 'libby', 'maisie', 'natasha', 'annette', 'clara', 'zira', 'hazel', 'susan', 'karen', 'catherine', 'samantha', 'victoria', 'kathy', 'kate', 'serena', 'moira', 'tessa', 'fiona', 'ava', 'allison', 'hayley'];
+    const MALE_HINTS = ['male', 'man', 'guy', 'christopher', 'eric', 'ryan', 'thomas', 'william', 'liam', 'george', 'daniel', 'david', 'mark', 'alex', 'fred', 'oliver', 'james', 'arthur', 'richard', 'sean'];
+    const ACCENT_SHORT = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳洲' };
+    const ACCENT_LABELS = { 'en-US': '美式 (US)', 'en-GB': '英式 (UK)', 'en-CA': '加拿大 (CA)', 'en-AU': '澳洲 (AU)' };
+
+    let voices = [];
+    function loadVoices() {
+      if (!hasSpeech) return;
+      voices = window.speechSynthesis.getVoices() || [];
+      updateVoiceStatus();
+    }
+    if (hasSpeech) {
+      loadVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
+    function pickBestVoice(accent, gender) {
+      if (!voices.length) return { voice: null, exactAccent: false, exactGender: false };
+      const target = accent.toLowerCase();
+      const exactAccentVoices = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === target);
+      const pool = exactAccentVoices.length > 0 ? exactAccentVoices : voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (pool.length === 0) return { voice: null, exactAccent: false, exactGender: false };
+
+      const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
+      const genderMatched = pool.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
+      if (genderMatched) return { voice: genderMatched, exactAccent: exactAccentVoices.length > 0, exactGender: true };
+      const fallbackIdx = gender === 'male' && pool.length > 1 ? 1 : 0;
+      return { voice: pool[fallbackIdx], exactAccent: exactAccentVoices.length > 0, exactGender: false };
+    }
+
+    function updateVoiceStatus() {
+      const rateLbl = parseFloat(state.rate) === 0.75 ? '0.75x' : parseFloat(state.rate) === 1.2 ? '1.2x' : '1.0x';
+      el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent]} ${state.gender === 'male' ? '男聲' : '女聲'} · ${rateLbl}`;
+
+      const targets = [
+        { code: 'en-US', label: '美式 US' },
+        { code: 'en-GB', label: '英式 UK' },
+        { code: 'en-CA', label: '加拿大 CA' },
+        { code: 'en-AU', label: '澳洲 AU' }
+      ];
+      el.voiceInventorySummary.innerHTML = targets.map(t => {
+        const count = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === t.code.toLowerCase()).length;
+        const ok = count > 0;
+        return `<div class="p-1.5 rounded-lg border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'} font-semibold text-center">${t.label}<br><span class="font-normal">${ok ? count + ' 個' : '未安裝'}</span></div>`;
+      }).join('');
+
+      if (!hasSpeech) { el.voiceStatusText.textContent = '⚠️ 瀏覽器不支援 Web Speech 語音引擎'; return; }
+      if (voices.length === 0) { el.voiceStatusText.textContent = '⏳ 正在載入系統語音庫（播放時自動匹配）'; return; }
+
+      const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
+      const genderLabel = state.gender === 'male' ? '男聲' : '女聲';
+      if (!voice) {
+        el.voiceStatusText.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ 找不到任何英語語音包</span>`;
+      } else if (exactAccent && exactGender) {
+        el.voiceStatusText.innerHTML = `<span class="text-emerald-700 font-semibold">✓ 已鎖定真實 ${ACCENT_LABELS[state.accent]} ${genderLabel}：</span>${voice.name} [${voice.lang}]`;
+      } else if (exactAccent) {
+        el.voiceStatusText.innerHTML = `<span class="text-indigo-700 font-semibold">✓ 已鎖定真實 ${ACCENT_LABELS[state.accent]}：</span>${voice.name} [${voice.lang}]（此裝置該口音僅單一性別）`;
+      } else {
+        el.voiceStatusText.innerHTML = `<span class="text-amber-700 font-semibold">⚠️ 裝置未安裝 ${state.accent} 語音包：</span>目前由系統預設英語替代`;
+      }
+    }
+
+    function cleanSpeechText(text) {
+      return String(text || '').replace(/\.\.\./g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function speakText(text, triggerBtn) {
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      if (voices.length === 0) loadVoices();
+      const cleaned = cleanSpeechText(text);
+      if (!cleaned) return;
+
+      if (state.loopActive) stopLoopPlay(true);
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
+
+      const utter = new SpeechSynthesisUtterance(cleaned);
+      utter.lang = state.accent;
+      utter.rate = parseFloat(state.rate) || 0.95;
+      const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
+      if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+      if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+
+      if (triggerBtn) {
+        triggerBtn.classList.add('speaking-active');
+        utter.onend = () => triggerBtn.classList.remove('speaking-active');
+        utter.onerror = () => triggerBtn.classList.remove('speaking-active');
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Loop Playback Engine
+    let loopRunId = 0;
+    let loopTimer = null;
+
+    function getLoopDeck(scope) {
+      if (scope === 'all') return [...CARDS];
+      if (scope === 'starred') return CARDS.filter(c => starredIds.has(c.id));
+      if (scope === 'unmastered') return CARDS.filter(c => getCardSrs(c.id).status !== 'mastered');
+      if (scope === 'suggested') return CARDS.filter(c => isCardSuggested(c.id));
+      return [...state.filtered];
+    }
+
+    function stopLoopPlay(silent = false) {
+      loopRunId += 1;
+      clearTimeout(loopTimer);
+      state.loopActive = false;
+      if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      el.btnStopLoopTop.classList.add('hidden');
+      el.loopStatusBar.classList.add('hidden');
+      if (!silent) showToast('已停止循環朗讀');
+    }
+
+    function speakAsync(text, langType, runId) {
+      return new Promise(resolve => {
+        if (!hasSpeech || runId !== loopRunId || !state.loopActive) return resolve(false);
+        const cleaned = langType === 'zh'
+          ? String(text || '').replace(/⋯⋯/g, '').trim()
+          : cleanSpeechText(text);
+        if (!cleaned) return resolve(true);
+
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.rate = parseFloat(state.rate) || 0.95;
+        if (langType === 'zh') {
+          utter.lang = 'zh-TW';
+          const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
+            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+          if (zhVoice) utter.voice = zhVoice;
+        } else {
+          utter.lang = state.accent;
+          const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
+          if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+          if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+        }
+
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve(runId === loopRunId && state.loopActive);
+        };
+        utter.onend = done;
+        utter.onerror = done;
+        setTimeout(done, 15000);
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function waitMs(ms, runId) {
+      return new Promise(resolve => {
+        loopTimer = setTimeout(() => resolve(runId === loopRunId && state.loopActive), ms);
+      });
+    }
+
+    async function runLoopPlayback() {
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      const deck = getLoopDeck(state.loopScope);
+      if (deck.length === 0) {
+        const msg = state.loopScope === 'starred' ? '您尚未自選任何單字卡（請先點卡片上的 ☆ 自選）'
+          : state.loopScope === 'suggested' ? '目前沒有到期或建議複習的單字卡'
+          : '該範圍目前沒有單字卡';
+        showToast(msg);
+        return;
+      }
+
+      if (voices.length === 0) loadVoices();
+      const myRunId = ++loopRunId;
+      state.loopActive = true;
+      el.btnStopLoopTop.classList.remove('hidden');
+      el.loopStatusBar.classList.remove('hidden');
+
+      if (state.mode !== 'flashcard') setMode('flashcard');
+      state.filtered = deck;
+      state.index = 0;
+
+      const maxLoops = parseInt(state.totalLoops, 10) || 0; // 0 = infinite
+      const repeats = parseInt(state.cardRepeat, 10) || 1;
+      let currentLoop = 1;
+
+      while (state.loopActive && myRunId === loopRunId) {
+        for (let i = 0; i < deck.length; i++) {
+          if (!state.loopActive || myRunId !== loopRunId) break;
+          state.index = i;
+          const card = deck[i];
+
+          for (let r = 1; r <= repeats; r++) {
+            if (!state.loopActive || myRunId !== loopRunId) break;
+            const loopLbl = maxLoops === 0 ? `第 ${currentLoop} 輪 (∞)` : `第 ${currentLoop}/${maxLoops} 輪`;
+            el.loopStatusText.textContent = `🔁 ${loopLbl} · 第 ${i + 1}/${deck.length} 張（重複 ${r}/${repeats}）：${card.term}`;
+
+            state.flipped = false;
+            renderFlashcard();
+            if (!(await speakAsync(card.term, 'en', myRunId))) break;
+            if (!(await waitMs(400, myRunId))) break;
+
+            if (state.loopType === 'en_zh' || state.loopType === 'en_zh_ex') {
+              state.flipped = true;
+              renderFlashcard();
+              if (!(await speakAsync(card.meaning, 'zh', myRunId))) break;
+              if (!(await waitMs(400, myRunId))) break;
+            }
+
+            if (state.loopType === 'en_zh_ex') {
+              if (!(await speakAsync(card.exampleEn, 'en', myRunId))) break;
+              if (!(await waitMs(350, myRunId))) break;
+              if (!(await speakAsync(card.exampleZh, 'zh', myRunId))) break;
+              if (!(await waitMs(550, myRunId))) break;
+            } else {
+              if (!(await waitMs(450, myRunId))) break;
+            }
+          }
+        }
+        if (!state.loopActive || myRunId !== loopRunId) break;
+        if (maxLoops > 0 && currentLoop >= maxLoops) {
+          stopLoopPlay(true);
+          showToast(`已完成全部 ${maxLoops} 輪循環朗讀！`);
+          break;
+        }
+        currentLoop += 1;
+      }
+    }
+
+    // Filtering
+    function applyFilters(keepIndex = false, restoreSavedCard = false) {
+      const q = state.search.trim().toLowerCase();
+      state.filtered = CARDS.filter(c => {
+        if (state.category === 'due') {
+          if (!isCardDue(c.id)) return false;
+        } else if (state.category === 'starred') {
+          if (!starredIds.has(c.id)) return false;
+        } else if (state.category === 'progress_new') {
+          if (getCardSrs(c.id).status !== 'new') return false;
+        } else if (state.category === 'progress_learning') {
+          if (getCardSrs(c.id).status !== 'learning') return false;
+        } else if (state.category === 'progress_mastered') {
+          if (getCardSrs(c.id).status !== 'mastered') return false;
+        } else if (state.category !== 'all' && c.cat !== state.category) {
+          return false;
+        }
+        if (state.unlearnedOnly && !['progress_learning', 'progress_mastered', 'due'].includes(state.category)) {
+          if (getCardSrs(c.id).status !== 'new') return false;
+        }
+        if (q) {
+          const synStr = (c.synonyms || []).map(s => `${s.en} ${s.zh}`).join(' ');
+          const hay = `${c.term} ${c.meaning} ${c.phonetic || ''} ${c.pos || ''} ${c.exampleEn} ${c.exampleZh} ${synStr} ${c.tip || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (restoreSavedCard) {
+        const savedId = state.lastCardIdByCat[state.category] || (state.category === (savedPrefs.category || 'all') ? savedPrefs.lastCardId : null);
+        const foundIdx = savedId ? state.filtered.findIndex(c => c.id === savedId) : -1;
+        if (foundIdx >= 0 && (state.category === 'progress_mastered' || getCardSrs(state.filtered[foundIdx].id).status !== 'mastered')) {
+          state.index = foundIdx;
+        } else {
+          const firstLearningIdx = state.filtered.findIndex(c => getCardSrs(c.id).status === 'learning');
+          const firstUnlearnedIdx = state.filtered.findIndex(c => getCardSrs(c.id).status === 'new');
+          state.index = firstLearningIdx >= 0 ? firstLearningIdx : (firstUnlearnedIdx >= 0 ? firstUnlearnedIdx : (foundIdx >= 0 ? foundIdx : 0));
+        }
+      } else if (!keepIndex || state.index >= state.filtered.length) {
+        state.index = 0;
+      }
+      state.flipped = false;
+      savePrefs();
+      renderAll();
+    }
+
+    function renderAll() {
+      updateSrsStats();
+      updateVoiceStatus();
+
+      const isEmpty = state.filtered.length === 0;
+      el.emptyState.classList.toggle('hidden', !isEmpty);
+      el.viewFlashcard.classList.toggle('hidden', isEmpty || state.mode !== 'flashcard');
+      el.viewList.classList.toggle('hidden', isEmpty || state.mode !== 'list');
+      el.viewQuiz.classList.toggle('hidden', isEmpty || state.mode !== 'quiz');
+
+      if (isEmpty) return;
+      if (state.mode === 'flashcard') renderFlashcard();
+      else if (state.mode === 'list') renderList();
+      else if (state.mode === 'quiz') {
+        updateQuizMeta();
+        if (!state.quiz.queue || (state.quiz.queue.length === 0 && state.quiz.pos === 0)) {
+          startQuizSession(state.quiz.scope);
+        }
+      }
+    }
+
+    function renderFlashcard() {
+      const card = state.filtered[state.index];
+      if (!card) return;
+
+      el.flashcardInner.classList.toggle('is-flipped', state.flipped);
+      el.cardCounter.textContent = `${state.index + 1} / ${state.filtered.length}`;
+      el.cardCategoryBadge.textContent = card.catLabel;
+      el.progressBar.style.width = `${Math.round(((state.index + 1) / state.filtered.length) * 100)}%`;
+
+      const isStarred = starredIds.has(card.id);
+      el.btnToggleStarFront.textContent = isStarred ? '★ 已自選' : '☆ 自選';
+      el.btnToggleStarFront.className = isStarred
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 border border-amber-300 text-amber-800 transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition';
+
+      const badge = formatSrsBadge(card.id);
+      el.frontSrsDots.textContent = formatSrsDots(card.id);
+      el.frontSrsBadge.textContent = badge.text;
+      el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
+
+      el.frontTerm.textContent = card.term;
+      el.frontPhonetic.textContent = card.phonetic;
+      el.frontPageRef.textContent = `PDF ${card.page}`;
+
+      el.backTerm.textContent = card.term;
+      el.backMeaning.textContent = card.meaning;
+      el.backPos.textContent = card.pos;
+      el.backExampleEn.textContent = card.exampleEn;
+      el.backExampleZh.textContent = card.exampleZh;
+      el.backTip.textContent = card.tip;
+
+      el.backSynonymsPdf.innerHTML = '';
+      el.backSynonymsSup.innerHTML = '';
+      const synsAll = card.synonyms || [];
+      const pdfSyns = synsAll.filter(s => s.fromPdf);
+      const supSyns = synsAll.filter(s => !s.fromPdf);
+      el.backSynonymsWrap.classList.toggle('hidden', synsAll.length === 0);
+      el.backSynonymsPdfWrap.classList.toggle('hidden', pdfSyns.length === 0);
+      el.backSynonymsSupWrap.classList.toggle('hidden', supSyns.length === 0);
+
+      pdfSyns.forEach(syn => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-emerald-500/40 text-xs font-medium text-emerald-300 hover:text-white transition';
+        btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
+        el.backSynonymsPdf.appendChild(btn);
+      });
+      supSyns.forEach(syn => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-sky-600 border border-slate-600 text-xs font-medium text-sky-300 hover:text-white transition';
+        btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
+        el.backSynonymsSup.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      el.listGrid.innerHTML = '';
+      state.filtered.forEach(card => {
+        const s = getCardSrs(card.id);
+        const badge = formatSrsBadge(card.id);
+        const mastered = s.status === 'mastered';
+        const starred = starredIds.has(card.id);
+        const div = document.createElement('div');
+        div.className = `bg-white rounded-2xl border ${mastered ? 'border-emerald-200 bg-emerald-50/20' : isCardDue(card.id) ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3`;
+
+        div.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${card.catLabel}</span>
+                <button type="button" data-action="toggle-star" class="text-[11px] font-bold px-2 py-0.5 rounded-full border transition ${starred ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-500'}">
+                  ${starred ? '★ 已選' : '☆ 自選'}
+                </button>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}" title="曲線階段 ${formatSrsDots(card.id)}">${formatSrsDots(card.id)} ${badge.text}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <h3 class="text-base font-bold text-slate-900">${card.term}</h3>
+              <button type="button" data-action="speak-term" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                🔊 單字
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 font-mono">${card.phonetic}</p>
+            <p class="text-sm font-bold text-amber-700 mt-1">${card.meaning}</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold text-slate-500">例句</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="advance-srs" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-600 hover:text-white text-emerald-800 text-[11px] font-semibold transition">
+                  ✓ 推進曲線
+                </button>
+                <button type="button" data-action="speak-example" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
+                  🔊 例句
+                </button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
+          </div>
+          <div class="space-y-1.5">
+            ${(card.synonyms || []).some(s => s.fromPdf) ? `
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] font-bold text-emerald-700 mr-0.5">📘 多益解密：</span>
+                ${(card.synonyms || []).map((s, idx) => s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+              </div>` : ''}
+            ${(card.synonyms || []).some(s => !s.fromPdf) ? `
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="text-[10px] font-bold text-sky-700 mr-0.5">💡 補充：</span>
+                ${(card.synonyms || []).map((s, idx) => !s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+              </div>` : ''}
+          </div>
+        `;
+
+        div.querySelector('[data-action="toggle-star"]').addEventListener('click', () => {
+          if (starredIds.has(card.id)) starredIds.delete(card.id);
+          else starredIds.add(card.id);
+          saveStarred();
+          applyFilters(true);
+        });
+        div.querySelector('[data-action="speak-term"]').addEventListener('click', (e) => {
+          startLearningIfNew(card.id);
+          speakText(card.term, e.currentTarget);
+        });
+        div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        div.querySelectorAll('[data-action="speak-syn"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
+            if (syn) speakText(syn.en, e.currentTarget);
+          });
+        });
+        div.querySelector('[data-action="advance-srs"]').addEventListener('click', () => {
+          const res = advanceCardSrs(card.id);
+          showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入階段 ${res.stage}/4，${res.days} 天後複習`);
+          applyFilters(true);
+        });
+
+        el.listGrid.appendChild(div);
+      });
+    }
+
+    // Quiz Engine (includes all main terms + all unique synonyms/related English phrases)
+    function buildQuizPool(cardsList) {
+      const items = [];
+      const seenTerms = new Set();
+      cardsList.forEach(c => {
+        const key = c.term.trim().toLowerCase();
+        if (!seenTerms.has(key)) {
+          seenTerms.add(key);
+          items.push({
+            qid: `card_${c.id}`,
+            cardId: c.id,
+            term: c.term,
+            phonetic: c.phonetic,
+            pos: c.pos,
+            meaning: c.meaning,
+            exampleEn: c.exampleEn,
+            exampleZh: c.exampleZh,
+            isSyn: false,
+            sourceTerm: c.term
+          });
+        }
+      });
+      cardsList.forEach(c => {
+        (c.synonyms || []).forEach((s, idx) => {
+          const key = s.en.trim().toLowerCase();
+          if (!seenTerms.has(key)) {
+            seenTerms.add(key);
+            items.push({
+              qid: `syn_${c.id}_${idx}`,
+              cardId: c.id,
+              term: s.en,
+              phonetic: `同義／相關（出自：${c.term}）`,
+              pos: '同義／相關',
+              meaning: s.zh,
+              exampleEn: c.exampleEn,
+              exampleZh: c.exampleZh,
+              isSyn: true,
+              sourceTerm: c.term
+            });
+          }
+        });
+      });
+      return items;
+    }
+
+    const ALL_QUIZ_ITEMS = buildQuizPool(CARDS);
+
+    function updateQuizMeta() {
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      const unansweredCount = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
+      el.quizUnansweredCount.textContent = unansweredCount;
+      el.quizAllCount.textContent = basePool.length;
+      el.quizCumulativeLabel.textContent = `累積答對 ${quizCorrectIds.size}/${ALL_QUIZ_ITEMS.length}`;
+      const activeCls = 'px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white';
+      const idleCls = 'px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+      el.btnQuizScopeUnanswered.className = state.quiz.scope === 'unanswered' ? activeCls : idleCls;
+      el.btnQuizScopeAll.className = state.quiz.scope === 'all' ? activeCls : idleCls;
+    }
+
+    function startQuizSession(scope = 'unanswered') {
+      state.quiz.scope = scope;
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      let pool = scope === 'unanswered' ? basePool.filter(item => !quizCorrectIds.has(item.qid)) : [...basePool];
+      if (scope === 'unanswered' && pool.length === 0 && basePool.length > 0) {
+        updateQuizMeta();
+        state.quiz.queue = [];
+        state.quiz.pos = 0;
+        state.quiz.score = 0;
+        state.quiz.total = 0;
+        state.quiz.wrongItems = [];
+        showQuizSummary(true);
+        return;
+      }
+      pool.sort(() => Math.random() - 0.5);
+      state.quiz.queue = pool;
+      state.quiz.pos = 0;
+      state.quiz.wrongItems = [];
+      state.quiz.score = 0;
+      state.quiz.total = 0;
+      updateQuizMeta();
+      el.quizSummary.classList.add('hidden');
+      el.quizBody.classList.remove('hidden');
+      setupQuizQuestion();
+    }
+
+    function showQuizSummary(allAlreadyDone = false) {
+      el.quizBody.classList.add('hidden');
+      el.quizSummary.classList.remove('hidden');
+      updateQuizMeta();
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      const remaining = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
+      if (allAlreadyDone) {
+        el.quizSummaryStats.textContent = `目前範圍內的 ${basePool.length} 個英文詞彙（含同義／相關字）都已經答對過囉！你可以點「全部重答一輪」重新練習。`;
+      } else {
+        const pct = state.quiz.total > 0 ? Math.round((state.quiz.score / state.quiz.total) * 100) : 0;
+        el.quizSummaryStats.textContent = `本次測驗共 ${state.quiz.total} 題，答對 ${state.quiz.score} 題（正確率 ${pct}%）`;
+      }
+      el.btnQuizRetryUnanswered.classList.toggle('hidden', remaining === 0);
+      el.btnQuizRetryUnanswered.textContent = `只測未答對過 (${remaining})`;
+
+      el.quizWrongList.innerHTML = '';
+      if (state.quiz.wrongItems.length > 0) {
+        el.quizWrongListWrap.classList.remove('hidden');
+        state.quiz.wrongItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-rose-200 text-xs';
+          row.innerHTML = `<div><strong class="text-slate-900">${item.term}</strong> <span class="text-slate-500">${item.meaning}</span></div>`;
+          const spk = document.createElement('button');
+          spk.type = 'button';
+          spk.className = 'px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold shrink-0';
+          spk.textContent = '🔊';
+          spk.addEventListener('click', () => speakText(item.term, spk));
+          row.appendChild(spk);
+          el.quizWrongList.appendChild(row);
+        });
+      } else {
+        el.quizWrongListWrap.classList.add('hidden');
+      }
+    }
+
+    function setupQuizQuestion() {
+      if (state.quiz.pos >= state.quiz.queue.length) {
+        showQuizSummary(false);
+        return;
+      }
+      const target = state.quiz.queue[state.quiz.pos];
+      const distractors = ALL_QUIZ_ITEMS
+        .filter(item => item.qid !== target.qid && item.meaning !== target.meaning && item.term.toLowerCase() !== target.term.toLowerCase())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      state.quiz.current = target;
+      state.quiz.options = options;
+      state.quiz.answered = false;
+      state.quiz.showHint = false;
+
+      el.quizProgressLabel.textContent = `第 ${state.quiz.pos + 1} / ${state.quiz.queue.length} 題`;
+      el.quizHintText.textContent = `${target.term}  ${target.phonetic}`;
+      el.quizHintText.classList.add('hidden');
+      el.quizFeedback.classList.add('hidden');
+      el.quizScore.textContent = `${state.quiz.score} / ${state.quiz.total}`;
+      el.btnQuizNext.textContent = state.quiz.pos === state.quiz.queue.length - 1 ? '完成測驗 ✓' : '下一題 →';
+
+      const optLabels = ['A', 'B', 'C', 'D'];
+      el.quizOptions.innerHTML = '';
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-sm text-slate-800 transition flex items-center justify-between gap-2';
+        btn.innerHTML = `<span class="flex items-center gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0">${optLabels[idx]}</span><span>${opt.meaning}</span></span><span class="text-xs text-slate-400 font-normal shrink-0">${opt.pos}</span>`;
+        btn.addEventListener('click', () => handleQuizAnswer(opt));
+        el.quizOptions.appendChild(btn);
+      });
+
+      if (state.autoPlay) speakText(target.term, el.btnQuizPlay);
+    }
+
+    function handleQuizAnswer(selected) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+      state.quiz.total += 1;
+      const cur = state.quiz.current;
+      const correct = selected.qid === cur.qid;
+      if (correct) {
+        state.quiz.score += 1;
+        quizCorrectIds.add(cur.qid);
+        saveQuizCorrect();
+        if (!cur.isSyn) advanceCardSrs(cur.cardId);
+      } else {
+        state.quiz.wrongItems.push(cur);
+        if (!cur.isSyn) resetCardSrs(cur.cardId);
+      }
+      updateQuizMeta();
+
+      el.quizScore.textContent = `${state.quiz.score} / ${state.quiz.total}`;
+      el.quizOptions.querySelectorAll('button').forEach((b, i) => {
+        const opt = state.quiz.options[i];
+        b.disabled = true;
+        if (opt.qid === cur.qid) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
+        else if (opt.qid === selected.qid && !correct) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
+        else b.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400 flex items-center justify-between gap-2';
+      });
+      el.quizHintText.classList.remove('hidden');
+      el.quizFeedback.classList.remove('hidden');
+      el.quizFeedback.className = `rounded-xl p-4 text-sm mb-4 border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+      const statusMsg = correct ? (cur.isSyn ? '✓ 答對了！（同義／相關詞彙）' : '✓ 答對了！記憶曲線已推進') : '✗ 再聽一次！正確答案：' + cur.meaning;
+      const sourceNote = cur.isSyn ? `（出自卡片 ${cur.sourceTerm}）` : '';
+      el.quizFeedback.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <p class="font-bold">${statusMsg}</p>
+          <button id="btnQuizSpeakExample" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
+            <span>🔊</span><span>朗讀例句</span>
+          </button>
+        </div>
+        <p class="text-xs opacity-95"><strong>${cur.term}</strong> ${sourceNote} — ${cur.exampleEn}</p>
+        <p class="text-xs opacity-75 mt-0.5">${cur.exampleZh}</p>
+      `;
+      const btnEx = document.getElementById('btnQuizSpeakExample');
+      if (btnEx) btnEx.addEventListener('click', () => speakText(cur.exampleEn, btnEx));
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
+      el.btnModeFlashcard.className = mode === 'flashcard' ? activeCls : idleCls;
+      el.btnModeList.className = mode === 'list' ? activeCls : idleCls;
+      el.btnModeQuiz.className = mode === 'quiz' ? activeCls : idleCls;
+      renderAll();
+    }
+
+    function goCard(delta) {
+      if (state.filtered.length === 0) return;
+      if (state.loopActive) stopLoopPlay(true);
+      state.index = (state.index + delta + state.filtered.length) % state.filtered.length;
+      state.flipped = false;
+      savePrefs();
+      renderFlashcard();
+      if (state.autoPlay) speakText(state.filtered[state.index].term, el.btnSpeakFront);
+    }
+
+    function flipCard() {
+      state.flipped = !state.flipped;
+      el.flashcardInner.classList.toggle('is-flipped', state.flipped);
+      const card = state.filtered[state.index];
+      if (card && state.flipped && startLearningIfNew(card.id)) {
+        showToast(`📈 「${card.term}」已自動進入記憶曲線（1 天後複習）`);
+        const badge = formatSrsBadge(card.id);
+        el.frontSrsBadge.textContent = badge.text;
+        el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
+      }
+    }
+
+    function updateCategoryTabStyles(cat) {
+      document.querySelectorAll('.cat-tab').forEach(t => {
+        if (t.dataset.cat === 'due') {
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+        } else if (t.dataset.cat === 'starred') {
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+        } else {
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      el.btnFilterAll.className = cat === 'all' ? 'bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterNew.className = cat === 'progress_new' ? 'bg-slate-700 text-white border border-slate-700 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterLearning.className = cat === 'progress_learning' ? 'bg-indigo-600 text-white border border-indigo-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterMastered.className = cat === 'progress_mastered' ? 'bg-emerald-600 text-white border border-emerald-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition';
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      updateCategoryTabStyles(cat);
+      applyFilters(false, true);
+      if (state.mode === 'quiz') startQuizSession(state.quiz.scope);
+    }
+
+    // Export helpers
+    function groupLearningByHour() {
+      const learningCards = CARDS.filter(c => { const s = getCardSrs(c.id); return s.status === 'learning' && s.nextReviewAt; });
+      const groups = new Map();
+      const pad = n => String(n).padStart(2, '0');
+      learningCards.forEach(c => {
+        const s = getCardSrs(c.id);
+        const d = new Date(s.nextReviewAt);
+        const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:00`;
+        const bucketTs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), 0, 0).getTime();
+        if (!groups.has(key)) groups.set(key, { key, ts: bucketTs, items: [] });
+        groups.get(key).items.push({ card: c, srs: s });
+      });
+      return [...groups.values()].sort((a, b) => a.ts - b.ts);
+    }
+
+    function formatIcsUtc(ts) {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+    }
+
+    function exportIcs() {
+      const groups = groupLearningByHour();
+      if (groups.length === 0) { showToast('目前尚無進入記憶曲線的單字！'); return; }
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TOEIC Ch4-3//SRS Flashcards//ZH', 'CALSCALE:GREGORIAN'];
+      const nowUtc = formatIcsUtc(Date.now());
+      groups.forEach((g, idx) => {
+        const start = formatIcsUtc(g.ts);
+        const end = formatIcsUtc(g.ts + 15 * 60 * 1000);
+        const wordList = g.items.map(it => `• ${it.card.term} (${it.card.meaning}) [階段 ${it.srs.stage}/4]`).join('\n');
+        lines.push('BEGIN:VEVENT', `UID:toeic-4-3-batch-${g.ts}-${idx}@flashcards`, `DTSTAMP:${nowUtc}`, `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:多益 Ch4-3 遺忘曲線複習（${g.items.length} 個單字）`, `DESCRIPTION:${wordList.replace(/\n/g, '\\n')}`, 'BEGIN:VALARM', 'TRIGGER:-PT5M', 'ACTION:DISPLAY', `DESCRIPTION:有 ${g.items.length} 個多益單字快忘記了，請趕快複習！`, 'END:VALARM', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'TOEIC_Ch4-3_SRS_Batched_Reminders.ics';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast(`已依時段自動合併為 ${groups.length} 則行事曆事件！`);
+    }
+
+    function copySrsForGemini() {
+      const groups = groupLearningByHour();
+      if (groups.length === 0) { showToast('目前尚無進入記憶曲線的單字！'); return; }
+      const lines = groups.map(g => `- ${g.key}（共 ${g.items.length} 個）：${g.items.map(it => `${it.card.term} (${it.card.meaning})`).join('、')}`);
+      const text = `請幫我依照以下時段，設定合併後的 Gemini 單字複習提醒：\n${lines.join('\n')}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製到期時段清單！')).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('已複製到期時段清單！'); }
+      catch (e) { showToast('複製失敗'); }
+      document.body.removeChild(ta);
+    }
+
+    function exportCsv() {
+      const headers = ['English', 'KK_Phonetic', 'POS', 'Chinese', 'Category', 'Example_EN', 'Example_ZH', 'Synonyms', 'TOEIC_Tip'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = CARDS.map(c => [
+        c.term, c.phonetic, c.pos, c.meaning, c.catLabel,
+        c.exampleEn, c.exampleZh, c.synonyms.map(s => `${s.en} (${s.zh})`).join('; '), c.tip
+      ].map(esc).join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'TOEIC_Ch4-3_KK_Flashcards.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('已匯出 50 筆 KK 音標多益單字卡 CSV！');
+    }
+
+    // Event Listeners
+    el.btnModeFlashcard.addEventListener('click', () => setMode('flashcard'));
+    el.btnModeList.addEventListener('click', () => setMode('list'));
+    el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
+
+    // Modals open/close
+    el.btnOpenLoopModal.addEventListener('click', () => el.loopModal.classList.remove('hidden'));
+    el.btnCloseLoopModal.addEventListener('click', () => el.loopModal.classList.add('hidden'));
+    el.loopModal.addEventListener('click', (e) => { if (e.target === el.loopModal) el.loopModal.classList.add('hidden'); });
+
+    el.btnOpenSettings.addEventListener('click', () => { updateVoiceStatus(); el.settingsModal.classList.remove('hidden'); });
+    el.btnCloseSettings.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+    el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden'); });
+
+    el.btnOpenTools.addEventListener('click', () => el.toolsModal.classList.remove('hidden'));
+    el.btnCloseTools.addEventListener('click', () => el.toolsModal.classList.add('hidden'));
+    el.toolsModal.addEventListener('click', (e) => { if (e.target === el.toolsModal) el.toolsModal.classList.add('hidden'); });
+
+    // Loop Settings
+    el.selectLoopScope.addEventListener('change', (e) => { state.loopScope = e.target.value; });
+    el.selectLoopType.addEventListener('change', (e) => { state.loopType = e.target.value; });
+    el.selectCardRepeat.addEventListener('change', (e) => { state.cardRepeat = e.target.value; });
+    el.selectTotalLoops.addEventListener('change', (e) => { state.totalLoops = e.target.value; });
+    el.btnStartLoopConfirm.addEventListener('click', () => {
+      el.loopModal.classList.add('hidden');
+      runLoopPlayback();
+    });
+    el.btnStopLoopTop.addEventListener('click', () => stopLoopPlay());
+    el.btnStopLoopBar.addEventListener('click', () => stopLoopPlay());
+
+    // Voice Settings
+    el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; savePrefs(); updateVoiceStatus(); });
+    el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; savePrefs(); updateVoiceStatus(); });
+    el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; savePrefs(); updateVoiceStatus(); });
+    el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
+    el.btnTestVoice.addEventListener('click', () => {
+      const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
+      speakText(sample, el.btnTestVoice);
+    });
+
+    // Global Live Search Dropdown (searches all 50 cards regardless of active filter)
+    function renderSearchDropdown(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        el.searchDropdown.classList.add('hidden');
+        el.searchDropdown.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      CARDS.forEach(c => {
+        const termL = c.term.toLowerCase();
+        const meanL = c.meaning.toLowerCase();
+        const syns = (c.synonyms || []);
+        const synMatch = syns.find(s => `${s.en} ${s.zh}`.toLowerCase().includes(q));
+        const exEnL = c.exampleEn.toLowerCase();
+        const exZhL = c.exampleZh.toLowerCase();
+        const tipL = (c.tip || '').toLowerCase();
+
+        let score = 0;
+        let matchHint = '';
+        if (termL.startsWith(q)) score = 100;
+        else if (termL.includes(q)) score = 80;
+        else if (meanL.includes(q)) score = 70;
+        else if (synMatch) { score = 60; matchHint = `同義：${synMatch.en} (${synMatch.zh})`; }
+        else if (exEnL.includes(q)) { score = 40; matchHint = `例句：${c.exampleEn}`; }
+        else if (exZhL.includes(q)) { score = 35; matchHint = `例句：${c.exampleZh}`; }
+        else if (tipL.includes(q)) { score = 20; matchHint = `提示：${c.tip}`; }
+
+        if (score > 0) matches.push({ card: c, score, matchHint });
+      });
+
+      matches.sort((a, b) => b.score - a.score || a.card.id - b.card.id);
+      el.searchDropdown.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'px-3 py-1.5 bg-slate-50 text-[11px] font-bold text-slate-500 flex items-center justify-between';
+      header.innerHTML = `<span>全字庫搜尋結果：${matches.length} 張</span><span>點擊直接開啟</span>`;
+      el.searchDropdown.appendChild(header);
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-3 py-3 text-xs text-slate-500 text-center';
+        empty.textContent = '找不到相符的字卡';
+        el.searchDropdown.appendChild(empty);
+      } else {
+        matches.slice(0, 15).forEach(({ card, matchHint }) => {
+          const badge = formatSrsBadge(card.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3 py-2 hover:bg-indigo-50 transition flex flex-col gap-0.5';
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900 truncate">${card.term} <span class="font-medium text-amber-700">${card.meaning}</span></span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${badge.cls}">${badge.text}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span class="truncate">${matchHint || card.catLabel}</span>
+              <span class="shrink-0 text-slate-400">${card.catLabel}</span>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            jumpToAnyCard(card.id);
+          });
+          el.searchDropdown.appendChild(btn);
+        });
+      }
+      el.searchDropdown.classList.remove('hidden');
+    }
+
+    function jumpToAnyCard(cardId) {
+      state.search = '';
+      el.searchInput.value = '';
+      el.searchDropdown.classList.add('hidden');
+      let idx = state.filtered.findIndex(c => c.id === cardId);
+      if (idx < 0) {
+        state.category = 'all';
+        state.unlearnedOnly = false;
+        el.chkUnlearnedOnly.checked = false;
+        updateCategoryTabStyles('all');
+        applyFilters(false, false);
+        idx = state.filtered.findIndex(c => c.id === cardId);
+      }
+      if (idx >= 0) {
+        state.index = idx;
+        state.flipped = false;
+        if (state.mode === 'quiz') setMode('flashcard');
+        savePrefs();
+        renderAll();
+      }
+    }
+
+    // Filters & Search
+    el.searchInput.addEventListener('input', (e) => {
+      renderSearchDropdown(e.target.value);
+    });
+    el.searchInput.addEventListener('focus', (e) => {
+      if (e.target.value.trim()) renderSearchDropdown(e.target.value);
+    });
+    el.searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        el.searchDropdown.classList.add('hidden');
+      } else if (e.key === 'Enter') {
+        const firstBtn = el.searchDropdown.querySelector('button');
+        if (firstBtn) { e.preventDefault(); firstBtn.click(); }
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!el.searchInput.contains(e.target) && !el.searchDropdown.contains(e.target)) {
+        el.searchDropdown.classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
+    el.btnFilterAll.addEventListener('click', () => selectCategory('all'));
+    el.btnFilterNew.addEventListener('click', () => selectCategory('progress_new'));
+    el.btnFilterLearning.addEventListener('click', () => selectCategory('progress_learning'));
+    el.btnFilterMastered.addEventListener('click', () => selectCategory('progress_mastered'));
+    el.btnReviewDueNow.addEventListener('click', () => { setMode('flashcard'); selectCategory('due'); });
+    el.chkUnlearnedOnly.addEventListener('change', (e) => {
+      state.unlearnedOnly = e.target.checked;
+      applyFilters(false, true);
+    });
+    el.btnResetFilters.addEventListener('click', () => {
+      state.search = '';
+      el.searchInput.value = '';
+      state.unlearnedOnly = false;
+      el.chkUnlearnedOnly.checked = false;
+      selectCategory('all');
+    });
+
+    // Flashcard Controls
+    el.flashcardInner.addEventListener('click', flipCard);
+    el.btnToggleStarFront.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      if (starredIds.has(card.id)) starredIds.delete(card.id);
+      else starredIds.add(card.id);
+      saveStarred();
+      renderFlashcard();
+    });
+    el.btnSpeakFront.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = state.filtered[state.index];
+      if (card) { startLearningIfNew(card.id); renderFlashcard(); speakText(card.term, el.btnSpeakFront); }
+    });
+    el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
+    el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
+
+    el.btnPrev.addEventListener('click', () => goCard(-1));
+    el.btnNext.addEventListener('click', () => goCard(1));
+    el.btnMarkMastered.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      const res = advanceCardSrs(card.id);
+      showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入曲線階段 ${res.stage}/4（${res.days} 天後提醒）`);
+      if (state.category === 'due') applyFilters(true);
+      else goCard(1);
+    });
+    el.btnMarkReview.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      resetCardSrs(card.id);
+      showToast(`↺ 「${card.term}」已標記為易忘（納入建議複習清單）`);
+      goCard(1);
+    });
+    el.btnShuffle.addEventListener('click', () => {
+      state.filtered.sort(() => Math.random() - 0.5);
+      state.index = 0; state.flipped = false; renderFlashcard();
+      showToast('已隨機洗牌卡片順序');
+    });
+
+    // Tools Modal Controls
+    el.btnSimDay1.addEventListener('click', () => {
+      state.simOffsetDays += 1;
+      updateSrsStats(); applyFilters(true);
+      showToast(`⏩ 已模擬快轉至第 +${state.simOffsetDays} 天！`);
+    });
+    el.btnResetProgress.addEventListener('click', () => {
+      srsData = {}; quizCorrectIds = new Set(); state.simOffsetDays = 0;
+      saveSrs(); saveQuizCorrect(); applyFilters(true);
+      showToast('已重設所有記憶曲線、測驗與學習進度');
+    });
+    el.btnSaveProgress.addEventListener('click', () => {
+      const payload = { version: 3, exportedAt: new Date().toISOString(), srsData, starred: [...starredIds], quizCorrect: [...quizCorrectIds], lastCardIdByCat: state.lastCardIdByCat };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'toeic_ch4_3_progress.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('已下載進度檔 toeic_ch4_3_progress.json！');
+    });
+    el.btnLoadProgress.addEventListener('click', () => el.fileLoadProgress.click());
+    el.fileLoadProgress.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (parsed.srsData) srsData = parsed.srsData;
+          if (Array.isArray(parsed.starred)) starredIds = new Set(parsed.starred);
+          if (Array.isArray(parsed.quizCorrect)) quizCorrectIds = new Set(parsed.quizCorrect);
+          if (parsed.lastCardIdByCat) state.lastCardIdByCat = parsed.lastCardIdByCat;
+          saveSrs(); saveStarred(); saveQuizCorrect(); savePrefs(); applyFilters(false, true);
+          showToast('已成功還原學習進度與自選清單！');
+        } catch (err) { showToast('讀取進度檔失敗'); }
+        el.fileLoadProgress.value = '';
+      };
+      reader.readAsText(file);
+    });
+    el.btnExportIcs.addEventListener('click', exportIcs);
+    el.btnCopySrsPrompt.addEventListener('click', copySrsForGemini);
+    el.btnExportCsv.addEventListener('click', exportCsv);
+
+    // Quiz
+    el.btnQuizPlay.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizPlay); });
+    el.btnQuizToggleHint.addEventListener('click', () => { state.quiz.showHint = !state.quiz.showHint; el.quizHintText.classList.toggle('hidden', !state.quiz.showHint); });
+    el.btnQuizNext.addEventListener('click', () => { state.quiz.pos += 1; setupQuizQuestion(); });
+    el.btnQuizScopeUnanswered.addEventListener('click', () => startQuizSession('unanswered'));
+    el.btnQuizScopeAll.addEventListener('click', () => startQuizSession('all'));
+    el.btnQuizRetryUnanswered.addEventListener('click', () => startQuizSession('unanswered'));
+    el.btnQuizRetryAll.addEventListener('click', () => startQuizSession('all'));
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (state.mode !== 'flashcard' || state.filtered.length === 0) return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); goCard(-1); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); goCard(1); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakText(state.filtered[state.index].term, state.flipped ? el.btnSpeakBackTerm : el.btnSpeakFront); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); }
+    });
+
+    // Initialize saved UI prefs & smart landing position
+    el.selectAccent.value = state.accent;
+    el.selectGender.value = state.gender;
+    el.selectRate.value = String(state.rate);
+    el.chkUnlearnedOnly.checked = state.unlearnedOnly;
+    if (!savedPrefs.category || savedPrefs.category === 'all') {
+      const hasLearning = CARDS.some(c => getCardSrs(c.id).status === 'learning');
+      const hasNew = CARDS.some(c => getCardSrs(c.id).status === 'new');
+      const hasMastered = CARDS.some(c => getCardSrs(c.id).status === 'mastered');
+      if (hasLearning) state.category = 'progress_learning';
+      else if (hasMastered && hasNew) state.category = 'progress_new';
+    }
+    updateCategoryTabStyles(state.category);
+    applyFilters(false, true);
+  </script>
+</body>
+</html>
