@@ -131,24 +131,27 @@
         </button>
       </div>
 
-      <!-- Row 2: Category Tabs, Unlearned Toggle & Search -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (<span id="catAllCount">0/50</span>)</button>
-          <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
-          <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
-          <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙 (<span id="catStarCount">0/18</span>)</button>
-          <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與費用 (<span id="catStatusCount">0/11</span>)</button>
-          <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 (<span id="catParaphraseCount">0/13</span>)</button>
-          <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型 (<span id="catPatternsCount">0/8</span>)</button>
-        </div>
+      <!-- Row 2: Category Tabs (full-width wrap so nothing is ever clipped) -->
+      <div id="categoryTabs" class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (<span id="catAllCount">0/50</span>)</button>
+        <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
+        <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
+        <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙 (<span id="catStarCount">0/18</span>)</button>
+        <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與費用 (<span id="catStatusCount">0/11</span>)</button>
+        <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 (<span id="catParaphraseCount">0/13</span>)</button>
+        <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型 (<span id="catPatternsCount">0/8</span>)</button>
+      </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
-            <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>只學未學習過</span>
-          </label>
-          <input id="searchInput" type="search" placeholder="搜尋單字或中文..." class="w-full sm:w-40 px-3 py-1 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0" />
+      <!-- Row 3: Unlearned Toggle & Global Live Search -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
+          <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>只學未學習過</span>
+        </label>
+
+        <div class="relative w-full sm:w-72">
+          <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋任何單字、中文、同義字或例句..." class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="searchDropdown" class="hidden absolute right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
         </div>
       </div>
     </div>
@@ -1110,6 +1113,7 @@
       starredTabCount: document.getElementById('starredTabCount'),
       chkUnlearnedOnly: document.getElementById('chkUnlearnedOnly'),
       searchInput: document.getElementById('searchInput'),
+      searchDropdown: document.getElementById('searchDropdown'),
       btnResetFilters: document.getElementById('btnResetFilters'),
       // Flashcard
       cardCounter: document.getElementById('cardCounter'),
@@ -1606,8 +1610,8 @@
           if (getCardSrs(c.id).status !== 'new') return false;
         }
         if (q) {
-          const synStr = c.synonyms.map(s => `${s.en} ${s.zh}`).join(' ');
-          const hay = `${c.term} ${c.meaning} ${c.exampleEn} ${c.exampleZh} ${synStr}`.toLowerCase();
+          const synStr = (c.synonyms || []).map(s => `${s.en} ${s.zh}`).join(' ');
+          const hay = `${c.term} ${c.meaning} ${c.phonetic || ''} ${c.pos || ''} ${c.exampleEn} ${c.exampleZh} ${synStr} ${c.tip || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2093,8 +2097,118 @@
       speakText(sample, el.btnTestVoice);
     });
 
+    // Global Live Search Dropdown (searches all 50 cards regardless of active filter)
+    function renderSearchDropdown(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        el.searchDropdown.classList.add('hidden');
+        el.searchDropdown.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      CARDS.forEach(c => {
+        const termL = c.term.toLowerCase();
+        const meanL = c.meaning.toLowerCase();
+        const syns = (c.synonyms || []);
+        const synMatch = syns.find(s => `${s.en} ${s.zh}`.toLowerCase().includes(q));
+        const exEnL = c.exampleEn.toLowerCase();
+        const exZhL = c.exampleZh.toLowerCase();
+        const tipL = (c.tip || '').toLowerCase();
+
+        let score = 0;
+        let matchHint = '';
+        if (termL.startsWith(q)) score = 100;
+        else if (termL.includes(q)) score = 80;
+        else if (meanL.includes(q)) score = 70;
+        else if (synMatch) { score = 60; matchHint = `同義：${synMatch.en} (${synMatch.zh})`; }
+        else if (exEnL.includes(q)) { score = 40; matchHint = `例句：${c.exampleEn}`; }
+        else if (exZhL.includes(q)) { score = 35; matchHint = `例句：${c.exampleZh}`; }
+        else if (tipL.includes(q)) { score = 20; matchHint = `提示：${c.tip}`; }
+
+        if (score > 0) matches.push({ card: c, score, matchHint });
+      });
+
+      matches.sort((a, b) => b.score - a.score || a.card.id - b.card.id);
+      el.searchDropdown.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'px-3 py-1.5 bg-slate-50 text-[11px] font-bold text-slate-500 flex items-center justify-between';
+      header.innerHTML = `<span>全字庫搜尋結果：${matches.length} 張</span><span>點擊直接開啟</span>`;
+      el.searchDropdown.appendChild(header);
+
+      if (matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-3 py-3 text-xs text-slate-500 text-center';
+        empty.textContent = '找不到相符的字卡';
+        el.searchDropdown.appendChild(empty);
+      } else {
+        matches.slice(0, 15).forEach(({ card, matchHint }) => {
+          const badge = formatSrsBadge(card.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3 py-2 hover:bg-indigo-50 transition flex flex-col gap-0.5';
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900 truncate">${card.term} <span class="font-medium text-amber-700">${card.meaning}</span></span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${badge.cls}">${badge.text}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span class="truncate">${matchHint || card.catLabel}</span>
+              <span class="shrink-0 text-slate-400">${card.catLabel}</span>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            jumpToAnyCard(card.id);
+          });
+          el.searchDropdown.appendChild(btn);
+        });
+      }
+      el.searchDropdown.classList.remove('hidden');
+    }
+
+    function jumpToAnyCard(cardId) {
+      state.search = '';
+      el.searchInput.value = '';
+      el.searchDropdown.classList.add('hidden');
+      let idx = state.filtered.findIndex(c => c.id === cardId);
+      if (idx < 0) {
+        state.category = 'all';
+        state.unlearnedOnly = false;
+        el.chkUnlearnedOnly.checked = false;
+        updateCategoryTabStyles('all');
+        applyFilters(false, false);
+        idx = state.filtered.findIndex(c => c.id === cardId);
+      }
+      if (idx >= 0) {
+        state.index = idx;
+        state.flipped = false;
+        if (state.mode === 'quiz') setMode('flashcard');
+        savePrefs();
+        renderAll();
+      }
+    }
+
     // Filters & Search
-    el.searchInput.addEventListener('input', (e) => { state.search = e.target.value; applyFilters(false); });
+    el.searchInput.addEventListener('input', (e) => {
+      renderSearchDropdown(e.target.value);
+    });
+    el.searchInput.addEventListener('focus', (e) => {
+      if (e.target.value.trim()) renderSearchDropdown(e.target.value);
+    });
+    el.searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        el.searchDropdown.classList.add('hidden');
+      } else if (e.key === 'Enter') {
+        const firstBtn = el.searchDropdown.querySelector('button');
+        if (firstBtn) { e.preventDefault(); firstBtn.click(); }
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!el.searchInput.contains(e.target) && !el.searchDropdown.contains(e.target)) {
+        el.searchDropdown.classList.add('hidden');
+      }
+    });
     document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
     el.btnFilterAll.addEventListener('click', () => selectCategory('all'));
     el.btnFilterNew.addEventListener('click', () => selectCategory('progress_new'));
