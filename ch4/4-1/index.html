@@ -12,19 +12,15 @@
       background: #f8fafc;
       color: #0f172a;
     }
-    .perspective-1000 {
-      perspective: 1200px;
-    }
+    .perspective-1000 { perspective: 1200px; }
     .card-inner {
       position: relative;
       width: 100%;
-      min-height: 370px;
+      min-height: 360px;
       transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
     }
-    .card-inner.is-flipped {
-      transform: rotateY(180deg);
-    }
+    .card-inner.is-flipped { transform: rotateY(180deg); }
     .card-face {
       position: absolute;
       inset: 0;
@@ -33,9 +29,7 @@
       border-radius: 1.25rem;
       overflow-y: auto;
     }
-    .card-face-back {
-      transform: rotateY(180deg);
-    }
+    .card-face-back { transform: rotateY(180deg); }
     @keyframes pulseRing {
       0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
       70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
@@ -69,12 +63,12 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold truncate">多益解密｜訂單管理：處理與配送</h1>
-          <p class="text-xs text-slate-400 truncate">Order Management: Processing &amp; Delivery · 50 張有聲複習語卡</p>
+          <p class="text-xs text-slate-400 truncate">50 張 KK 音標有聲卡 · 記憶曲線複習</p>
         </div>
       </div>
 
       <!-- Mode Switcher -->
-      <div class="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl">
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
         <button id="btnModeFlashcard" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white">
           單字卡
         </button>
@@ -88,111 +82,75 @@
     </div>
   </header>
 
-  <!-- Audio & Filter Toolbar -->
+  <!-- Clean, Organized Toolbar -->
   <section class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
-      <!-- Audio Controls Row -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col gap-2.5">
+      <!-- Row 1: Primary Actions & Stats -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-semibold text-slate-600 flex items-center gap-1">
-            🔊 語音設定
-          </span>
-          <select id="selectAccent" aria-label="發音口音" class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="en-US">美式發音 (US)</option>
-            <option value="en-GB">英式發音 (UK)</option>
-            <option value="en-CA">加拿大發音 (CA)</option>
-            <option value="en-AU">澳洲發音 (AU)</option>
-          </select>
-          <select id="selectGender" aria-label="語音性別" class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="female">女聲 (Female)</option>
-            <option value="male">男聲 (Male)</option>
-          </select>
-          <select id="selectRate" aria-label="語音速度" class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="0.75">0.75x 慢速</option>
-            <option value="0.95" selected>1.0x 正常</option>
-            <option value="1.2">1.2x 快速</option>
-          </select>
-          <button id="btnTestVoice" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
-            試聽口音
+          <button id="btnOpenLoopModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <span>🔁</span>
+            <span>循環朗讀</span>
           </button>
-          <div class="flex items-center gap-1 bg-indigo-50/70 border border-indigo-200 rounded-lg p-0.5">
-            <select id="selectLoopType" aria-label="循環朗讀內容" class="bg-transparent px-2 py-1 text-xs font-medium text-indigo-900 focus:outline-none">
-              <option value="en">只讀單字英文</option>
-              <option value="en_zh">單字英文＋中文</option>
-              <option value="en_zh_ex" selected>英文＋中文＋例句＋例句中文</option>
-            </select>
-            <button id="btnLoopPlay" type="button" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-              🔁 循環朗讀
-            </button>
-          </div>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
-            <input id="chkAutoPlay" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500" checked />
-            <span class="text-xs font-medium text-slate-700">換卡自動朗讀</span>
-          </label>
+          <button id="btnStopLoopTop" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            <span>⏹</span>
+            <span>停止循環</span>
+          </button>
+          <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>🔊</span>
+            <span id="voiceSummaryLabel">美式 女聲 · 1.0x</span>
+            <span class="text-slate-400">▾</span>
+          </button>
+          <button id="btnOpenTools" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>⚙️</span>
+            <span>進度與匯出</span>
+          </button>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1.5 rounded-lg">
+        <!-- Compact Progress Badges -->
+        <div class="flex items-center gap-1.5 text-xs font-semibold">
+          <span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
             學習中 <span id="learningCount">0</span>
-          </div>
-          <div class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
-            真正掌握 <span id="masteredCount">0</span> / <span id="totalCount">50</span>
-          </div>
-          <button id="btnExportIcs" type="button" title="將每個單字的精準到期時間匯出為行事曆提醒" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200 transition">
-            📅 匯出曲線行事曆 (.ics)
-          </button>
-          <button id="btnCopySrsPrompt" type="button" title="複製各單字精準到期時間，貼給 Gemini 設定個別提醒" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-            📋 複製給 Gemini 排程
-          </button>
-          <button id="btnSaveProgress" type="button" title="將目前所有單字的記憶曲線進度存成 JSON 檔" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold border border-emerald-200 transition">
-            💾 存檔進度
-          </button>
-          <button id="btnLoadProgress" type="button" title="讀取先前備份的進度 JSON 檔" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-            📂 匯入進度
-          </button>
-          <input id="fileLoadProgress" type="file" accept=".json,application/json" class="hidden" />
-          <button id="btnExportCsv" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-            匯出 CSV
-          </button>
+          </span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">
+            掌握 <span id="masteredCount">0</span>/<span id="totalCount">50</span>
+          </span>
         </div>
       </div>
 
-      <!-- Live Voice Verification Status Bar -->
-      <div id="voiceStatusBar" class="text-[11px] px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="voiceStatusText">正在偵測系統語音庫...</span>
-          <button id="btnVoiceHelp" type="button" class="underline font-semibold text-indigo-600 hover:text-indigo-800">
-            查看本機語音庫 / 啟用 4 國口音教學
-          </button>
-        </div>
-        <span class="text-slate-400">記憶曲線：第 1 天 → 第 2 天 → 第 4 天 → 第 7 天（完成 4 次才算真正掌握）</span>
+      <!-- Active Loop Status Banner (shown only while looping) -->
+      <div id="loopStatusBar" class="hidden px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-wrap items-center justify-between gap-2">
+        <span id="loopStatusText" class="font-semibold">🔁 準備開始循環朗讀...</span>
+        <button id="btnStopLoopBar" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
+          ⏹ 停止
+        </button>
       </div>
 
-      <!-- Category Tabs + Search -->
+      <!-- Row 2: Category Tabs & Search -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (50)</button>
-          <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記／待複習 (<span id="dueTabCount">0</span>)</button>
-          <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 核心詞彙</button>
-          <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">訂單狀態與費用</button>
-          <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 Paraphrase</button>
-          <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Part 3/4 必考句型</button>
+          <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (50)</button>
+          <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
+          <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
+          <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙</button>
+          <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與費用</button>
+          <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換</button>
+          <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型</button>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs text-slate-600">
-            <input id="chkUnmasteredOnly" type="checkbox" class="rounded text-indigo-600" />
-            <span>只看未掌握</span>
-          </label>
-          <input id="searchInput" type="search" placeholder="搜尋單字或中文..." class="w-40 sm:w-48 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
+        <input id="searchInput" type="search" placeholder="搜尋單字或中文..." class="w-full sm:w-44 px-3 py-1 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0" />
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
-    <!-- Forgetting Curve Urgent Reminder Banner -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+    <!-- Storage Warning Banner -->
+    <div id="storageWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      <span>⚠️ 目前瀏覽器環境（預覽視窗、檔案預覽或無痕模式）不支援自動保存進度，請點「⚙️ 進度與匯出」手動存檔。</span>
+    </div>
+
+    <!-- Forgetting Curve Reminder Banner -->
     <div id="srsReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="text-xl">⏰</span>
@@ -206,12 +164,7 @@
       </button>
     </div>
 
-    <!-- Storage Warning Banner (shown if localStorage is blocked by preview/sandbox/private mode) -->
-    <div id="storageWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
-      <span>⚠️ 偵測到目前瀏覽器環境（預覽視窗、檔案預覽或無痕模式）不支援自動保存進度。建議點右上角 <strong>「💾 存檔進度」</strong> 下載進度檔，或改用電腦 Edge / Chrome 直接開啟。</span>
-    </div>
-
-    <!-- Speech Warning Banner (shown only if speechSynthesis unavailable) -->
+    <!-- Speech Warning Banner -->
     <div id="speechWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
       您的瀏覽器目前不支援內建 Web Speech 語音合成，請改用 Chrome、Edge 或 Safari 開啟以體驗完整語音朗讀功能。
     </div>
@@ -220,32 +173,28 @@
     <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
       <p class="text-slate-500 font-medium mb-3">沒有符合條件的單字卡</p>
       <button id="btnResetFilters" type="button" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 transition">
-        重設篩選條件
+        顯示全部單字卡
       </button>
     </div>
 
     <!-- VIEW 1: FLASHCARD MODE -->
     <section id="viewFlashcard" class="flex flex-col items-center">
-      <!-- Progress Bar & Controls -->
-      <div class="w-full max-w-2xl mb-4 flex items-center justify-between gap-3">
+      <div class="w-full max-w-2xl mb-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span id="cardCounter" class="text-sm font-bold text-slate-700">1 / 50</span>
           <span id="cardCategoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">STAR 核心詞彙</span>
         </div>
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="btnSimDay1" type="button" title="模擬經過 1 天，測試遺忘曲線提醒" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition">
-            ⏩ 模擬 +1 天
+        <div class="flex items-center gap-1.5">
+          <button id="btnToggleStarFront" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition">
+            ☆ 自選
           </button>
-          <button id="btnShuffle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+          <button id="btnShuffle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
             🔀 洗牌
-          </button>
-          <button id="btnResetProgress" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition">
-            重設進度
           </button>
         </div>
       </div>
 
-      <div class="w-full max-w-2xl h-1.5 bg-slate-200 rounded-full overflow-hidden mb-5">
+      <div class="w-full max-w-2xl h-1.5 bg-slate-200 rounded-full overflow-hidden mb-4">
         <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 2%"></div>
       </div>
 
@@ -255,7 +204,7 @@
           <!-- FRONT -->
           <div class="card-face bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span id="frontTag" class="text-xs font-semibold uppercase tracking-wider text-slate-400">WORD UP · TOEIC INSIDER</span>
+              <span id="frontTag" class="text-xs font-semibold uppercase tracking-wider text-slate-400">WORD UP · TOEIC</span>
               <span id="frontSrsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">尚未學習</span>
             </div>
 
@@ -263,7 +212,7 @@
               <h2 id="frontTerm" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug mb-2">
                 order number
               </h2>
-              <p id="frontPhonetic" class="text-sm sm:text-base text-slate-500 font-mono mb-5">/ˈɔːrdər ˈnʌmbər/</p>
+              <p id="frontPhonetic" class="text-sm sm:text-base text-slate-500 font-mono mb-5">KK [ˋɔrdɚ ˋnʌmbɚ]</p>
 
               <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
                 <span>🔊</span>
@@ -272,7 +221,7 @@
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-100">
-              <span>點擊卡片或按空白鍵 (Space) 翻面</span>
+              <span>點擊卡片或按 Space 翻面</span>
               <span id="frontPageRef">PDF p.4</span>
             </div>
           </div>
@@ -306,9 +255,9 @@
                 <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
               </div>
 
-              <!-- Synonyms / Paraphrase -->
+              <!-- Synonyms / Related Words with Chinese -->
               <div id="backSynonymsWrap" class="mb-3">
-                <span class="text-xs font-semibold text-emerald-400 block mb-1.5">同義轉換 / 關聯詞（點擊可發音）</span>
+                <span class="text-xs font-semibold text-emerald-400 block mb-1.5">同義 / 相關字（附中文解釋，點擊發音）</span>
                 <div id="backSynonyms" class="flex flex-wrap gap-1.5"></div>
               </div>
 
@@ -319,7 +268,7 @@
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-400 pt-3 mt-3 border-t border-slate-800">
-              <span>快捷鍵：← 上一張 · → 下一張 · R 朗讀 · E 例句</span>
+              <span>快捷鍵：← 上張 · → 下張 · R 朗讀 · E 例句</span>
               <span>點擊翻回正面</span>
             </div>
           </div>
@@ -327,21 +276,21 @@
       </div>
 
       <!-- Navigation & Mastery Controls -->
-      <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-3">
-        <button id="btnPrev" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
+      <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnPrev" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
           ← 上一張
         </button>
 
         <div class="flex items-center gap-2 flex-1 sm:flex-none justify-center">
           <button id="btnMarkReview" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-sm hover:bg-rose-100 transition">
-            ↺ 忘記了 (重設曲線)
+            ↺ 忘記了
           </button>
           <button id="btnMarkMastered" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
-            ✓ 記住了 (推進曲線)
+            ✓ 記住了
           </button>
         </div>
 
-        <button id="btnNext" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
+        <button id="btnNext" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
           下一張 →
         </button>
       </div>
@@ -380,7 +329,6 @@
         </div>
 
         <div id="quizOptions" class="grid grid-cols-1 gap-3 mb-5"></div>
-
         <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm mb-4"></div>
 
         <div class="flex justify-end">
@@ -392,24 +340,161 @@
     </section>
   </main>
 
-  <!-- Voice Diagnostics & Setup Guide Modal -->
-  <div id="voiceModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-slate-900">本機瀏覽器英語語音庫診斷</h3>
-        <button id="btnCloseVoiceModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+  <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
+  <div id="loopModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🔁 循環朗讀設定</h3>
+        <button id="btnCloseLoopModal" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
       </div>
-      <p class="text-xs text-slate-600 mb-3">
-        網頁語音使用您目前瀏覽器與作業系統提供的語音包。如果 4 種口音聽起來一樣，代表目前瀏覽器只安裝了單一口音（通常是美式 <code class="bg-slate-100 px-1 rounded">en-US</code>）。
-      </p>
-      <div id="voiceInventorySummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 text-xs"></div>
-      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-950 mb-4 space-y-1.5">
-        <p class="font-bold">💡 如何聽見真正的 4 國男女雙聲道？</p>
-        <p>1. <strong>推薦使用 Microsoft Edge（Windows / Mac 皆可）</strong>：內建免費微軟自然語音（Online Natural），直接提供真實的 <strong>en-US、en-GB、en-CA、en-AU</strong> 男女聲道。</p>
-        <p>2. <strong>或在 Windows 系統安裝語音包</strong>：前往「設定 → 時間與語言 → 語音 → 新增語音」，下載英語（澳洲 / 英國 / 加拿大）後重開瀏覽器。</p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="selectLoopScope" class="block font-bold text-slate-700 mb-1">1. 選擇要朗讀的單字範圍</label>
+          <select id="selectLoopScope" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">所有單字卡 (50 張)</option>
+            <option value="starred">⭐ 我自選的單字卡</option>
+            <option value="unmastered">尚不熟的單字卡（未真正掌握）</option>
+            <option value="suggested">🔥 建議複習／易忘單字卡（到期或曾忘記）</option>
+            <option value="current">目前畫面篩選結果</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="selectLoopType" class="block font-bold text-slate-700 mb-1">2. 朗讀內容模式</label>
+          <select id="selectLoopType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="en">只讀單字英文</option>
+            <option value="en_zh">單字英文 ＋ 中文</option>
+            <option value="en_zh_ex" selected>單字英文 ＋ 中文 ＋ 例句 ＋ 例句中文</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="selectCardRepeat" class="block font-bold text-slate-700 mb-1">3. 每張卡片重複朗讀</label>
+            <select id="selectCardRepeat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">每張唸 1 次</option>
+              <option value="2" selected>每張重複 2 次</option>
+              <option value="3">每張重複 3 次</option>
+              <option value="5">每張重複 5 次</option>
+            </select>
+          </div>
+          <div>
+            <label for="selectTotalLoops" class="block font-bold text-slate-700 mb-1">4. 整組循環幾輪 (Loop)</label>
+            <select id="selectTotalLoops" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">循環 1 輪</option>
+              <option value="2">循環 2 輪</option>
+              <option value="3">循環 3 輪</option>
+              <option value="0" selected>無限循環 (∞)</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <p class="text-xs font-bold text-slate-700 mb-1.5">目前偵測到的英語語音清單：</p>
-      <ul id="voiceInventoryList" class="text-[11px] text-slate-600 space-y-1 max-h-40 overflow-y-auto bg-slate-50 p-2.5 rounded-lg border border-slate-200"></ul>
+
+      <div class="pt-2 flex items-center justify-end gap-2">
+        <button id="btnStartLoopConfirm" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition">
+          ▶ 立即開始循環朗讀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: VOICE SETTINGS & DIAGNOSTICS -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">🔊 語音與發音設定</h3>
+        <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div>
+          <label for="selectAccent" class="block font-bold text-slate-700 mb-1">英語口音</label>
+          <select id="selectAccent" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="en-US">美式發音 (US)</option>
+            <option value="en-GB">英式發音 (UK)</option>
+            <option value="en-CA">加拿大發音 (CA)</option>
+            <option value="en-AU">澳洲發音 (AU)</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectGender" class="block font-bold text-slate-700 mb-1">語音性別</label>
+          <select id="selectGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="female">女聲 (Female)</option>
+            <option value="male">男聲 (Male)</option>
+          </select>
+        </div>
+        <div>
+          <label for="selectRate" class="block font-bold text-slate-700 mb-1">朗讀語速</label>
+          <select id="selectRate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="0.75">0.75x 慢速</option>
+            <option value="0.95" selected>1.0x 正常</option>
+            <option value="1.2">1.2x 快速</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700">
+          <input id="chkAutoPlay" type="checkbox" class="rounded text-indigo-600" checked />
+          <span>切換單字卡時自動朗讀英文</span>
+        </label>
+        <button id="btnTestVoice" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+          🔊 試聽目前語音
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+        <p id="voiceStatusText" class="text-slate-700">正在偵測系統語音庫...</p>
+        <div id="voiceInventorySummary" class="grid grid-cols-4 gap-1.5 text-[11px]"></div>
+        <p class="text-[11px] text-slate-500">Windows 建議使用 Microsoft Edge 開啟（免下載直接支援 4 國男女自然語音）；或於系統「文字轉語音」安裝對應語音包。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PROGRESS, SRS & EXPORT TOOLS -->
+  <div id="toolsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">⚙️ 進度備份與曲線工具</h3>
+        <button id="btnCloseTools" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <p class="font-bold text-slate-700">學習進度存檔與還原</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSaveProgress" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200 transition">
+            💾 存檔進度 (.json)
+          </button>
+          <button id="btnLoadProgress" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 transition">
+            📂 匯入進度 (.json)
+          </button>
+          <input id="fileLoadProgress" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <p class="font-bold text-slate-700 pt-2">複習提醒與字表匯出</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btnExportIcs" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold border border-indigo-200 text-left transition">
+            📅 匯出遺忘曲線行事曆 (.ics) — 依時段自動合併
+          </button>
+          <button id="btnCopySrsPrompt" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 text-left transition">
+            📋 複製各時段到期清單給 Gemini 排程
+          </button>
+          <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-200 text-left transition">
+            📊 匯出 WORD UP / Anki 字表 (.csv)
+          </button>
+        </div>
+
+        <p class="font-bold text-slate-700 pt-2">曲線測試與重設</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSimDay1" type="button" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold border border-amber-200 transition">
+            ⏩ 模擬快轉 +1 天
+          </button>
+          <button id="btnResetProgress" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition">
+            🗑 重設所有進度
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -417,7 +502,6 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg transition"></div>
 
   <script>
-    // Complete dataset strictly grounded in Ch4-1 購物場景-訂單管理：處理與配送.pdf (Pages 1-23)
     const CARDS = [
       // STAR 核心詞彙 (18)
       {
@@ -684,7 +768,7 @@
         tip: '批發配送（Bulk/Wholesale）專屬條件。'
       },
 
-      // 同義轉換 Paraphrase (13) — 去除 '='，改以核心字為主詞條，所有替換字皆附中文
+      // 同義轉換 Paraphrase (13)
       {
         id: 30, cat: 'paraphrase', catLabel: '同義轉換 Paraphrase', page: 'p.16',
         term: 'purchase', phonetic: 'KK [ˋpɝtʃəs]', pos: '名詞／同義轉換',
@@ -733,7 +817,7 @@
       {
         id: 35, cat: 'paraphrase', catLabel: '同義轉換 Paraphrase', page: 'p.16',
         term: 'within the hour', phonetic: 'KK [wɪˋðɪn ðɪ aʊr]', pos: '時間片語／同義',
-        meaning: '一小時內（＝ in 60 minutes）',
+        meaning: '一小時內（即 60 分鐘內）',
         exampleEn: 'You should receive a confirmation email within the hour.',
         exampleZh: '您應該會在一小時內收到確認郵件。',
         synonyms: [{ en: 'in 60 minutes', zh: '60 分鐘內' }, { en: 'shortly', zh: '很快地' }],
@@ -742,11 +826,11 @@
       {
         id: 36, cat: 'paraphrase', catLabel: '同義轉換 Paraphrase', page: 'p.16',
         term: 'no later than Thursday', phonetic: 'KK [no ˋletɚ ðæn ˋθɝzdɪ]', pos: '時間片語／同義',
-        meaning: '不遲於週四（＝ by Thursday）',
+        meaning: '不遲於週四（即週四前）',
         exampleEn: 'The replacement parts must arrive no later than Thursday.',
         exampleZh: '替換零件最遲必須在週四送達。',
         synonyms: [{ en: 'by Thursday', zh: '週四前（含週四）' }, { en: 'before Friday', zh: '週五之前' }],
-        tip: 'by + 時間 ＝ no later than + 時間（截止期限）。'
+        tip: 'by + 時間相當於 no later than + 時間（截止期限）。'
       },
       {
         id: 37, cat: 'paraphrase', catLabel: '同義轉換 Paraphrase', page: 'p.16',
@@ -878,35 +962,25 @@
       }
     ];
 
-    // App State & Ebbinghaus SRS Engine
-    // Intervals in days: Stage 1 (1d), Stage 2 (2d), Stage 3 (4d), Stage 4 (7d) -> Mastered!
+    // Ebbinghaus SRS & Starred Storage
     const SRS_INTERVALS_DAYS = [0, 1, 2, 4, 7];
     const DAY_MS = 24 * 60 * 60 * 1000;
     const SRS_STORAGE_KEY = 'toeic_ch4_1_srs_v2';
-    const OLD_STORAGE_KEY = 'toeic_ch4_1_mastered_v1';
+    const STAR_STORAGE_KEY = 'toeic_ch4_1_starred_v1';
 
     let srsData = {};
+    let starredIds = new Set();
     try {
       const savedSrs = localStorage.getItem(SRS_STORAGE_KEY);
-      if (savedSrs) {
-        srsData = JSON.parse(savedSrs) || {};
-      } else {
-        const oldSaved = localStorage.getItem(OLD_STORAGE_KEY);
-        if (oldSaved) {
-          const oldIds = JSON.parse(oldSaved) || [];
-          const now = Date.now();
-          oldIds.forEach(id => {
-            srsData[id] = { status: 'mastered', stage: 4, reps: 4, lastReviewedAt: now, nextReviewAt: now + 30 * DAY_MS };
-          });
-        }
-      }
+      if (savedSrs) srsData = JSON.parse(savedSrs) || {};
+      const savedStar = localStorage.getItem(STAR_STORAGE_KEY);
+      if (savedStar) starredIds = new Set(JSON.parse(savedStar) || []);
     } catch (e) {}
 
     let state = {
       mode: 'flashcard',
       category: 'all',
       search: '',
-      unmasteredOnly: false,
       filtered: [...CARDS],
       index: 0,
       flipped: false,
@@ -914,16 +988,14 @@
       gender: 'female',
       rate: 0.95,
       autoPlay: true,
-      loopActive: false,
-      loopType: 'en_zh_ex',
       simOffsetDays: 0,
+      loopActive: false,
+      loopScope: 'all',
+      loopType: 'en_zh_ex',
+      cardRepeat: 2,
+      totalLoops: 0,
       quiz: {
-        current: null,
-        options: [],
-        answered: false,
-        score: 0,
-        total: 0,
-        showHint: false
+        current: null, options: [], answered: false, score: 0, total: 0, showHint: false
       }
     };
 
@@ -935,37 +1007,33 @@
       viewList: document.getElementById('viewList'),
       viewQuiz: document.getElementById('viewQuiz'),
       emptyState: document.getElementById('emptyState'),
+      storageWarning: document.getElementById('storageWarning'),
       speechWarning: document.getElementById('speechWarning'),
       srsReminderBanner: document.getElementById('srsReminderBanner'),
       srsReminderTitle: document.getElementById('srsReminderTitle'),
       srsReminderSub: document.getElementById('srsReminderSub'),
       btnReviewDueNow: document.getElementById('btnReviewDueNow'),
-      selectAccent: document.getElementById('selectAccent'),
-      selectGender: document.getElementById('selectGender'),
-      selectRate: document.getElementById('selectRate'),
-      btnTestVoice: document.getElementById('btnTestVoice'),
-      selectLoopType: document.getElementById('selectLoopType'),
-      btnLoopPlay: document.getElementById('btnLoopPlay'),
-      voiceStatusBar: document.getElementById('voiceStatusBar'),
-      voiceStatusText: document.getElementById('voiceStatusText'),
-      chkAutoPlay: document.getElementById('chkAutoPlay'),
-      chkUnmasteredOnly: document.getElementById('chkUnmasteredOnly'),
-      searchInput: document.getElementById('searchInput'),
+      btnOpenLoopModal: document.getElementById('btnOpenLoopModal'),
+      btnStopLoopTop: document.getElementById('btnStopLoopTop'),
+      btnOpenSettings: document.getElementById('btnOpenSettings'),
+      voiceSummaryLabel: document.getElementById('voiceSummaryLabel'),
+      btnOpenTools: document.getElementById('btnOpenTools'),
+      loopStatusBar: document.getElementById('loopStatusBar'),
+      loopStatusText: document.getElementById('loopStatusText'),
+      btnStopLoopBar: document.getElementById('btnStopLoopBar'),
       learningCount: document.getElementById('learningCount'),
       masteredCount: document.getElementById('masteredCount'),
       totalCount: document.getElementById('totalCount'),
       dueTabCount: document.getElementById('dueTabCount'),
-      btnExportIcs: document.getElementById('btnExportIcs'),
-      btnCopySrsPrompt: document.getElementById('btnCopySrsPrompt'),
-      storageWarning: document.getElementById('storageWarning'),
-      btnSaveProgress: document.getElementById('btnSaveProgress'),
-      btnLoadProgress: document.getElementById('btnLoadProgress'),
-      fileLoadProgress: document.getElementById('fileLoadProgress'),
-      btnExportCsv: document.getElementById('btnExportCsv'),
+      starredTabCount: document.getElementById('starredTabCount'),
+      searchInput: document.getElementById('searchInput'),
       btnResetFilters: document.getElementById('btnResetFilters'),
+      // Flashcard
       cardCounter: document.getElementById('cardCounter'),
       cardCategoryBadge: document.getElementById('cardCategoryBadge'),
       progressBar: document.getElementById('progressBar'),
+      btnToggleStarFront: document.getElementById('btnToggleStarFront'),
+      btnShuffle: document.getElementById('btnShuffle'),
       flashcardInner: document.getElementById('flashcardInner'),
       frontSrsBadge: document.getElementById('frontSrsBadge'),
       frontTerm: document.getElementById('frontTerm'),
@@ -986,10 +1054,8 @@
       btnNext: document.getElementById('btnNext'),
       btnMarkMastered: document.getElementById('btnMarkMastered'),
       btnMarkReview: document.getElementById('btnMarkReview'),
-      btnSimDay1: document.getElementById('btnSimDay1'),
-      btnShuffle: document.getElementById('btnShuffle'),
-      btnResetProgress: document.getElementById('btnResetProgress'),
       listGrid: document.getElementById('listGrid'),
+      // Quiz
       quizScore: document.getElementById('quizScore'),
       btnQuizPlay: document.getElementById('btnQuizPlay'),
       btnQuizToggleHint: document.getElementById('btnQuizToggleHint'),
@@ -997,11 +1063,33 @@
       quizOptions: document.getElementById('quizOptions'),
       quizFeedback: document.getElementById('quizFeedback'),
       btnQuizNext: document.getElementById('btnQuizNext'),
-      btnVoiceHelp: document.getElementById('btnVoiceHelp'),
-      voiceModal: document.getElementById('voiceModal'),
-      btnCloseVoiceModal: document.getElementById('btnCloseVoiceModal'),
+      // Modals
+      loopModal: document.getElementById('loopModal'),
+      btnCloseLoopModal: document.getElementById('btnCloseLoopModal'),
+      selectLoopScope: document.getElementById('selectLoopScope'),
+      selectLoopType: document.getElementById('selectLoopType'),
+      selectCardRepeat: document.getElementById('selectCardRepeat'),
+      selectTotalLoops: document.getElementById('selectTotalLoops'),
+      btnStartLoopConfirm: document.getElementById('btnStartLoopConfirm'),
+      settingsModal: document.getElementById('settingsModal'),
+      btnCloseSettings: document.getElementById('btnCloseSettings'),
+      selectAccent: document.getElementById('selectAccent'),
+      selectGender: document.getElementById('selectGender'),
+      selectRate: document.getElementById('selectRate'),
+      chkAutoPlay: document.getElementById('chkAutoPlay'),
+      btnTestVoice: document.getElementById('btnTestVoice'),
+      voiceStatusText: document.getElementById('voiceStatusText'),
       voiceInventorySummary: document.getElementById('voiceInventorySummary'),
-      voiceInventoryList: document.getElementById('voiceInventoryList'),
+      toolsModal: document.getElementById('toolsModal'),
+      btnCloseTools: document.getElementById('btnCloseTools'),
+      btnSaveProgress: document.getElementById('btnSaveProgress'),
+      btnLoadProgress: document.getElementById('btnLoadProgress'),
+      fileLoadProgress: document.getElementById('fileLoadProgress'),
+      btnExportIcs: document.getElementById('btnExportIcs'),
+      btnCopySrsPrompt: document.getElementById('btnCopySrsPrompt'),
+      btnExportCsv: document.getElementById('btnExportCsv'),
+      btnSimDay1: document.getElementById('btnSimDay1'),
+      btnResetProgress: document.getElementById('btnResetProgress'),
       toast: document.getElementById('toast')
     };
 
@@ -1013,63 +1101,51 @@
       toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2600);
     }
 
-    // SRS Helpers
-    function getVirtualNow() {
-      return Date.now() + state.simOffsetDays * DAY_MS;
-    }
-
-    function getCardSrs(id) {
-      return srsData[id] || { status: 'new', stage: 0, reps: 0, lastReviewedAt: null, nextReviewAt: null };
-    }
-
-    function isCardDue(id) {
-      const s = getCardSrs(id);
-      if (s.status !== 'learning' || !s.nextReviewAt) return false;
-      return getVirtualNow() >= s.nextReviewAt;
-    }
-
-    function isCardExpiringSoon(id) {
-      const s = getCardSrs(id);
-      if (s.status !== 'learning' || !s.nextReviewAt) return false;
-      const diff = s.nextReviewAt - getVirtualNow();
-      return diff > 0 && diff <= DAY_MS;
-    }
-
     function isStorageAvailable() {
       try {
         const k = '__toeic_test__';
         localStorage.setItem(k, '1');
         localStorage.removeItem(k);
         return true;
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
     }
-    const storageOk = isStorageAvailable();
-    if (!storageOk) {
-      el.storageWarning.classList.remove('hidden');
+    if (!isStorageAvailable()) el.storageWarning.classList.remove('hidden');
+
+    // SRS Helpers
+    function getVirtualNow() { return Date.now() + state.simOffsetDays * DAY_MS; }
+    function getCardSrs(id) { return srsData[id] || { status: 'new', stage: 0, reps: 0, forgotten: false, lastReviewedAt: null, nextReviewAt: null }; }
+    function isCardDue(id) {
+      const s = getCardSrs(id);
+      if (s.status !== 'learning' || !s.nextReviewAt) return false;
+      return getVirtualNow() >= s.nextReviewAt;
+    }
+    function isCardExpiringSoon(id) {
+      const s = getCardSrs(id);
+      if (s.status !== 'learning' || !s.nextReviewAt) return false;
+      const diff = s.nextReviewAt - getVirtualNow();
+      return diff > 0 && diff <= DAY_MS;
+    }
+    function isCardSuggested(id) {
+      const s = getCardSrs(id);
+      return isCardDue(id) || isCardExpiringSoon(id) || Boolean(s.forgotten);
     }
 
     function saveSrs() {
-      try {
-        localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(srsData));
-      } catch (e) {
-        el.storageWarning.classList.remove('hidden');
-      }
+      try { localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(srsData)); }
+      catch (e) { el.storageWarning.classList.remove('hidden'); }
       updateSrsStats();
+    }
+    function saveStarred() {
+      try { localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify([...starredIds])); }
+      catch (e) {}
+      el.starredTabCount.textContent = starredIds.size;
     }
 
     function startLearningIfNew(id) {
       const s = getCardSrs(id);
       if (s.status === 'new') {
         const now = getVirtualNow();
-        srsData[id] = {
-          status: 'learning',
-          stage: 1,
-          reps: 0,
-          lastReviewedAt: now,
-          nextReviewAt: now + SRS_INTERVALS_DAYS[1] * DAY_MS
-        };
+        srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: false, lastReviewedAt: now, nextReviewAt: now + SRS_INTERVALS_DAYS[1] * DAY_MS };
         saveSrs();
         return true;
       }
@@ -1082,24 +1158,12 @@
       const nextStage = Math.min(4, (s.stage || 0) + 1);
       const nextReps = (s.reps || 0) + 1;
       if (nextStage >= 4 && nextReps >= 4) {
-        srsData[id] = {
-          status: 'mastered',
-          stage: 4,
-          reps: nextReps,
-          lastReviewedAt: now,
-          nextReviewAt: null
-        };
+        srsData[id] = { status: 'mastered', stage: 4, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: null };
         saveSrs();
         return { mastered: true, days: 0, stage: 4 };
       } else {
         const days = SRS_INTERVALS_DAYS[nextStage] || 1;
-        srsData[id] = {
-          status: 'learning',
-          stage: nextStage,
-          reps: nextReps,
-          lastReviewedAt: now,
-          nextReviewAt: now + days * DAY_MS
-        };
+        srsData[id] = { status: 'learning', stage: nextStage, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: now + days * DAY_MS };
         saveSrs();
         return { mastered: false, days, stage: nextStage };
       }
@@ -1107,27 +1171,15 @@
 
     function resetCardSrs(id) {
       const now = getVirtualNow();
-      srsData[id] = {
-        status: 'learning',
-        stage: 1,
-        reps: 0,
-        lastReviewedAt: now,
-        nextReviewAt: now
-      };
+      srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: true, lastReviewedAt: now, nextReviewAt: now };
       saveSrs();
     }
 
     function formatSrsBadge(id) {
       const s = getCardSrs(id);
-      if (s.status === 'new') {
-        return { text: '尚未學習（翻面自動開啟曲線）', cls: 'bg-slate-100 text-slate-600' };
-      }
-      if (s.status === 'mastered') {
-        return { text: `👑 真正掌握（已完成 ${s.reps} 次曲線複習）`, cls: 'bg-emerald-100 text-emerald-700' };
-      }
-      if (isCardDue(id)) {
-        return { text: `🔥 快忘記了！階段 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
-      }
+      if (s.status === 'new') return { text: '尚未學習（翻面自動開啟曲線）', cls: 'bg-slate-100 text-slate-600' };
+      if (s.status === 'mastered') return { text: `👑 真正掌握（已完成 ${s.reps} 次曲線複習）`, cls: 'bg-emerald-100 text-emerald-700' };
+      if (isCardDue(id)) return { text: `🔥 快忘記了！階段 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
       const d = new Date(s.nextReviewAt);
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
@@ -1137,10 +1189,7 @@
     }
 
     function updateSrsStats() {
-      let learning = 0;
-      let mastered = 0;
-      let due = 0;
-      let soon = 0;
+      let learning = 0, mastered = 0, due = 0, soon = 0;
       CARDS.forEach(c => {
         const s = getCardSrs(c.id);
         if (s.status === 'learning') learning++;
@@ -1148,36 +1197,33 @@
         if (isCardDue(c.id)) due++;
         else if (isCardExpiringSoon(c.id)) soon++;
       });
-
       el.learningCount.textContent = learning;
       el.masteredCount.textContent = mastered;
       el.totalCount.textContent = CARDS.length;
       el.dueTabCount.textContent = due;
+      el.starredTabCount.textContent = starredIds.size;
 
       if (due > 0 || soon > 0) {
         el.srsReminderBanner.classList.remove('hidden');
         if (due > 0) {
           el.srsReminderTitle.textContent = `快忘記提醒：有 ${due} 張單字卡已到達遺忘臨界點！`;
-          el.srsReminderSub.textContent = soon > 0
-            ? `另有 ${soon} 張將在 24 小時內到期，請立即複習以推進記憶曲線。`
-            : '請趕快點擊右側按鈕複習，避免記憶消退重頭來過。';
+          el.srsReminderSub.textContent = soon > 0 ? `另有 ${soon} 張將在 24 小時內到期，請立即複習。` : '請趕快點擊右側按鈕複習，避免記憶消退。';
         } else {
           el.srsReminderTitle.textContent = `複習預告：有 ${soon} 張單字卡將在 24 小時內到期`;
-          el.srsReminderSub.textContent = '提前複習可穩固記憶曲線，邁向真正掌握。';
+          el.srsReminderSub.textContent = '提前複習可穩固記憶曲線。';
         }
       } else {
         el.srsReminderBanner.classList.add('hidden');
       }
     }
 
-    // Speech Synthesis Engine with Real Accent & Gender Verification
+    // Speech Engine
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
-    if (!hasSpeech) {
-      el.speechWarning.classList.remove('hidden');
-    }
+    if (!hasSpeech) el.speechWarning.classList.remove('hidden');
 
     const FEMALE_HINTS = ['female', 'woman', 'aria', 'jenny', 'michelle', 'sara', 'sonia', 'libby', 'maisie', 'natasha', 'annette', 'clara', 'zira', 'hazel', 'susan', 'karen', 'catherine', 'samantha', 'victoria', 'kathy', 'kate', 'serena', 'moira', 'tessa', 'fiona', 'ava', 'allison', 'hayley'];
     const MALE_HINTS = ['male', 'man', 'guy', 'christopher', 'eric', 'ryan', 'thomas', 'william', 'liam', 'george', 'daniel', 'david', 'mark', 'alex', 'fred', 'oliver', 'james', 'arthur', 'richard', 'sean'];
+    const ACCENT_SHORT = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳洲' };
     const ACCENT_LABELS = { 'en-US': '美式 (US)', 'en-GB': '英式 (UK)', 'en-CA': '加拿大 (CA)', 'en-AU': '澳洲 (AU)' };
 
     let voices = [];
@@ -1197,64 +1243,59 @@
       if (!voices.length) return { voice: null, exactAccent: false, exactGender: false };
       const target = accent.toLowerCase();
       const exactAccentVoices = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === target);
-      const pool = exactAccentVoices.length > 0
-        ? exactAccentVoices
-        : voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-
+      const pool = exactAccentVoices.length > 0 ? exactAccentVoices : voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
       if (pool.length === 0) return { voice: null, exactAccent: false, exactGender: false };
 
       const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
       const genderMatched = pool.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
-      if (genderMatched) {
-        return { voice: genderMatched, exactAccent: exactAccentVoices.length > 0, exactGender: true };
-      }
-
-      // If multiple voices exist for this accent without obvious gender keywords, alternate index
+      if (genderMatched) return { voice: genderMatched, exactAccent: exactAccentVoices.length > 0, exactGender: true };
       const fallbackIdx = gender === 'male' && pool.length > 1 ? 1 : 0;
       return { voice: pool[fallbackIdx], exactAccent: exactAccentVoices.length > 0, exactGender: false };
     }
 
     function updateVoiceStatus() {
-      if (!hasSpeech) {
-        el.voiceStatusText.textContent = '⚠️ 瀏覽器不支援 Web Speech 語音引擎';
-        return;
-      }
-      if (voices.length === 0) {
-        el.voiceStatusText.textContent = '⏳ 正在載入系統語音庫（點擊播放時會自動匹配）';
-        return;
-      }
+      const rateLbl = parseFloat(state.rate) === 0.75 ? '0.75x' : parseFloat(state.rate) === 1.2 ? '1.2x' : '1.0x';
+      el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent]} ${state.gender === 'male' ? '男聲' : '女聲'} · ${rateLbl}`;
+
+      const targets = [
+        { code: 'en-US', label: '美式 US' },
+        { code: 'en-GB', label: '英式 UK' },
+        { code: 'en-CA', label: '加拿大 CA' },
+        { code: 'en-AU', label: '澳洲 AU' }
+      ];
+      el.voiceInventorySummary.innerHTML = targets.map(t => {
+        const count = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === t.code.toLowerCase()).length;
+        const ok = count > 0;
+        return `<div class="p-1.5 rounded-lg border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'} font-semibold text-center">${t.label}<br><span class="font-normal">${ok ? count + ' 個' : '未安裝'}</span></div>`;
+      }).join('');
+
+      if (!hasSpeech) { el.voiceStatusText.textContent = '⚠️ 瀏覽器不支援 Web Speech 語音引擎'; return; }
+      if (voices.length === 0) { el.voiceStatusText.textContent = '⏳ 正在載入系統語音庫（播放時自動匹配）'; return; }
+
       const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
       const genderLabel = state.gender === 'male' ? '男聲' : '女聲';
       if (!voice) {
         el.voiceStatusText.innerHTML = `<span class="text-rose-600 font-semibold">⚠️ 找不到任何英語語音包</span>`;
-        return;
-      }
-      if (exactAccent && exactGender) {
+      } else if (exactAccent && exactGender) {
         el.voiceStatusText.innerHTML = `<span class="text-emerald-700 font-semibold">✓ 已鎖定真實 ${ACCENT_LABELS[state.accent]} ${genderLabel}：</span>${voice.name} [${voice.lang}]`;
-      } else if (exactAccent && !exactGender) {
-        el.voiceStatusText.innerHTML = `<span class="text-indigo-700 font-semibold">✓ 已鎖定真實 ${ACCENT_LABELS[state.accent]}：</span>${voice.name} [${voice.lang}]（此裝置該口音僅提供單一性別，建議用 Edge 取得男女雙聲道）`;
+      } else if (exactAccent) {
+        el.voiceStatusText.innerHTML = `<span class="text-indigo-700 font-semibold">✓ 已鎖定真實 ${ACCENT_LABELS[state.accent]}：</span>${voice.name} [${voice.lang}]（此裝置該口音僅單一性別）`;
       } else {
-        el.voiceStatusText.innerHTML = `<span class="text-amber-700 font-semibold">⚠️ 裝置未安裝 ${state.accent} 語音包：</span>目前由 ${voice.name} [${voice.lang}] 替代（Windows 建議改用 Edge 瀏覽器以啟用澳洲/加拿大自然男女語音）`;
+        el.voiceStatusText.innerHTML = `<span class="text-amber-700 font-semibold">⚠️ 裝置未安裝 ${state.accent} 語音包：</span>目前由系統預設英語替代`;
       }
     }
 
     function cleanSpeechText(text) {
-      return String(text || '')
-        .replace(/=/g, ', ')
-        .replace(/\.\.\./g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(text || '').replace(/\.\.\./g, '').replace(/\s+/g, ' ').trim();
     }
 
     function speakText(text, triggerBtn) {
-      if (!hasSpeech) {
-        showToast('瀏覽器不支援語音合成');
-        return;
-      }
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
       if (voices.length === 0) loadVoices();
       const cleaned = cleanSpeechText(text);
       if (!cleaned) return;
 
+      if (state.loopActive) stopLoopPlay(true);
       try { window.speechSynthesis.cancel(); } catch (e) {}
       document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
 
@@ -1262,36 +1303,36 @@
       utter.lang = state.accent;
       utter.rate = parseFloat(state.rate) || 0.95;
       const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
-      if (voice && exactAccent) {
-        utter.voice = voice;
-        utter.lang = voice.lang;
-      }
-      if (!exactGender) {
-        utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
-      }
+      if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+      if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
 
       if (triggerBtn) {
         triggerBtn.classList.add('speaking-active');
         utter.onend = () => triggerBtn.classList.remove('speaking-active');
         utter.onerror = () => triggerBtn.classList.remove('speaking-active');
       }
-
       window.speechSynthesis.speak(utter);
     }
 
-    // Bilingual Sequential & Loop Playback Engine
+    // Loop Playback Engine
     let loopRunId = 0;
-    let loopPauseTimer = null;
+    let loopTimer = null;
+
+    function getLoopDeck(scope) {
+      if (scope === 'all') return [...CARDS];
+      if (scope === 'starred') return CARDS.filter(c => starredIds.has(c.id));
+      if (scope === 'unmastered') return CARDS.filter(c => getCardSrs(c.id).status !== 'mastered');
+      if (scope === 'suggested') return CARDS.filter(c => isCardSuggested(c.id));
+      return [...state.filtered];
+    }
 
     function stopLoopPlay(silent = false) {
       loopRunId += 1;
-      clearTimeout(loopPauseTimer);
+      clearTimeout(loopTimer);
       state.loopActive = false;
-      if (hasSpeech) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
-      el.btnLoopPlay.textContent = '🔁 循環朗讀';
-      el.btnLoopPlay.className = 'px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition';
+      if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      el.btnStopLoopTop.classList.add('hidden');
+      el.loopStatusBar.classList.add('hidden');
       if (!silent) showToast('已停止循環朗讀');
     }
 
@@ -1305,7 +1346,6 @@
 
         const utter = new SpeechSynthesisUtterance(cleaned);
         utter.rate = parseFloat(state.rate) || 0.95;
-
         if (langType === 'zh') {
           utter.lang = 'zh-TW';
           const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
@@ -1314,13 +1354,8 @@
         } else {
           utter.lang = state.accent;
           const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
-          if (voice && exactAccent) {
-            utter.voice = voice;
-            utter.lang = voice.lang;
-          }
-          if (!exactGender) {
-            utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
-          }
+          if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+          if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
         }
 
         let settled = false;
@@ -1331,7 +1366,6 @@
         };
         utter.onend = done;
         utter.onerror = done;
-        // Safety timeout in case mobile Safari drops onend
         setTimeout(done, 15000);
         window.speechSynthesis.speak(utter);
       });
@@ -1339,57 +1373,75 @@
 
     function waitMs(ms, runId) {
       return new Promise(resolve => {
-        loopPauseTimer = setTimeout(() => resolve(runId === loopRunId && state.loopActive), ms);
+        loopTimer = setTimeout(() => resolve(runId === loopRunId && state.loopActive), ms);
       });
     }
 
     async function runLoopPlayback() {
-      if (!hasSpeech) {
-        showToast('瀏覽器不支援語音合成');
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      const deck = getLoopDeck(state.loopScope);
+      if (deck.length === 0) {
+        const msg = state.loopScope === 'starred' ? '您尚未自選任何單字卡（請先點卡片上的 ☆ 自選）'
+          : state.loopScope === 'suggested' ? '目前沒有到期或建議複習的單字卡'
+          : '該範圍目前沒有單字卡';
+        showToast(msg);
         return;
       }
-      if (state.filtered.length === 0) {
-        showToast('目前篩選結果沒有可朗讀的單字卡');
-        return;
-      }
+
       if (voices.length === 0) loadVoices();
       const myRunId = ++loopRunId;
       state.loopActive = true;
-      el.btnLoopPlay.textContent = '⏹ 停止循環';
-      el.btnLoopPlay.className = 'px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition';
+      el.btnStopLoopTop.classList.remove('hidden');
+      el.loopStatusBar.classList.remove('hidden');
 
       if (state.mode !== 'flashcard') setMode('flashcard');
+      state.filtered = deck;
+      state.index = 0;
+
+      const maxLoops = parseInt(state.totalLoops, 10) || 0; // 0 = infinite
+      const repeats = parseInt(state.cardRepeat, 10) || 1;
+      let currentLoop = 1;
 
       while (state.loopActive && myRunId === loopRunId) {
-        if (state.filtered.length === 0) break;
-        const card = state.filtered[state.index];
-        state.flipped = false;
-        renderFlashcard();
+        for (let i = 0; i < deck.length; i++) {
+          if (!state.loopActive || myRunId !== loopRunId) break;
+          state.index = i;
+          const card = deck[i];
 
-        // Step 1: English Term
-        if (!(await speakAsync(card.term, 'en', myRunId))) break;
-        if (!(await waitMs(450, myRunId))) break;
+          for (let r = 1; r <= repeats; r++) {
+            if (!state.loopActive || myRunId !== loopRunId) break;
+            const loopLbl = maxLoops === 0 ? `第 ${currentLoop} 輪 (∞)` : `第 ${currentLoop}/${maxLoops} 輪`;
+            el.loopStatusText.textContent = `🔁 ${loopLbl} · 第 ${i + 1}/${deck.length} 張（重複 ${r}/${repeats}）：${card.term}`;
 
-        // Step 2: Chinese Meaning (if en_zh or en_zh_ex)
-        if (state.loopType === 'en_zh' || state.loopType === 'en_zh_ex') {
-          state.flipped = true;
-          renderFlashcard();
-          if (!(await speakAsync(card.meaning, 'zh', myRunId))) break;
-          if (!(await waitMs(450, myRunId))) break;
+            state.flipped = false;
+            renderFlashcard();
+            if (!(await speakAsync(card.term, 'en', myRunId))) break;
+            if (!(await waitMs(400, myRunId))) break;
+
+            if (state.loopType === 'en_zh' || state.loopType === 'en_zh_ex') {
+              state.flipped = true;
+              renderFlashcard();
+              if (!(await speakAsync(card.meaning, 'zh', myRunId))) break;
+              if (!(await waitMs(400, myRunId))) break;
+            }
+
+            if (state.loopType === 'en_zh_ex') {
+              if (!(await speakAsync(card.exampleEn, 'en', myRunId))) break;
+              if (!(await waitMs(350, myRunId))) break;
+              if (!(await speakAsync(card.exampleZh, 'zh', myRunId))) break;
+              if (!(await waitMs(550, myRunId))) break;
+            } else {
+              if (!(await waitMs(450, myRunId))) break;
+            }
+          }
         }
-
-        // Step 3: Example EN + Example ZH (if en_zh_ex)
-        if (state.loopType === 'en_zh_ex') {
-          if (!(await speakAsync(card.exampleEn, 'en', myRunId))) break;
-          if (!(await waitMs(400, myRunId))) break;
-          if (!(await speakAsync(card.exampleZh, 'zh', myRunId))) break;
-          if (!(await waitMs(650, myRunId))) break;
-        } else {
-          if (!(await waitMs(500, myRunId))) break;
-        }
-
         if (!state.loopActive || myRunId !== loopRunId) break;
-        state.index = (state.index + 1) % state.filtered.length;
+        if (maxLoops > 0 && currentLoop >= maxLoops) {
+          stopLoopPlay(true);
+          showToast(`已完成全部 ${maxLoops} 輪循環朗讀！`);
+          break;
+        }
+        currentLoop += 1;
       }
     }
 
@@ -1399,53 +1451,22 @@
       state.filtered = CARDS.filter(c => {
         if (state.category === 'due') {
           if (!isCardDue(c.id)) return false;
+        } else if (state.category === 'starred') {
+          if (!starredIds.has(c.id)) return false;
         } else if (state.category !== 'all' && c.cat !== state.category) {
           return false;
         }
-        if (state.unmasteredOnly && getCardSrs(c.id).status === 'mastered') return false;
         if (q) {
-          const synStr = c.synonyms.map(s => typeof s === 'string' ? s : `${s.en} ${s.zh}`).join(' '); const hay = `${c.term} ${c.meaning} ${c.exampleEn} ${c.exampleZh} ${synStr}`.toLowerCase();
+          const synStr = c.synonyms.map(s => `${s.en} ${s.zh}`).join(' ');
+          const hay = `${c.term} ${c.meaning} ${c.exampleEn} ${c.exampleZh} ${synStr}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      if (!keepIndex || state.index >= state.filtered.length) {
-        state.index = 0;
-      }
+      if (!keepIndex || state.index >= state.filtered.length) state.index = 0;
       state.flipped = false;
-      function renderVoiceInventoryModal() {
-      if (voices.length === 0) loadVoices();
-      const targets = [
-        { code: 'en-US', label: '美式 US' },
-        { code: 'en-GB', label: '英式 UK' },
-        { code: 'en-CA', label: '加拿大 CA' },
-        { code: 'en-AU', label: '澳洲 AU' }
-      ];
-      el.voiceInventorySummary.innerHTML = targets.map(t => {
-        const count = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === t.code.toLowerCase()).length;
-        const ok = count > 0;
-        return `<div class="p-2 rounded-lg border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'} font-semibold text-center">${t.label}<br><span class="text-[11px] font-normal">${ok ? count + ' 個語音' : '未安裝 (0)'}</span></div>`;
-      }).join('');
-
-      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (enVoices.length === 0) {
-        el.voiceInventoryList.innerHTML = '<li class="text-slate-400">目前未偵測到任何英語語音（或瀏覽器仍在載入中）。</li>';
-      } else {
-        el.voiceInventoryList.innerHTML = enVoices.map(v => `<li>• <strong>${v.name}</strong> <span class="text-slate-400">[${v.lang}]</span></li>`).join('');
-      }
-    }
-
-    el.btnVoiceHelp.addEventListener('click', () => {
-      renderVoiceInventoryModal();
-      el.voiceModal.classList.remove('hidden');
-    });
-    el.btnCloseVoiceModal.addEventListener('click', () => el.voiceModal.classList.add('hidden'));
-    el.voiceModal.addEventListener('click', (e) => {
-      if (e.target === el.voiceModal) el.voiceModal.classList.add('hidden');
-    });
-
-    renderAll();
+      renderAll();
     }
 
     function renderAll() {
@@ -1459,13 +1480,10 @@
       el.viewQuiz.classList.toggle('hidden', isEmpty || state.mode !== 'quiz');
 
       if (isEmpty) return;
-
       if (state.mode === 'flashcard') renderFlashcard();
       else if (state.mode === 'list') renderList();
       else if (state.mode === 'quiz') {
-        if (!state.quiz.current || !state.filtered.some(c => c.id === state.quiz.current.id)) {
-          setupQuizQuestion();
-        }
+        if (!state.quiz.current || !state.filtered.some(c => c.id === state.quiz.current.id)) setupQuizQuestion();
       }
     }
 
@@ -1476,8 +1494,13 @@
       el.flashcardInner.classList.toggle('is-flipped', state.flipped);
       el.cardCounter.textContent = `${state.index + 1} / ${state.filtered.length}`;
       el.cardCategoryBadge.textContent = card.catLabel;
-      const pct = Math.round(((state.index + 1) / state.filtered.length) * 100);
-      el.progressBar.style.width = `${pct}%`;
+      el.progressBar.style.width = `${Math.round(((state.index + 1) / state.filtered.length) * 100)}%`;
+
+      const isStarred = starredIds.has(card.id);
+      el.btnToggleStarFront.textContent = isStarred ? '★ 已自選' : '☆ 自選';
+      el.btnToggleStarFront.className = isStarred
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 border border-amber-300 text-amber-800 transition'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition';
 
       const badge = formatSrsBadge(card.id);
       el.frontSrsBadge.textContent = badge.text;
@@ -1498,16 +1521,11 @@
       if (card.synonyms && card.synonyms.length > 0) {
         el.backSynonymsWrap.classList.remove('hidden');
         card.synonyms.forEach(syn => {
-          const enText = typeof syn === 'string' ? syn : syn.en;
-          const zhText = typeof syn === 'string' ? '' : syn.zh;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-slate-600 text-xs font-medium text-emerald-300 hover:text-white transition';
-          btn.innerHTML = `<span>🔊</span><span>${enText}</span>${zhText ? `<span class="text-slate-300 text-[11px]">(${zhText})</span>` : ''}`;
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            speakText(enText, btn);
-          });
+          btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
+          btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
           el.backSynonyms.appendChild(btn);
         });
       } else {
@@ -1521,13 +1539,19 @@
         const s = getCardSrs(card.id);
         const badge = formatSrsBadge(card.id);
         const mastered = s.status === 'mastered';
+        const starred = starredIds.has(card.id);
         const div = document.createElement('div');
         div.className = `bg-white rounded-2xl border ${mastered ? 'border-emerald-200 bg-emerald-50/20' : isCardDue(card.id) ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3`;
 
         div.innerHTML = `
           <div>
             <div class="flex items-start justify-between gap-2 mb-1.5 flex-wrap">
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${card.catLabel} · ${card.page}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${card.catLabel}</span>
+                <button type="button" data-action="toggle-star" class="text-[11px] font-bold px-2 py-0.5 rounded-full border transition ${starred ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-500'}">
+                  ${starred ? '★ 已選' : '☆ 自選'}
+                </button>
+              </div>
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}">${badge.text}</span>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2">
@@ -1555,14 +1579,16 @@
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
           </div>
           <div class="flex flex-wrap gap-1">
-            ${(card.synonyms || []).map(s => {
-              const en = typeof s === 'string' ? s : s.en;
-              const zh = typeof s === 'string' ? '' : s.zh;
-              return `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${en}${zh ? ' (' + zh + ')' : ''}</span>`;
-            }).join('')}
+            ${(card.synonyms || []).map(s => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${s.en} (${s.zh})</span>`).join('')}
           </div>
         `;
 
+        div.querySelector('[data-action="toggle-star"]').addEventListener('click', () => {
+          if (starredIds.has(card.id)) starredIds.delete(card.id);
+          else starredIds.add(card.id);
+          saveStarred();
+          applyFilters(true);
+        });
         div.querySelector('[data-action="speak-term"]').addEventListener('click', (e) => {
           startLearningIfNew(card.id);
           speakText(card.term, e.currentTarget);
@@ -1582,18 +1608,11 @@
     function setupQuizQuestion() {
       const pool = state.filtered;
       if (pool.length === 0) return;
-
       const target = pool[Math.floor(Math.random() * pool.length)];
-      const distractors = CARDS.filter(c => c.id !== target.id)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
+      const distractors = CARDS.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
       const options = [target, ...distractors].sort(() => Math.random() - 0.5);
 
-      state.quiz.current = target;
-      state.quiz.options = options;
-      state.quiz.answered = false;
-      state.quiz.showHint = false;
-
+      state.quiz = { current: target, options, answered: false, score: state.quiz.score, total: state.quiz.total, showHint: false };
       el.quizHintText.textContent = `${target.term}  ${target.phonetic}`;
       el.quizHintText.classList.add('hidden');
       el.quizFeedback.classList.add('hidden');
@@ -1605,50 +1624,33 @@
         btn.type = 'button';
         btn.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-sm text-slate-800 transition flex items-center justify-between gap-2';
         btn.innerHTML = `<span>${opt.meaning}</span><span class="text-xs text-slate-400 font-normal">${opt.pos}</span>`;
-        btn.addEventListener('click', () => handleQuizAnswer(opt, btn));
+        btn.addEventListener('click', () => handleQuizAnswer(opt));
         el.quizOptions.appendChild(btn);
       });
 
-      if (state.autoPlay) {
-        speakText(target.term, el.btnQuizPlay);
-      }
+      if (state.autoPlay) speakText(target.term, el.btnQuizPlay);
     }
 
-    function handleQuizAnswer(selected, btnEl) {
+    function handleQuizAnswer(selected) {
       if (state.quiz.answered) return;
       state.quiz.answered = true;
       state.quiz.total += 1;
-
       const correct = selected.id === state.quiz.current.id;
-      if (correct) {
-        state.quiz.score += 1;
-        advanceCardSrs(state.quiz.current.id);
-      } else {
-        resetCardSrs(state.quiz.current.id);
-      }
+      if (correct) { state.quiz.score += 1; advanceCardSrs(state.quiz.current.id); }
+      else { resetCardSrs(state.quiz.current.id); }
 
       el.quizScore.textContent = `${state.quiz.score} / ${state.quiz.total}`;
-
-      const buttons = el.quizOptions.querySelectorAll('button');
-      buttons.forEach((b, i) => {
+      el.quizOptions.querySelectorAll('button').forEach((b, i) => {
         const opt = state.quiz.options[i];
         b.disabled = true;
-        if (opt.id === state.quiz.current.id) {
-          b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
-        } else if (opt.id === selected.id && !correct) {
-          b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
-        } else {
-          b.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400 flex items-center justify-between gap-2';
-        }
+        if (opt.id === state.quiz.current.id) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
+        else if (opt.id === selected.id && !correct) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
+        else b.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400 flex items-center justify-between gap-2';
       });
-
       el.quizHintText.classList.remove('hidden');
       el.quizFeedback.classList.remove('hidden');
       el.quizFeedback.className = `rounded-xl p-4 text-sm mb-4 border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
-      el.quizFeedback.innerHTML = `
-        <p class="font-bold mb-1">${correct ? '✓ 答對了！記憶曲線已推進' : '✗ 再聽一次！正確答案：' + state.quiz.current.meaning + '（已重設曲線待複習）'}</p>
-        <p class="text-xs opacity-90"><strong>${state.quiz.current.term}</strong> — ${state.quiz.current.exampleEn}</p>
-      `;
+      el.quizFeedback.innerHTML = `<p class="font-bold mb-1">${correct ? '✓ 答對了！記憶曲線已推進' : '✗ 再聽一次！正確答案：' + state.quiz.current.meaning}</p><p class="text-xs opacity-90"><strong>${state.quiz.current.term}</strong> — ${state.quiz.current.exampleEn}</p>`;
     }
 
     function setMode(mode) {
@@ -1663,25 +1665,22 @@
 
     function goCard(delta) {
       if (state.filtered.length === 0) return;
+      if (state.loopActive) stopLoopPlay(true);
       state.index = (state.index + delta + state.filtered.length) % state.filtered.length;
       state.flipped = false;
       renderFlashcard();
-      if (state.autoPlay) {
-        speakText(state.filtered[state.index].term, el.btnSpeakFront);
-      }
+      if (state.autoPlay) speakText(state.filtered[state.index].term, el.btnSpeakFront);
     }
 
     function flipCard() {
       state.flipped = !state.flipped;
       el.flashcardInner.classList.toggle('is-flipped', state.flipped);
       const card = state.filtered[state.index];
-      if (card && state.flipped) {
-        if (startLearningIfNew(card.id)) {
-          showToast(`📈 「${card.term}」已自動進入記憶曲線（1 天後複習）`);
-          const badge = formatSrsBadge(card.id);
-          el.frontSrsBadge.textContent = badge.text;
-          el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
-        }
+      if (card && state.flipped && startLearningIfNew(card.id)) {
+        showToast(`📈 「${card.term}」已自動進入記憶曲線（1 天後複習）`);
+        const badge = formatSrsBadge(card.id);
+        el.frontSrsBadge.textContent = badge.text;
+        el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
       }
     }
 
@@ -1689,16 +1688,75 @@
       state.category = cat;
       document.querySelectorAll('.cat-tab').forEach(t => {
         if (t.dataset.cat === 'due') {
-          t.className = t.dataset.cat === cat
-            ? 'cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white transition'
-            : 'cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
+        } else if (t.dataset.cat === 'starred') {
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
         } else {
-          t.className = t.dataset.cat === cat
-            ? 'cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition'
-            : 'cat-tab shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         }
       });
       applyFilters(false);
+    }
+
+    // Export helpers
+    function groupLearningByHour() {
+      const learningCards = CARDS.filter(c => { const s = getCardSrs(c.id); return s.status === 'learning' && s.nextReviewAt; });
+      const groups = new Map();
+      const pad = n => String(n).padStart(2, '0');
+      learningCards.forEach(c => {
+        const s = getCardSrs(c.id);
+        const d = new Date(s.nextReviewAt);
+        const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:00`;
+        const bucketTs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), 0, 0).getTime();
+        if (!groups.has(key)) groups.set(key, { key, ts: bucketTs, items: [] });
+        groups.get(key).items.push({ card: c, srs: s });
+      });
+      return [...groups.values()].sort((a, b) => a.ts - b.ts);
+    }
+
+    function formatIcsUtc(ts) {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+    }
+
+    function exportIcs() {
+      const groups = groupLearningByHour();
+      if (groups.length === 0) { showToast('目前尚無進入記憶曲線的單字！'); return; }
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TOEIC Ch4-1//SRS Flashcards//ZH', 'CALSCALE:GREGORIAN'];
+      const nowUtc = formatIcsUtc(Date.now());
+      groups.forEach((g, idx) => {
+        const start = formatIcsUtc(g.ts);
+        const end = formatIcsUtc(g.ts + 15 * 60 * 1000);
+        const wordList = g.items.map(it => `• ${it.card.term} (${it.card.meaning}) [階段 ${it.srs.stage}/4]`).join('\n');
+        lines.push('BEGIN:VEVENT', `UID:toeic-ch4-1-batch-${g.ts}-${idx}@flashcards`, `DTSTAMP:${nowUtc}`, `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:多益 Ch4-1 遺忘曲線複習（${g.items.length} 個單字）`, `DESCRIPTION:${wordList.replace(/\n/g, '\\n')}`, 'BEGIN:VALARM', 'TRIGGER:-PT5M', 'ACTION:DISPLAY', `DESCRIPTION:有 ${g.items.length} 個多益單字快忘記了，請趕快複習！`, 'END:VALARM', 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'TOEIC_Ch4-1_SRS_Batched_Reminders.ics';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast(`已依時段自動合併為 ${groups.length} 則行事曆事件！`);
+    }
+
+    function copySrsForGemini() {
+      const groups = groupLearningByHour();
+      if (groups.length === 0) { showToast('目前尚無進入記憶曲線的單字！'); return; }
+      const lines = groups.map(g => `- ${g.key}（共 ${g.items.length} 個）：${g.items.map(it => `${it.card.term} (${it.card.meaning})`).join('、')}`);
+      const text = `請幫我依照以下時段，設定合併後的 Gemini 單字複習提醒：\n${lines.join('\n')}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製到期時段清單！')).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('已複製到期時段清單！'); }
+      catch (e) { showToast('複製失敗'); }
+      document.body.removeChild(ta);
     }
 
     function exportCsv() {
@@ -1706,18 +1764,14 @@
       const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
       const rows = CARDS.map(c => [
         c.term, c.phonetic, c.pos, c.meaning, c.catLabel,
-        c.exampleEn, c.exampleZh, c.synonyms.map(s => typeof s === 'string' ? s : `${s.en} (${s.zh})`).join('; '), c.tip
+        c.exampleEn, c.exampleZh, c.synonyms.map(s => `${s.en} (${s.zh})`).join('; '), c.tip
       ].map(esc).join(','));
       const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'TOEIC_Ch4-1_Order_Management_KK_Flashcards.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = 'TOEIC_Ch4-1_Order_Management_KK_Flashcards.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('已匯出 50 筆 KK 音標多益單字卡 CSV！');
     }
 
@@ -1726,245 +1780,108 @@
     el.btnModeList.addEventListener('click', () => setMode('list'));
     el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
 
-    el.selectAccent.addEventListener('change', (e) => {
-      state.accent = e.target.value;
-      updateVoiceStatus();
-      showToast(`已切換為${ACCENT_LABELS[state.accent] || '英語'}`);
+    // Modals open/close
+    el.btnOpenLoopModal.addEventListener('click', () => el.loopModal.classList.remove('hidden'));
+    el.btnCloseLoopModal.addEventListener('click', () => el.loopModal.classList.add('hidden'));
+    el.loopModal.addEventListener('click', (e) => { if (e.target === el.loopModal) el.loopModal.classList.add('hidden'); });
+
+    el.btnOpenSettings.addEventListener('click', () => { updateVoiceStatus(); el.settingsModal.classList.remove('hidden'); });
+    el.btnCloseSettings.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+    el.settingsModal.addEventListener('click', (e) => { if (e.target === el.settingsModal) el.settingsModal.classList.add('hidden'); });
+
+    el.btnOpenTools.addEventListener('click', () => el.toolsModal.classList.remove('hidden'));
+    el.btnCloseTools.addEventListener('click', () => el.toolsModal.classList.add('hidden'));
+    el.toolsModal.addEventListener('click', (e) => { if (e.target === el.toolsModal) el.toolsModal.classList.add('hidden'); });
+
+    // Loop Settings
+    el.selectLoopScope.addEventListener('change', (e) => { state.loopScope = e.target.value; });
+    el.selectLoopType.addEventListener('change', (e) => { state.loopType = e.target.value; });
+    el.selectCardRepeat.addEventListener('change', (e) => { state.cardRepeat = e.target.value; });
+    el.selectTotalLoops.addEventListener('change', (e) => { state.totalLoops = e.target.value; });
+    el.btnStartLoopConfirm.addEventListener('click', () => {
+      el.loopModal.classList.add('hidden');
+      runLoopPlayback();
     });
-    el.selectGender.addEventListener('change', (e) => {
-      state.gender = e.target.value;
-      updateVoiceStatus();
-      showToast(`已切換為${state.gender === 'male' ? '男聲' : '女聲'}`);
-    });
+    el.btnStopLoopTop.addEventListener('click', () => stopLoopPlay());
+    el.btnStopLoopBar.addEventListener('click', () => stopLoopPlay());
+
+    // Voice Settings
+    el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; updateVoiceStatus(); });
+    el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; updateVoiceStatus(); });
+    el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; updateVoiceStatus(); });
+    el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
     el.btnTestVoice.addEventListener('click', () => {
       const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
       speakText(sample, el.btnTestVoice);
     });
-    el.selectLoopType.addEventListener('change', (e) => {
-      state.loopType = e.target.value;
-    });
-    el.btnLoopPlay.addEventListener('click', () => {
-      if (state.loopActive) stopLoopPlay();
-      else runLoopPlayback();
-    });
-    el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; });
-    el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
-    el.chkUnmasteredOnly.addEventListener('change', (e) => {
-      state.unmasteredOnly = e.target.checked;
-      applyFilters(false);
-    });
-    el.searchInput.addEventListener('input', (e) => {
-      state.search = e.target.value;
-      applyFilters(false);
-    });
 
-    document.querySelectorAll('.cat-tab').forEach(tab => {
-      tab.addEventListener('click', () => selectCategory(tab.dataset.cat));
-    });
+    // Filters & Search
+    el.searchInput.addEventListener('input', (e) => { state.search = e.target.value; applyFilters(false); });
+    document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
+    el.btnReviewDueNow.addEventListener('click', () => { setMode('flashcard'); selectCategory('due'); });
+    el.btnResetFilters.addEventListener('click', () => { state.search = ''; el.searchInput.value = ''; selectCategory('all'); });
 
-    el.btnReviewDueNow.addEventListener('click', () => {
-      setMode('flashcard');
-      selectCategory('due');
-    });
-
-    el.btnResetFilters.addEventListener('click', () => {
-      state.search = '';
-      state.unmasteredOnly = false;
-      el.searchInput.value = '';
-      el.chkUnmasteredOnly.checked = false;
-      selectCategory('all');
-    });
-
+    // Flashcard Controls
     el.flashcardInner.addEventListener('click', flipCard);
+    el.btnToggleStarFront.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      if (starredIds.has(card.id)) starredIds.delete(card.id);
+      else starredIds.add(card.id);
+      saveStarred();
+      renderFlashcard();
+    });
     el.btnSpeakFront.addEventListener('click', (e) => {
       e.stopPropagation();
       const card = state.filtered[state.index];
-      if (card) {
-        startLearningIfNew(card.id);
-        renderFlashcard();
-        speakText(card.term, el.btnSpeakFront);
-      }
+      if (card) { startLearningIfNew(card.id); renderFlashcard(); speakText(card.term, el.btnSpeakFront); }
     });
-    el.btnSpeakBackTerm.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakText(state.filtered[state.index].term, el.btnSpeakBackTerm);
-    });
-    el.btnSpeakExample.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample);
-    });
+    el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
+    el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
 
     el.btnPrev.addEventListener('click', () => goCard(-1));
     el.btnNext.addEventListener('click', () => goCard(1));
-
     el.btnMarkMastered.addEventListener('click', () => {
       const card = state.filtered[state.index];
       if (!card) return;
       const res = advanceCardSrs(card.id);
-      if (res.mastered) {
-        showToast(`👑 「${card.term}」已完成 4 次記憶曲線複習，真正掌握！`);
-      } else {
-        showToast(`📈 「${card.term}」進入曲線階段 ${res.stage}/4（${res.days} 天後提醒複習）`);
-      }
-      if (state.category === 'due' || state.unmasteredOnly) {
-        applyFilters(true);
-      } else {
-        goCard(1);
-      }
+      showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入曲線階段 ${res.stage}/4（${res.days} 天後提醒）`);
+      if (state.category === 'due') applyFilters(true);
+      else goCard(1);
     });
-
     el.btnMarkReview.addEventListener('click', () => {
       const card = state.filtered[state.index];
       if (!card) return;
       resetCardSrs(card.id);
-      showToast(`↺ 「${card.term}」已重設至階段 1（立即待複習）`);
+      showToast(`↺ 「${card.term}」已標記為易忘（納入建議複習清單）`);
       goCard(1);
     });
-
-    el.btnSimDay1.addEventListener('click', () => {
-      state.simOffsetDays += 1;
-      updateSrsStats();
-      applyFilters(true);
-      showToast(`⏩ 已模擬快轉至第 +${state.simOffsetDays} 天，查看待複習提醒！`);
-    });
-
     el.btnShuffle.addEventListener('click', () => {
       state.filtered.sort(() => Math.random() - 0.5);
-      state.index = 0;
-      state.flipped = false;
-      renderFlashcard();
+      state.index = 0; state.flipped = false; renderFlashcard();
       showToast('已隨機洗牌卡片順序');
     });
 
+    // Tools Modal Controls
+    el.btnSimDay1.addEventListener('click', () => {
+      state.simOffsetDays += 1;
+      updateSrsStats(); applyFilters(true);
+      showToast(`⏩ 已模擬快轉至第 +${state.simOffsetDays} 天！`);
+    });
     el.btnResetProgress.addEventListener('click', () => {
-      srsData = {};
-      state.simOffsetDays = 0;
-      saveSrs();
-      applyFilters(true);
+      srsData = {}; state.simOffsetDays = 0;
+      saveSrs(); applyFilters(true);
       showToast('已重設所有記憶曲線與學習進度');
     });
-
-    function formatIcsUtc(ts) {
-      const d = new Date(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-    }
-
-    function groupLearningByHour() {
-      const learningCards = CARDS.filter(c => {
-        const s = getCardSrs(c.id);
-        return s.status === 'learning' && s.nextReviewAt;
-      });
-      const groups = new Map();
-      const pad = n => String(n).padStart(2, '0');
-      learningCards.forEach(c => {
-        const s = getCardSrs(c.id);
-        const d = new Date(s.nextReviewAt);
-        const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:00`;
-        // Snap group timestamp to the top of that hour
-        const bucketTs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), 0, 0).getTime();
-        if (!groups.has(key)) groups.set(key, { key, ts: bucketTs, items: [] });
-        groups.get(key).items.push({ card: c, srs: s });
-      });
-      return [...groups.values()].sort((a, b) => a.ts - b.ts);
-    }
-
-    function exportIcs() {
-      const groups = groupLearningByHour();
-      if (groups.length === 0) {
-        showToast('目前尚無進入記憶曲線的單字，請先翻面學習任一單字！');
-        return;
-      }
-      const lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//TOEIC Ch4-1//SRS Flashcards//ZH',
-        'CALSCALE:GREGORIAN'
-      ];
-      const nowUtc = formatIcsUtc(Date.now());
-      groups.forEach((g, idx) => {
-        const start = formatIcsUtc(g.ts);
-        const end = formatIcsUtc(g.ts + 15 * 60 * 1000);
-        const wordList = g.items.map(it => `• ${it.card.term} (${it.card.meaning}) [階段 ${it.srs.stage}/4]`).join('\n');
-        lines.push(
-          'BEGIN:VEVENT',
-          `UID:toeic-ch4-1-batch-${g.ts}-${idx}@flashcards`,
-          `DTSTAMP:${nowUtc}`,
-          `DTSTART:${start}`,
-          `DTEND:${end}`,
-          `SUMMARY:多益 Ch4-1 遺忘曲線複習（${g.items.length} 個單字）`,
-          `DESCRIPTION:${wordList.replace(/\n/g, '\\n')}`,
-          'BEGIN:VALARM',
-          'TRIGGER:-PT5M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:有 ${g.items.length} 個多益單字快忘記了，請趕快複習！`,
-          'END:VALARM',
-          'END:VEVENT'
-        );
-      });
-      lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'TOEIC_Ch4-1_SRS_Batched_Reminders.ics';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`已依時段自動合併為 ${groups.length} 則行事曆事件！`);
-    }
-
-    function copySrsForGemini() {
-      const groups = groupLearningByHour();
-      if (groups.length === 0) {
-        showToast('目前尚無進入記憶曲線的單字，請先翻面學習任一單字！');
-        return;
-      }
-      const lines = groups.map(g => {
-        const terms = g.items.map(it => `${it.card.term} (${it.card.meaning})`).join('、');
-        return `- ${g.key}（共 ${g.items.length} 個）：${terms}`;
-      });
-      const text = `請幫我依照以下時段，設定合併後的 Gemini 單字複習提醒：\n${lines.join('\n')}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('已複製各單字到期時間，可直接貼給 Gemini 設定排程！')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('已複製各單字到期時間，可直接貼給 Gemini 設定排程！');
-      } catch (e) {
-        showToast('複製失敗，請手動匯出 .ics 行事曆');
-      }
-      document.body.removeChild(ta);
-    }
-
-    el.btnExportIcs.addEventListener('click', exportIcs);
-    el.btnCopySrsPrompt.addEventListener('click', copySrsForGemini);
     el.btnSaveProgress.addEventListener('click', () => {
-      const payload = { version: 2, exportedAt: new Date().toISOString(), srsData };
+      const payload = { version: 2, exportedAt: new Date().toISOString(), srsData, starred: [...starredIds] };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'toeic_ch4_1_progress.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = 'toeic_ch4_1_progress.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       showToast('已下載進度檔 toeic_ch4_1_progress.json！');
     });
-
     el.btnLoadProgress.addEventListener('click', () => el.fileLoadProgress.click());
     el.fileLoadProgress.addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1973,54 +1890,33 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          const loaded = parsed.srsData || parsed;
-          if (loaded && typeof loaded === 'object') {
-            srsData = loaded;
-            saveSrs();
-            applyFilters(true);
-            showToast('已成功還原學習進度與記憶曲線！');
-          } else {
-            showToast('進度檔格式不正確');
-          }
-        } catch (err) {
-          showToast('讀取進度檔失敗');
-        }
+          if (parsed.srsData) srsData = parsed.srsData;
+          if (Array.isArray(parsed.starred)) starredIds = new Set(parsed.starred);
+          saveSrs(); saveStarred(); applyFilters(true);
+          showToast('已成功還原學習進度與自選清單！');
+        } catch (err) { showToast('讀取進度檔失敗'); }
         el.fileLoadProgress.value = '';
       };
       reader.readAsText(file);
     });
-
+    el.btnExportIcs.addEventListener('click', exportIcs);
+    el.btnCopySrsPrompt.addEventListener('click', copySrsForGemini);
     el.btnExportCsv.addEventListener('click', exportCsv);
 
-    el.btnQuizPlay.addEventListener('click', () => {
-      if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizPlay);
-    });
-    el.btnQuizToggleHint.addEventListener('click', () => {
-      state.quiz.showHint = !state.quiz.showHint;
-      el.quizHintText.classList.toggle('hidden', !state.quiz.showHint);
-    });
+    // Quiz
+    el.btnQuizPlay.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizPlay); });
+    el.btnQuizToggleHint.addEventListener('click', () => { state.quiz.showHint = !state.quiz.showHint; el.quizHintText.classList.toggle('hidden', !state.quiz.showHint); });
     el.btnQuizNext.addEventListener('click', setupQuizQuestion);
 
+    // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       if (state.mode !== 'flashcard' || state.filtered.length === 0) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        flipCard();
-      } else if (e.code === 'ArrowLeft') {
-        e.preventDefault();
-        goCard(-1);
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault();
-        goCard(1);
-      } else if (e.key === 'r' || e.key === 'R') {
-        e.preventDefault();
-        speakText(state.filtered[state.index].term, state.flipped ? el.btnSpeakBackTerm : el.btnSpeakFront);
-      } else if (e.key === 'e' || e.key === 'E') {
-        e.preventDefault();
-        speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample);
-      }
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); goCard(-1); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); goCard(1); }
+      else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); speakText(state.filtered[state.index].term, state.flipped ? el.btnSpeakBackTerm : el.btnSpeakFront); }
+      else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); }
     });
 
     renderAll();
