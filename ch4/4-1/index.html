@@ -129,19 +129,25 @@
         </button>
       </div>
 
-      <!-- Row 2: Category Tabs & Search -->
+      <!-- Row 2: Category Tabs, Unlearned Toggle & Search -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div id="categoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (50)</button>
+          <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (<span id="catAllCount">0/50</span>)</button>
           <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
           <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
-          <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙</button>
-          <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與費用</button>
-          <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換</button>
-          <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型</button>
+          <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙 (<span id="catStarCount">0/18</span>)</button>
+          <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與費用 (<span id="catStatusCount">0/11</span>)</button>
+          <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 (<span id="catParaphraseCount">0/13</span>)</button>
+          <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型 (<span id="catPatternsCount">0/8</span>)</button>
         </div>
 
-        <input id="searchInput" type="search" placeholder="搜尋單字或中文..." class="w-full sm:w-44 px-3 py-1 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0" />
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
+            <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>只學未學習過</span>
+          </label>
+          <input id="searchInput" type="search" placeholder="搜尋單字或中文..." class="w-full sm:w-40 px-3 py-1 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0" />
+        </div>
       </div>
     </div>
   </section>
@@ -310,37 +316,74 @@
     <!-- VIEW 3: AUDIO QUIZ MODE -->
     <section id="viewQuiz" class="hidden max-w-2xl mx-auto">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
             <h2 class="text-lg font-bold text-slate-900">聽力語音測驗</h2>
-            <p class="text-xs text-slate-500">先聆聽英文語音，再選出對應的正確中文或同義詞</p>
+            <p class="text-xs text-slate-500">先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）</p>
           </div>
           <div class="text-right">
-            <span class="text-xs text-slate-500 block">本次得分</span>
+            <span id="quizProgressLabel" class="text-xs text-slate-500 block">第 0 / 0 題</span>
             <span id="quizScore" class="text-lg font-extrabold text-indigo-600">0 / 0</span>
           </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
-          <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
-            <span>🔊</span>
-            <span>播放題目語音</span>
-          </button>
-          <div class="mt-3">
-            <button id="btnQuizToggleHint" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline">
-              顯示 / 隱藏英文原文提示
+        <!-- Quiz Scope Selector -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnQuizScopeUnanswered" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white">
+              只測未答對 (<span id="quizUnansweredCount">50</span>)
             </button>
-            <p id="quizHintText" class="hidden mt-2 text-base font-bold text-slate-800"></p>
+            <button id="btnQuizScopeAll" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+              全部重答 (<span id="quizAllCount">50</span>)
+            </button>
+          </div>
+          <span id="quizCumulativeLabel" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">累積答對 0/50</span>
+        </div>
+
+        <!-- Active Question Body -->
+        <div id="quizBody">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
+            <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
+              <span>🔊</span>
+              <span>播放題目語音</span>
+            </button>
+            <div class="mt-3">
+              <button id="btnQuizToggleHint" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline">
+                顯示 / 隱藏英文原文提示
+              </button>
+              <p id="quizHintText" class="hidden mt-2 text-base font-bold text-slate-800"></p>
+            </div>
+          </div>
+
+          <div id="quizOptions" class="grid grid-cols-1 gap-3 mb-5"></div>
+          <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm mb-4"></div>
+
+          <div class="flex justify-end">
+            <button id="btnQuizNext" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+              下一題 →
+            </button>
           </div>
         </div>
 
-        <div id="quizOptions" class="grid grid-cols-1 gap-3 mb-5"></div>
-        <div id="quizFeedback" class="hidden rounded-xl p-4 text-sm mb-4"></div>
-
-        <div class="flex justify-end">
-          <button id="btnQuizNext" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
-            下一題 →
-          </button>
+        <!-- Quiz Completion Summary -->
+        <div id="quizSummary" class="hidden text-center py-6 space-y-4">
+          <div class="text-4xl">🎉</div>
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-900">本輪聽力測驗完成！</h3>
+            <p id="quizSummaryStats" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div id="quizWrongListWrap" class="hidden text-left bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+            <p class="text-xs font-bold text-rose-800">本輪答錯單字（建議再聽一次）：</p>
+            <div id="quizWrongList" class="space-y-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <button id="btnQuizRetryUnanswered" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              只測未答對過
+            </button>
+            <button id="btnQuizRetryAll" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+              全部重答一輪
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -974,22 +1017,28 @@
     const SRS_STORAGE_KEY = 'toeic_ch4_1_srs_v2';
     const STAR_STORAGE_KEY = 'toeic_ch4_1_starred_v1';
     const PREFS_STORAGE_KEY = 'toeic_ch4_1_prefs_v1';
+    const QUIZ_STORAGE_KEY = 'toeic_ch4_1_quiz_correct_v1';
 
     let srsData = {};
     let starredIds = new Set();
+    let quizCorrectIds = new Set();
     let savedPrefs = {};
     try {
       const savedSrs = localStorage.getItem(SRS_STORAGE_KEY);
       if (savedSrs) srsData = JSON.parse(savedSrs) || {};
       const savedStar = localStorage.getItem(STAR_STORAGE_KEY);
       if (savedStar) starredIds = new Set(JSON.parse(savedStar) || []);
+      const savedQuiz = localStorage.getItem(QUIZ_STORAGE_KEY);
+      if (savedQuiz) quizCorrectIds = new Set(JSON.parse(savedQuiz) || []);
       const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
       if (rawPrefs) savedPrefs = JSON.parse(rawPrefs) || {};
     } catch (e) {}
 
     let state = {
       mode: 'flashcard',
-      category: 'all',
+      category: savedPrefs.category || 'all',
+      unlearnedOnly: Boolean(savedPrefs.unlearnedOnly),
+      lastCardIdByCat: (savedPrefs.lastCardIdByCat && typeof savedPrefs.lastCardIdByCat === 'object') ? savedPrefs.lastCardIdByCat : {},
       search: '',
       filtered: [...CARDS],
       index: 0,
@@ -1005,7 +1054,16 @@
       cardRepeat: 2,
       totalLoops: 0,
       quiz: {
-        current: null, options: [], answered: false, score: 0, total: 0, showHint: false
+        scope: 'unanswered',
+        queue: [],
+        pos: 0,
+        wrongItems: [],
+        current: null,
+        options: [],
+        answered: false,
+        score: 0,
+        total: 0,
+        showHint: false
       }
     };
 
@@ -1039,8 +1097,14 @@
       learningCount: document.getElementById('learningCount'),
       masteredCount: document.getElementById('masteredCount'),
       totalCount: document.getElementById('totalCount'),
+      catAllCount: document.getElementById('catAllCount'),
+      catStarCount: document.getElementById('catStarCount'),
+      catStatusCount: document.getElementById('catStatusCount'),
+      catParaphraseCount: document.getElementById('catParaphraseCount'),
+      catPatternsCount: document.getElementById('catPatternsCount'),
       dueTabCount: document.getElementById('dueTabCount'),
       starredTabCount: document.getElementById('starredTabCount'),
+      chkUnlearnedOnly: document.getElementById('chkUnlearnedOnly'),
       searchInput: document.getElementById('searchInput'),
       btnResetFilters: document.getElementById('btnResetFilters'),
       // Flashcard
@@ -1072,6 +1136,19 @@
       listGrid: document.getElementById('listGrid'),
       // Quiz
       quizScore: document.getElementById('quizScore'),
+      quizProgressLabel: document.getElementById('quizProgressLabel'),
+      btnQuizScopeUnanswered: document.getElementById('btnQuizScopeUnanswered'),
+      btnQuizScopeAll: document.getElementById('btnQuizScopeAll'),
+      quizUnansweredCount: document.getElementById('quizUnansweredCount'),
+      quizAllCount: document.getElementById('quizAllCount'),
+      quizCumulativeLabel: document.getElementById('quizCumulativeLabel'),
+      quizBody: document.getElementById('quizBody'),
+      quizSummary: document.getElementById('quizSummary'),
+      quizSummaryStats: document.getElementById('quizSummaryStats'),
+      quizWrongListWrap: document.getElementById('quizWrongListWrap'),
+      quizWrongList: document.getElementById('quizWrongList'),
+      btnQuizRetryUnanswered: document.getElementById('btnQuizRetryUnanswered'),
+      btnQuizRetryAll: document.getElementById('btnQuizRetryAll'),
       btnQuizPlay: document.getElementById('btnQuizPlay'),
       btnQuizToggleHint: document.getElementById('btnQuizToggleHint'),
       quizHintText: document.getElementById('quizHintText'),
@@ -1156,12 +1233,22 @@
       el.starredTabCount.textContent = starredIds.size;
     }
 
+    function saveQuizCorrect() {
+      try { localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify([...quizCorrectIds])); }
+      catch (e) {}
+    }
+
     function savePrefs() {
       try {
         const currentCard = state.filtered[state.index];
+        if (currentCard) {
+          state.lastCardIdByCat[state.category] = currentCard.id;
+        }
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
           lastCardId: currentCard ? currentCard.id : null,
+          lastCardIdByCat: state.lastCardIdByCat,
           category: state.category,
+          unlearnedOnly: state.unlearnedOnly,
           accent: state.accent,
           gender: state.gender,
           rate: state.rate
@@ -1239,6 +1326,17 @@
       el.totalCount.textContent = CARDS.length;
       el.dueTabCount.textContent = due;
       el.starredTabCount.textContent = starredIds.size;
+
+      const countLearned = (catKey) => {
+        const list = catKey === 'all' ? CARDS : CARDS.filter(c => c.cat === catKey);
+        const learned = list.filter(c => getCardSrs(c.id).status !== 'new').length;
+        return `${learned}/${list.length}`;
+      };
+      el.catAllCount.textContent = countLearned('all');
+      el.catStarCount.textContent = countLearned('star');
+      el.catStatusCount.textContent = countLearned('status');
+      el.catParaphraseCount.textContent = countLearned('paraphrase');
+      el.catPatternsCount.textContent = countLearned('patterns');
 
       if (due > 0 || soon > 0) {
         el.srsReminderBanner.classList.remove('hidden');
@@ -1483,7 +1581,7 @@
     }
 
     // Filtering
-    function applyFilters(keepIndex = false) {
+    function applyFilters(keepIndex = false, restoreSavedCard = false) {
       const q = state.search.trim().toLowerCase();
       state.filtered = CARDS.filter(c => {
         if (state.category === 'due') {
@@ -1499,6 +1597,9 @@
         } else if (state.category !== 'all' && c.cat !== state.category) {
           return false;
         }
+        if (state.unlearnedOnly && !['progress_learning', 'progress_mastered', 'due'].includes(state.category)) {
+          if (getCardSrs(c.id).status !== 'new') return false;
+        }
         if (q) {
           const synStr = c.synonyms.map(s => `${s.en} ${s.zh}`).join(' ');
           const hay = `${c.term} ${c.meaning} ${c.exampleEn} ${c.exampleZh} ${synStr}`.toLowerCase();
@@ -1507,20 +1608,21 @@
         return true;
       });
 
-      if (!keepIndex || state.index >= state.filtered.length) state.index = 0;
+      if (restoreSavedCard) {
+        const savedId = state.lastCardIdByCat[state.category] || (state.category === (savedPrefs.category || 'all') ? savedPrefs.lastCardId : null);
+        const foundIdx = savedId ? state.filtered.findIndex(c => c.id === savedId) : -1;
+        if (foundIdx >= 0) {
+          state.index = foundIdx;
+        } else {
+          const firstUnlearnedIdx = state.filtered.findIndex(c => getCardSrs(c.id).status === 'new');
+          state.index = firstUnlearnedIdx >= 0 ? firstUnlearnedIdx : 0;
+        }
+      } else if (!keepIndex || state.index >= state.filtered.length) {
+        state.index = 0;
+      }
       state.flipped = false;
-      // Restore saved voice selectors & last studied card position
-    el.selectAccent.value = state.accent;
-    el.selectGender.value = state.gender;
-    el.selectRate.value = String(state.rate);
-    if (savedPrefs.category && savedPrefs.category !== 'all') {
-      selectCategory(savedPrefs.category);
-    }
-    if (savedPrefs.lastCardId) {
-      const foundIdx = state.filtered.findIndex(c => c.id === savedPrefs.lastCardId);
-      if (foundIdx >= 0) state.index = foundIdx;
-    }
-    renderAll();
+      savePrefs();
+      renderAll();
     }
 
     function renderAll() {
@@ -1537,7 +1639,10 @@
       if (state.mode === 'flashcard') renderFlashcard();
       else if (state.mode === 'list') renderList();
       else if (state.mode === 'quiz') {
-        if (!state.quiz.current || !state.filtered.some(c => c.id === state.quiz.current.id)) setupQuizQuestion();
+        updateQuizMeta();
+        if (!state.quiz.queue || (state.quiz.queue.length === 0 && state.quiz.pos === 0)) {
+          startQuizSession(state.quiz.scope);
+        }
       }
     }
 
@@ -1660,25 +1765,107 @@
     }
 
     // Quiz Engine
+    function updateQuizMeta() {
+      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
+      const unansweredCount = basePool.filter(c => !quizCorrectIds.has(c.id)).length;
+      el.quizUnansweredCount.textContent = unansweredCount;
+      el.quizAllCount.textContent = basePool.length;
+      el.quizCumulativeLabel.textContent = `累積答對 ${quizCorrectIds.size}/${CARDS.length}`;
+      const activeCls = 'px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white';
+      const idleCls = 'px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+      el.btnQuizScopeUnanswered.className = state.quiz.scope === 'unanswered' ? activeCls : idleCls;
+      el.btnQuizScopeAll.className = state.quiz.scope === 'all' ? activeCls : idleCls;
+    }
+
+    function startQuizSession(scope = 'unanswered') {
+      state.quiz.scope = scope;
+      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
+      let pool = scope === 'unanswered' ? basePool.filter(c => !quizCorrectIds.has(c.id)) : [...basePool];
+      if (scope === 'unanswered' && pool.length === 0 && basePool.length > 0) {
+        updateQuizMeta();
+        state.quiz.queue = [];
+        state.quiz.pos = 0;
+        state.quiz.score = 0;
+        state.quiz.total = 0;
+        state.quiz.wrongItems = [];
+        showQuizSummary(true);
+        return;
+      }
+      pool.sort(() => Math.random() - 0.5);
+      state.quiz.queue = pool;
+      state.quiz.pos = 0;
+      state.quiz.wrongItems = [];
+      state.quiz.score = 0;
+      state.quiz.total = 0;
+      updateQuizMeta();
+      el.quizSummary.classList.add('hidden');
+      el.quizBody.classList.remove('hidden');
+      setupQuizQuestion();
+    }
+
+    function showQuizSummary(allAlreadyDone = false) {
+      el.quizBody.classList.add('hidden');
+      el.quizSummary.classList.remove('hidden');
+      updateQuizMeta();
+      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
+      const remaining = basePool.filter(c => !quizCorrectIds.has(c.id)).length;
+      if (allAlreadyDone) {
+        el.quizSummaryStats.textContent = `目前範圍內的 ${basePool.length} 個單字都已經答對過囉！你可以點「全部重答一輪」重新練習。`;
+      } else {
+        const pct = state.quiz.total > 0 ? Math.round((state.quiz.score / state.quiz.total) * 100) : 0;
+        el.quizSummaryStats.textContent = `本次測驗共 ${state.quiz.total} 題，答對 ${state.quiz.score} 題（正確率 ${pct}%）`;
+      }
+      el.btnQuizRetryUnanswered.classList.toggle('hidden', remaining === 0);
+      el.btnQuizRetryUnanswered.textContent = `只測未答對過 (${remaining})`;
+
+      el.quizWrongList.innerHTML = '';
+      if (state.quiz.wrongItems.length > 0) {
+        el.quizWrongListWrap.classList.remove('hidden');
+        state.quiz.wrongItems.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-rose-200 text-xs';
+          row.innerHTML = `<div><strong class="text-slate-900">${item.term}</strong> <span class="text-slate-500">${item.meaning}</span></div>`;
+          const spk = document.createElement('button');
+          spk.type = 'button';
+          spk.className = 'px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold shrink-0';
+          spk.textContent = '🔊';
+          spk.addEventListener('click', () => speakText(item.term, spk));
+          row.appendChild(spk);
+          el.quizWrongList.appendChild(row);
+        });
+      } else {
+        el.quizWrongListWrap.classList.add('hidden');
+      }
+    }
+
     function setupQuizQuestion() {
-      const pool = state.filtered;
-      if (pool.length === 0) return;
-      const target = pool[Math.floor(Math.random() * pool.length)];
+      if (state.quiz.pos >= state.quiz.queue.length) {
+        showQuizSummary(false);
+        return;
+      }
+      const target = state.quiz.queue[state.quiz.pos];
       const distractors = CARDS.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
       const options = [target, ...distractors].sort(() => Math.random() - 0.5);
 
-      state.quiz = { current: target, options, answered: false, score: state.quiz.score, total: state.quiz.total, showHint: false };
+      state.quiz.current = target;
+      state.quiz.options = options;
+      state.quiz.answered = false;
+      state.quiz.showHint = false;
+
+      el.quizProgressLabel.textContent = `第 ${state.quiz.pos + 1} / ${state.quiz.queue.length} 題`;
       el.quizHintText.textContent = `${target.term}  ${target.phonetic}`;
       el.quizHintText.classList.add('hidden');
       el.quizFeedback.classList.add('hidden');
       el.quizScore.textContent = `${state.quiz.score} / ${state.quiz.total}`;
+      el.btnQuizNext.textContent = state.quiz.pos === state.quiz.queue.length - 1 ? '完成測驗 ✓' : '下一題 →';
 
+      const optLabels = ['A', 'B', 'C', 'D'];
       el.quizOptions.innerHTML = '';
-      options.forEach(opt => {
+      options.forEach((opt, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-sm text-slate-800 transition flex items-center justify-between gap-2';
-        btn.innerHTML = `<span>${opt.meaning}</span><span class="text-xs text-slate-400 font-normal">${opt.pos}</span>`;
+        btn.innerHTML = `<span class="flex items-center gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0">${optLabels[idx]}</span><span>${opt.meaning}</span></span><span class="text-xs text-slate-400 font-normal shrink-0">${opt.pos}</span>`;
         btn.addEventListener('click', () => handleQuizAnswer(opt));
         el.quizOptions.appendChild(btn);
       });
@@ -1690,22 +1877,42 @@
       if (state.quiz.answered) return;
       state.quiz.answered = true;
       state.quiz.total += 1;
-      const correct = selected.id === state.quiz.current.id;
-      if (correct) { state.quiz.score += 1; advanceCardSrs(state.quiz.current.id); }
-      else { resetCardSrs(state.quiz.current.id); }
+      const cur = state.quiz.current;
+      const correct = selected.id === cur.id;
+      if (correct) {
+        state.quiz.score += 1;
+        quizCorrectIds.add(cur.id);
+        saveQuizCorrect();
+        advanceCardSrs(cur.id);
+      } else {
+        state.quiz.wrongItems.push(cur);
+        resetCardSrs(cur.id);
+      }
+      updateQuizMeta();
 
       el.quizScore.textContent = `${state.quiz.score} / ${state.quiz.total}`;
       el.quizOptions.querySelectorAll('button').forEach((b, i) => {
         const opt = state.quiz.options[i];
         b.disabled = true;
-        if (opt.id === state.quiz.current.id) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
+        if (opt.id === cur.id) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
         else if (opt.id === selected.id && !correct) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
         else b.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400 flex items-center justify-between gap-2';
       });
       el.quizHintText.classList.remove('hidden');
       el.quizFeedback.classList.remove('hidden');
       el.quizFeedback.className = `rounded-xl p-4 text-sm mb-4 border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
-      el.quizFeedback.innerHTML = `<p class="font-bold mb-1">${correct ? '✓ 答對了！記憶曲線已推進' : '✗ 再聽一次！正確答案：' + state.quiz.current.meaning}</p><p class="text-xs opacity-90"><strong>${state.quiz.current.term}</strong> — ${state.quiz.current.exampleEn}</p>`;
+      el.quizFeedback.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <p class="font-bold">${correct ? '✓ 答對了！記憶曲線已推進' : '✗ 再聽一次！正確答案：' + cur.meaning}</p>
+          <button id="btnQuizSpeakExample" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
+            <span>🔊</span><span>朗讀例句</span>
+          </button>
+        </div>
+        <p class="text-xs opacity-95"><strong>${cur.term}</strong> — ${cur.exampleEn}</p>
+        <p class="text-xs opacity-75 mt-0.5">${cur.exampleZh}</p>
+      `;
+      const btnEx = document.getElementById('btnQuizSpeakExample');
+      if (btnEx) btnEx.addEventListener('click', () => speakText(cur.exampleEn, btnEx));
     }
 
     function setMode(mode) {
@@ -1740,8 +1947,7 @@
       }
     }
 
-    function selectCategory(cat) {
-      state.category = cat;
+    function updateCategoryTabStyles(cat) {
       document.querySelectorAll('.cat-tab').forEach(t => {
         if (t.dataset.cat === 'due') {
           t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
@@ -1751,7 +1957,13 @@
           t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         }
       });
-      applyFilters(false);
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      updateCategoryTabStyles(cat);
+      applyFilters(false, true);
+      if (state.mode === 'quiz') startQuizSession(state.quiz.scope);
     }
 
     // Export helpers
@@ -1878,7 +2090,17 @@
     el.btnFilterLearning.addEventListener('click', () => selectCategory('progress_learning'));
     el.btnFilterMastered.addEventListener('click', () => selectCategory('progress_mastered'));
     el.btnReviewDueNow.addEventListener('click', () => { setMode('flashcard'); selectCategory('due'); });
-    el.btnResetFilters.addEventListener('click', () => { state.search = ''; el.searchInput.value = ''; selectCategory('all'); });
+    el.chkUnlearnedOnly.addEventListener('change', (e) => {
+      state.unlearnedOnly = e.target.checked;
+      applyFilters(false, true);
+    });
+    el.btnResetFilters.addEventListener('click', () => {
+      state.search = '';
+      el.searchInput.value = '';
+      state.unlearnedOnly = false;
+      el.chkUnlearnedOnly.checked = false;
+      selectCategory('all');
+    });
 
     // Flashcard Controls
     el.flashcardInner.addEventListener('click', flipCard);
@@ -1928,12 +2150,12 @@
       showToast(`⏩ 已模擬快轉至第 +${state.simOffsetDays} 天！`);
     });
     el.btnResetProgress.addEventListener('click', () => {
-      srsData = {}; state.simOffsetDays = 0;
-      saveSrs(); applyFilters(true);
-      showToast('已重設所有記憶曲線與學習進度');
+      srsData = {}; quizCorrectIds = new Set(); state.simOffsetDays = 0;
+      saveSrs(); saveQuizCorrect(); applyFilters(true);
+      showToast('已重設所有記憶曲線、測驗與學習進度');
     });
     el.btnSaveProgress.addEventListener('click', () => {
-      const payload = { version: 2, exportedAt: new Date().toISOString(), srsData, starred: [...starredIds] };
+      const payload = { version: 3, exportedAt: new Date().toISOString(), srsData, starred: [...starredIds], quizCorrect: [...quizCorrectIds], lastCardIdByCat: state.lastCardIdByCat };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1951,7 +2173,9 @@
           const parsed = JSON.parse(String(reader.result || '{}'));
           if (parsed.srsData) srsData = parsed.srsData;
           if (Array.isArray(parsed.starred)) starredIds = new Set(parsed.starred);
-          saveSrs(); saveStarred(); applyFilters(true);
+          if (Array.isArray(parsed.quizCorrect)) quizCorrectIds = new Set(parsed.quizCorrect);
+          if (parsed.lastCardIdByCat) state.lastCardIdByCat = parsed.lastCardIdByCat;
+          saveSrs(); saveStarred(); saveQuizCorrect(); savePrefs(); applyFilters(false, true);
           showToast('已成功還原學習進度與自選清單！');
         } catch (err) { showToast('讀取進度檔失敗'); }
         el.fileLoadProgress.value = '';
@@ -1965,7 +2189,11 @@
     // Quiz
     el.btnQuizPlay.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizPlay); });
     el.btnQuizToggleHint.addEventListener('click', () => { state.quiz.showHint = !state.quiz.showHint; el.quizHintText.classList.toggle('hidden', !state.quiz.showHint); });
-    el.btnQuizNext.addEventListener('click', setupQuizQuestion);
+    el.btnQuizNext.addEventListener('click', () => { state.quiz.pos += 1; setupQuizQuestion(); });
+    el.btnQuizScopeUnanswered.addEventListener('click', () => startQuizSession('unanswered'));
+    el.btnQuizScopeAll.addEventListener('click', () => startQuizSession('all'));
+    el.btnQuizRetryUnanswered.addEventListener('click', () => startQuizSession('unanswered'));
+    el.btnQuizRetryAll.addEventListener('click', () => startQuizSession('all'));
 
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
@@ -1978,7 +2206,13 @@
       else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); }
     });
 
-    renderAll();
+    // Initialize saved UI prefs & restore last card position
+    el.selectAccent.value = state.accent;
+    el.selectGender.value = state.gender;
+    el.selectRate.value = String(state.rate);
+    el.chkUnlearnedOnly.checked = state.unlearnedOnly;
+    updateCategoryTabStyles(state.category);
+    applyFilters(false, true);
   </script>
 </body>
 </html>
