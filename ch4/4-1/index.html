@@ -107,14 +107,17 @@
           </button>
         </div>
 
-        <!-- Compact Progress Badges -->
-        <div class="flex items-center gap-1.5 text-xs font-semibold">
-          <span class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">
-            學習中 <span id="learningCount">0</span>
-          </span>
-          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">
-            掌握 <span id="masteredCount">0</span>/<span id="totalCount">50</span>
-          </span>
+        <!-- Clickable Progress Filter Badges -->
+        <div class="flex items-center gap-1.5 text-xs font-semibold flex-wrap">
+          <button id="btnFilterNew" type="button" title="篩選尚未學習的單字" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
+            ⚪ 未學 <span id="newCount">50</span>
+          </button>
+          <button id="btnFilterLearning" type="button" title="篩選記憶曲線學習中的單字" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
+            🔵 學習中 <span id="learningCount">0</span>
+          </button>
+          <button id="btnFilterMastered" type="button" title="篩選已真正掌握的單字" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
+            👑 掌握 <span id="masteredCount">0</span>/<span id="totalCount">50</span>
+          </button>
         </div>
       </div>
 
@@ -205,7 +208,10 @@
           <div class="card-face bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span id="frontTag" class="text-xs font-semibold uppercase tracking-wider text-slate-400">WORD UP · TOEIC</span>
-              <span id="frontSrsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">尚未學習</span>
+              <div class="flex items-center gap-2">
+                <span id="frontSrsDots" class="text-xs tracking-widest" title="記憶曲線階段 (0~4)">○○○○</span>
+                <span id="frontSrsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">⚪ 0/4 未學</span>
+              </div>
             </div>
 
             <div class="my-auto py-6 text-center flex flex-col items-center">
@@ -967,14 +973,18 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
     const SRS_STORAGE_KEY = 'toeic_ch4_1_srs_v2';
     const STAR_STORAGE_KEY = 'toeic_ch4_1_starred_v1';
+    const PREFS_STORAGE_KEY = 'toeic_ch4_1_prefs_v1';
 
     let srsData = {};
     let starredIds = new Set();
+    let savedPrefs = {};
     try {
       const savedSrs = localStorage.getItem(SRS_STORAGE_KEY);
       if (savedSrs) srsData = JSON.parse(savedSrs) || {};
       const savedStar = localStorage.getItem(STAR_STORAGE_KEY);
       if (savedStar) starredIds = new Set(JSON.parse(savedStar) || []);
+      const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (rawPrefs) savedPrefs = JSON.parse(rawPrefs) || {};
     } catch (e) {}
 
     let state = {
@@ -984,9 +994,9 @@
       filtered: [...CARDS],
       index: 0,
       flipped: false,
-      accent: 'en-US',
-      gender: 'female',
-      rate: 0.95,
+      accent: savedPrefs.accent || 'en-US',
+      gender: savedPrefs.gender || 'female',
+      rate: savedPrefs.rate || 0.95,
       autoPlay: true,
       simOffsetDays: 0,
       loopActive: false,
@@ -1021,6 +1031,11 @@
       loopStatusBar: document.getElementById('loopStatusBar'),
       loopStatusText: document.getElementById('loopStatusText'),
       btnStopLoopBar: document.getElementById('btnStopLoopBar'),
+      newCount: document.getElementById('newCount'),
+      btnFilterNew: document.getElementById('btnFilterNew'),
+      btnFilterLearning: document.getElementById('btnFilterLearning'),
+      btnFilterMastered: document.getElementById('btnFilterMastered'),
+      frontSrsDots: document.getElementById('frontSrsDots'),
       learningCount: document.getElementById('learningCount'),
       masteredCount: document.getElementById('masteredCount'),
       totalCount: document.getElementById('totalCount'),
@@ -1141,6 +1156,19 @@
       el.starredTabCount.textContent = starredIds.size;
     }
 
+    function savePrefs() {
+      try {
+        const currentCard = state.filtered[state.index];
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+          lastCardId: currentCard ? currentCard.id : null,
+          category: state.category,
+          accent: state.accent,
+          gender: state.gender,
+          rate: state.rate
+        }));
+      } catch (e) {}
+    }
+
     function startLearningIfNew(id) {
       const s = getCardSrs(id);
       if (s.status === 'new') {
@@ -1175,28 +1203,37 @@
       saveSrs();
     }
 
+    function formatSrsDots(id) {
+      const s = getCardSrs(id);
+      const stage = s.status === 'mastered' ? 4 : (s.stage || 0);
+      return '●'.repeat(stage) + '○'.repeat(4 - stage);
+    }
+
     function formatSrsBadge(id) {
       const s = getCardSrs(id);
-      if (s.status === 'new') return { text: '尚未學習（翻面自動開啟曲線）', cls: 'bg-slate-100 text-slate-600' };
-      if (s.status === 'mastered') return { text: `👑 真正掌握（已完成 ${s.reps} 次曲線複習）`, cls: 'bg-emerald-100 text-emerald-700' };
-      if (isCardDue(id)) return { text: `🔥 快忘記了！階段 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
+      if (s.status === 'new') return { text: '⚪ 0/4 未學', cls: 'bg-slate-100 text-slate-600' };
+      if (s.status === 'mastered') return { text: `👑 4/4 已掌握`, cls: 'bg-emerald-100 text-emerald-700' };
+      if (isCardDue(id)) return { text: `🔥 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
       const d = new Date(s.nextReviewAt);
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       const hh = String(d.getHours()).padStart(2, '0');
       const mi = String(d.getMinutes()).padStart(2, '0');
-      return { text: `📈 曲線 ${s.stage}/4 · 下次 ${mm}/${dd} ${hh}:${mi}`, cls: 'bg-amber-100 text-amber-800' };
+      const icon = s.stage === 1 ? '🔵' : s.stage === 2 ? '🟣' : '🟠';
+      return { text: `${icon} ${s.stage}/4 · ${mm}/${dd} ${hh}:${mi}`, cls: 'bg-indigo-50 text-indigo-800' };
     }
 
     function updateSrsStats() {
-      let learning = 0, mastered = 0, due = 0, soon = 0;
+      let newCnt = 0, learning = 0, mastered = 0, due = 0, soon = 0;
       CARDS.forEach(c => {
         const s = getCardSrs(c.id);
-        if (s.status === 'learning') learning++;
-        if (s.status === 'mastered') mastered++;
+        if (s.status === 'new') newCnt++;
+        else if (s.status === 'learning') learning++;
+        else if (s.status === 'mastered') mastered++;
         if (isCardDue(c.id)) due++;
         else if (isCardExpiringSoon(c.id)) soon++;
       });
+      el.newCount.textContent = newCnt;
       el.learningCount.textContent = learning;
       el.masteredCount.textContent = mastered;
       el.totalCount.textContent = CARDS.length;
@@ -1453,6 +1490,12 @@
           if (!isCardDue(c.id)) return false;
         } else if (state.category === 'starred') {
           if (!starredIds.has(c.id)) return false;
+        } else if (state.category === 'progress_new') {
+          if (getCardSrs(c.id).status !== 'new') return false;
+        } else if (state.category === 'progress_learning') {
+          if (getCardSrs(c.id).status !== 'learning') return false;
+        } else if (state.category === 'progress_mastered') {
+          if (getCardSrs(c.id).status !== 'mastered') return false;
         } else if (state.category !== 'all' && c.cat !== state.category) {
           return false;
         }
@@ -1466,7 +1509,18 @@
 
       if (!keepIndex || state.index >= state.filtered.length) state.index = 0;
       state.flipped = false;
-      renderAll();
+      // Restore saved voice selectors & last studied card position
+    el.selectAccent.value = state.accent;
+    el.selectGender.value = state.gender;
+    el.selectRate.value = String(state.rate);
+    if (savedPrefs.category && savedPrefs.category !== 'all') {
+      selectCategory(savedPrefs.category);
+    }
+    if (savedPrefs.lastCardId) {
+      const foundIdx = state.filtered.findIndex(c => c.id === savedPrefs.lastCardId);
+      if (foundIdx >= 0) state.index = foundIdx;
+    }
+    renderAll();
     }
 
     function renderAll() {
@@ -1503,6 +1557,7 @@
         : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition';
 
       const badge = formatSrsBadge(card.id);
+      el.frontSrsDots.textContent = formatSrsDots(card.id);
       el.frontSrsBadge.textContent = badge.text;
       el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
 
@@ -1552,7 +1607,7 @@
                   ${starred ? '★ 已選' : '☆ 自選'}
                 </button>
               </div>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}">${badge.text}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}" title="曲線階段 ${formatSrsDots(card.id)}">${formatSrsDots(card.id)} ${badge.text}</span>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2">
               <h3 class="text-base font-bold text-slate-900">${card.term}</h3>
@@ -1668,6 +1723,7 @@
       if (state.loopActive) stopLoopPlay(true);
       state.index = (state.index + delta + state.filtered.length) % state.filtered.length;
       state.flipped = false;
+      savePrefs();
       renderFlashcard();
       if (state.autoPlay) speakText(state.filtered[state.index].term, el.btnSpeakFront);
     }
@@ -1806,9 +1862,9 @@
     el.btnStopLoopBar.addEventListener('click', () => stopLoopPlay());
 
     // Voice Settings
-    el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; updateVoiceStatus(); });
-    el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; updateVoiceStatus(); });
-    el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; updateVoiceStatus(); });
+    el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; savePrefs(); updateVoiceStatus(); });
+    el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; savePrefs(); updateVoiceStatus(); });
+    el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; savePrefs(); updateVoiceStatus(); });
     el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
     el.btnTestVoice.addEventListener('click', () => {
       const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
@@ -1818,6 +1874,9 @@
     // Filters & Search
     el.searchInput.addEventListener('input', (e) => { state.search = e.target.value; applyFilters(false); });
     document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
+    el.btnFilterNew.addEventListener('click', () => selectCategory('progress_new'));
+    el.btnFilterLearning.addEventListener('click', () => selectCategory('progress_learning'));
+    el.btnFilterMastered.addEventListener('click', () => selectCategory('progress_mastered'));
     el.btnReviewDueNow.addEventListener('click', () => { setMode('flashcard'); selectCategory('due'); });
     el.btnResetFilters.addEventListener('click', () => { state.search = ''; el.searchInput.value = ''; selectCategory('all'); });
 
