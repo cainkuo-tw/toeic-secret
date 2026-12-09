@@ -77,6 +77,9 @@
         <button id="btnModeQuiz" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           聽力測驗
         </button>
+        <button id="btnModeMcq" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+          選擇題
+        </button>
       </div>
     </div>
   </header>
@@ -329,8 +332,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">聽力語音測驗</h2>
-            <p class="text-xs text-slate-500">先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）</p>
+            <h2 id="quizTitle" class="text-lg font-bold text-slate-900">聽力語音測驗</h2>
+            <p id="quizSubtitle" class="text-xs text-slate-500">先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）</p>
           </div>
           <div class="text-right">
             <span id="quizProgressLabel" class="text-xs text-slate-500 block">第 0 / 0 題</span>
@@ -353,7 +356,7 @@
 
         <!-- Active Question Body -->
         <div id="quizBody">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
+          <div id="quizAudioPrompt" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
             <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
               <span>🔊</span>
               <span>播放題目語音</span>
@@ -363,6 +366,16 @@
                 顯示 / 隱藏英文原文提示
               </button>
               <p id="quizHintText" class="hidden mt-2 text-base font-bold text-slate-800"></p>
+            </div>
+          </div>
+          <div id="quizMcqPrompt" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
+            <p id="quizMcqMeta" class="text-xs font-semibold text-indigo-600 mb-2"></p>
+            <h3 id="quizMcqTerm" class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words"></h3>
+            <div class="mt-3">
+              <button id="btnQuizMcqSpeak" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition">
+                <span>🔊</span>
+                <span>朗讀單字</span>
+              </button>
             </div>
           </div>
 
@@ -1569,10 +1582,12 @@
     const STAR_STORAGE_KEY = 'toeic_ch4_1_starred_v1';
     const PREFS_STORAGE_KEY = 'toeic_ch4_1_prefs_v1';
     const QUIZ_STORAGE_KEY = 'toeic_ch4_1_quiz_correct_v1';
+    const MCQ_STORAGE_KEY = 'toeic_ch4_1_mcq_correct_v1';
 
     let srsData = {};
     let starredIds = new Set();
     let quizCorrectIds = new Set();
+    let mcqCorrectIds = new Set();
     let savedPrefs = {};
     try {
       const savedSrs = localStorage.getItem(SRS_STORAGE_KEY);
@@ -1583,6 +1598,11 @@
       if (savedQuiz) {
         const arr = JSON.parse(savedQuiz) || [];
         quizCorrectIds = new Set(arr.map(x => typeof x === 'number' ? `card_${x}` : String(x)));
+      }
+      const savedMcq = localStorage.getItem(MCQ_STORAGE_KEY);
+      if (savedMcq) {
+        const arr = JSON.parse(savedMcq) || [];
+        mcqCorrectIds = new Set(arr.map(x => typeof x === 'number' ? `card_${x}` : String(x)));
       }
       const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
       if (rawPrefs) savedPrefs = JSON.parse(rawPrefs) || {};
@@ -1608,6 +1628,7 @@
       cardRepeat: 2,
       totalLoops: 0,
       quiz: {
+        type: 'audio',
         scope: 'unanswered',
         queue: [],
         pos: 0,
@@ -1625,6 +1646,14 @@
       btnModeFlashcard: document.getElementById('btnModeFlashcard'),
       btnModeList: document.getElementById('btnModeList'),
       btnModeQuiz: document.getElementById('btnModeQuiz'),
+      btnModeMcq: document.getElementById('btnModeMcq'),
+      quizTitle: document.getElementById('quizTitle'),
+      quizSubtitle: document.getElementById('quizSubtitle'),
+      quizAudioPrompt: document.getElementById('quizAudioPrompt'),
+      quizMcqPrompt: document.getElementById('quizMcqPrompt'),
+      quizMcqMeta: document.getElementById('quizMcqMeta'),
+      quizMcqTerm: document.getElementById('quizMcqTerm'),
+      btnQuizMcqSpeak: document.getElementById('btnQuizMcqSpeak'),
       viewFlashcard: document.getElementById('viewFlashcard'),
       viewList: document.getElementById('viewList'),
       viewQuiz: document.getElementById('viewQuiz'),
@@ -1801,9 +1830,14 @@
       el.starredTabCount.textContent = starredIds.size;
     }
 
+    function getActiveQuizSet() {
+      return state.quiz.type === 'mcq' ? mcqCorrectIds : quizCorrectIds;
+    }
     function saveQuizCorrect() {
-      try { localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify([...quizCorrectIds])); }
-      catch (e) {}
+      try {
+        localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify([...quizCorrectIds]));
+        localStorage.setItem(MCQ_STORAGE_KEY, JSON.stringify([...mcqCorrectIds]));
+      } catch (e) {}
     }
 
     function savePrefs() {
@@ -2221,12 +2255,12 @@
       el.emptyState.classList.toggle('hidden', !isEmpty);
       el.viewFlashcard.classList.toggle('hidden', isEmpty || state.mode !== 'flashcard');
       el.viewList.classList.toggle('hidden', isEmpty || state.mode !== 'list');
-      el.viewQuiz.classList.toggle('hidden', isEmpty || state.mode !== 'quiz');
+      el.viewQuiz.classList.toggle('hidden', isEmpty || (state.mode !== 'quiz' && state.mode !== 'mcq'));
 
       if (isEmpty) return;
       if (state.mode === 'flashcard') renderFlashcard();
       else if (state.mode === 'list') renderList();
-      else if (state.mode === 'quiz') {
+      else if (state.mode === 'quiz' || state.mode === 'mcq') {
         updateQuizMeta();
         if (!state.quiz.queue || (state.quiz.queue.length === 0 && state.quiz.pos === 0)) {
           startQuizSession(state.quiz.scope);
@@ -2429,10 +2463,11 @@
     function updateQuizMeta() {
       const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
       const basePool = buildQuizPool(baseCards);
-      const unansweredCount = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
+      const activeSet = getActiveQuizSet();
+      const unansweredCount = basePool.filter(item => !activeSet.has(item.qid)).length;
       el.quizUnansweredCount.textContent = unansweredCount;
       el.quizAllCount.textContent = basePool.length;
-      el.quizCumulativeLabel.textContent = `累積答對 ${quizCorrectIds.size}/${ALL_QUIZ_ITEMS.length}`;
+      el.quizCumulativeLabel.textContent = `累積答對 ${activeSet.size}/${ALL_QUIZ_ITEMS.length}`;
       const activeCls = 'px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white';
       const idleCls = 'px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
       el.btnQuizScopeUnanswered.className = state.quiz.scope === 'unanswered' ? activeCls : idleCls;
@@ -2443,7 +2478,8 @@
       state.quiz.scope = scope;
       const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
       const basePool = buildQuizPool(baseCards);
-      let pool = scope === 'unanswered' ? basePool.filter(item => !quizCorrectIds.has(item.qid)) : [...basePool];
+      const activeSet = getActiveQuizSet();
+      let pool = scope === 'unanswered' ? basePool.filter(item => !activeSet.has(item.qid)) : [...basePool];
       if (scope === 'unanswered' && pool.length === 0 && basePool.length > 0) {
         updateQuizMeta();
         state.quiz.queue = [];
@@ -2472,7 +2508,8 @@
       updateQuizMeta();
       const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
       const basePool = buildQuizPool(baseCards);
-      const remaining = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
+      const activeSet = getActiveQuizSet();
+      const remaining = basePool.filter(item => !activeSet.has(item.qid)).length;
       if (allAlreadyDone) {
         el.quizSummaryStats.textContent = `目前範圍內的 ${basePool.length} 個英文詞彙（含同義／相關字）都已經答對過囉！你可以點「全部重答一輪」重新練習。`;
       } else {
@@ -2519,6 +2556,18 @@
       state.quiz.answered = false;
       state.quiz.showHint = false;
 
+      const isMcq = state.quiz.type === 'mcq';
+      el.quizTitle.textContent = isMcq ? '單字選擇題測驗' : '聽力語音測驗';
+      el.quizSubtitle.textContent = isMcq
+        ? `看英文單字與詞性，選出對應的正確中文（共 ${state.quiz.queue.length} 題，與單字卡題數相同）`
+        : '先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）';
+      el.quizAudioPrompt.classList.toggle('hidden', isMcq);
+      el.quizMcqPrompt.classList.toggle('hidden', !isMcq);
+      if (isMcq) {
+        el.quizMcqTerm.textContent = target.term;
+        el.quizMcqMeta.textContent = `${target.phonetic} · ${target.pos}`;
+      }
+
       el.quizProgressLabel.textContent = `第 ${state.quiz.pos + 1} / ${state.quiz.queue.length} 題`;
       el.quizHintText.textContent = `${target.term}  ${target.phonetic}`;
       el.quizHintText.classList.add('hidden');
@@ -2537,7 +2586,7 @@
         el.quizOptions.appendChild(btn);
       });
 
-      if (state.autoPlay) speakText(target.term, el.btnQuizPlay);
+      if (!isMcq && state.autoPlay) speakText(target.term, el.btnQuizPlay);
     }
 
     function handleQuizAnswer(selected) {
@@ -2548,7 +2597,7 @@
       const correct = selected.qid === cur.qid;
       if (correct) {
         state.quiz.score += 1;
-        quizCorrectIds.add(cur.qid);
+        getActiveQuizSet().add(cur.qid);
         saveQuizCorrect();
         if (!cur.isSyn) advanceCardSrs(cur.cardId);
       } else {
@@ -2585,12 +2634,22 @@
     }
 
     function setMode(mode) {
+      const prevMode = state.mode;
       state.mode = mode;
+      if (mode === 'quiz' || mode === 'mcq') {
+        const nextType = mode === 'mcq' ? 'mcq' : 'audio';
+        if (state.quiz.type !== nextType) {
+          state.quiz.type = nextType;
+          state.quiz.queue = [];
+          state.quiz.pos = 0;
+        }
+      }
       const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white';
       const idleCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
       el.btnModeFlashcard.className = mode === 'flashcard' ? activeCls : idleCls;
       el.btnModeList.className = mode === 'list' ? activeCls : idleCls;
       el.btnModeQuiz.className = mode === 'quiz' ? activeCls : idleCls;
+      el.btnModeMcq.className = mode === 'mcq' ? activeCls : idleCls;
       renderAll();
     }
 
@@ -2720,6 +2779,8 @@
     el.btnModeFlashcard.addEventListener('click', () => setMode('flashcard'));
     el.btnModeList.addEventListener('click', () => setMode('list'));
     el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
+    el.btnModeMcq.addEventListener('click', () => setMode('mcq'));
+    el.btnQuizMcqSpeak.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizMcqSpeak); });
 
     // Modals open/close
     el.btnOpenLoopModal.addEventListener('click', () => el.loopModal.classList.remove('hidden'));
