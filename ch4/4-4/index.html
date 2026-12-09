@@ -2746,9 +2746,17 @@
     }
     if (!isStorageAvailable()) el.storageWarning.classList.remove('hidden');
 
-    // SRS Helpers
+    // SRS Helpers (distinct days & reps tracked separately; progression based primarily on distinct days)
     function getVirtualNow() { return Date.now() + state.simOffsetDays * DAY_MS; }
-    function getCardSrs(id) { return srsData[id] || { status: 'new', stage: 0, reps: 0, forgotten: false, lastReviewedAt: null, nextReviewAt: null }; }
+    function getLocalDayKey(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getSrsDaysCount(s) {
+      if (Array.isArray(s.reviewDays) && s.reviewDays.length > 0) return s.reviewDays.length;
+      return s.lastReviewedAt ? 1 : 0;
+    }
+    function getCardSrs(id) { return srsData[id] || { status: 'new', stage: 0, reps: 0, reviewDays: [], forgotten: false, lastReviewedAt: null, nextReviewAt: null }; }
     function isCardDue(id) {
       const s = getCardSrs(id);
       if (s.status !== 'learning' || !s.nextReviewAt) return false;
@@ -2803,7 +2811,8 @@
       const s = getCardSrs(id);
       if (s.status === 'new') {
         const now = getVirtualNow();
-        srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: false, lastReviewedAt: now, nextReviewAt: now + SRS_INTERVALS_DAYS[1] * DAY_MS };
+        const todayKey = getLocalDayKey(now);
+        srsData[id] = { status: 'learning', stage: 1, reps: 0, reviewDays: [todayKey], forgotten: false, lastReviewedAt: now, nextReviewAt: now + SRS_INTERVALS_DAYS[1] * DAY_MS };
         saveSrs();
         return true;
       }
@@ -2813,23 +2822,38 @@
     function advanceCardSrs(id) {
       const s = getCardSrs(id);
       const now = getVirtualNow();
-      const nextStage = Math.min(4, (s.stage || 0) + 1);
+      const todayKey = getLocalDayKey(now);
+      const daysList = Array.isArray(s.reviewDays)
+        ? [...s.reviewDays]
+        : (s.lastReviewedAt ? [getLocalDayKey(s.lastReviewedAt)] : []);
+      const isNewDay = !daysList.includes(todayKey);
+      if (isNewDay) daysList.push(todayKey);
+      const daysCount = daysList.length;
       const nextReps = (s.reps || 0) + 1;
-      if (nextStage >= 4 && nextReps >= 4) {
-        srsData[id] = { status: 'mastered', stage: 4, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: null };
+      const nextStage = Math.min(4, daysCount);
+
+      if (daysCount >= 4) {
+        srsData[id] = { status: 'mastered', stage: 4, reps: nextReps, reviewDays: daysList, forgotten: false, lastReviewedAt: now, nextReviewAt: null };
         saveSrs();
-        return { mastered: true, days: 0, stage: 4 };
+        return { mastered: true, sameDay: !isNewDay, days: 0, stage: 4, reps: nextReps, daysCount };
       } else {
         const days = SRS_INTERVALS_DAYS[nextStage] || 1;
-        srsData[id] = { status: 'learning', stage: nextStage, reps: nextReps, forgotten: false, lastReviewedAt: now, nextReviewAt: now + days * DAY_MS };
+        const nextAt = (!isNewDay && s.status === 'learning' && s.nextReviewAt)
+          ? s.nextReviewAt
+          : (now + days * DAY_MS);
+        srsData[id] = { status: 'learning', stage: nextStage, reps: nextReps, reviewDays: daysList, forgotten: false, lastReviewedAt: now, nextReviewAt: nextAt };
         saveSrs();
-        return { mastered: false, days, stage: nextStage };
+        return { mastered: false, sameDay: !isNewDay, days, stage: nextStage, reps: nextReps, daysCount };
       }
     }
 
     function resetCardSrs(id) {
       const now = getVirtualNow();
-      srsData[id] = { status: 'learning', stage: 1, reps: 0, forgotten: true, lastReviewedAt: now, nextReviewAt: now };
+      const todayKey = getLocalDayKey(now);
+      const s = getCardSrs(id);
+      const daysList = Array.isArray(s.reviewDays) ? [...s.reviewDays] : [];
+      if (!daysList.includes(todayKey)) daysList.push(todayKey);
+      srsData[id] = { status: 'learning', stage: 1, reps: 0, reviewDays: daysList, forgotten: true, lastReviewedAt: now, nextReviewAt: now };
       saveSrs();
     }
 
@@ -2841,16 +2865,18 @@
 
     function formatSrsBadge(id) {
       const s = getCardSrs(id);
-      if (s.status === 'new') return { text: '⚪ 0/4 未學', cls: 'bg-slate-100 text-slate-600' };
-      if (s.status === 'mastered') return { text: `👑 4/4 已掌握`, cls: 'bg-emerald-100 text-emerald-700' };
-      if (isCardDue(id)) return { text: `🔥 ${s.stage}/4 待複習`, cls: 'bg-rose-100 text-rose-700' };
+      const reps = s.reps || 0;
+      const daysCount = getSrsDaysCount(s);
+      if (s.status === 'new') return { text: '⚪ 0/4天 · 0次 未學', cls: 'bg-slate-100 text-slate-600' };
+      if (s.status === 'mastered') return { text: `👑 ${daysCount}/4天 · ${reps}次 已掌握`, cls: 'bg-emerald-100 text-emerald-700' };
+      if (isCardDue(id)) return { text: `🔥 ${daysCount}/4天 · ${reps}次 待複習`, cls: 'bg-rose-100 text-rose-700' };
       const d = new Date(s.nextReviewAt);
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
       const hh = String(d.getHours()).padStart(2, '0');
       const mi = String(d.getMinutes()).padStart(2, '0');
       const icon = s.stage === 1 ? '🔵' : s.stage === 2 ? '🟣' : '🟠';
-      return { text: `${icon} ${s.stage}/4 · ${mm}/${dd} ${hh}:${mi}`, cls: 'bg-indigo-50 text-indigo-800' };
+      return { text: `${icon} ${daysCount}/4天 · ${reps}次 · ${mm}/${dd} ${hh}:${mi}`, cls: 'bg-indigo-50 text-indigo-800' };
     }
 
     function updateSrsStats() {
@@ -3327,7 +3353,7 @@
         });
         div.querySelector('[data-action="advance-srs"]').addEventListener('click', () => {
           const res = advanceCardSrs(card.id);
-          showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入階段 ${res.stage}/4，${res.days} 天後複習`);
+          showToast(res.mastered ? `👑 「${card.term}」已完成 ${res.daysCount}/4 天複習（共 ${res.reps} 次），達成掌握！` : res.sameDay ? `📅 「${card.term}」第 ${res.reps} 次複習已計入（目前 ${res.daysCount}/4 天，需跨天複習才可進階）` : `📈 「${card.term}」累積第 ${res.daysCount}/4 天（第 ${res.reps} 次），${res.days} 天後複習`);
           applyFilters(true);
         });
 
@@ -3867,7 +3893,7 @@
       const card = state.filtered[state.index];
       if (!card) return;
       const res = advanceCardSrs(card.id);
-      showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入曲線階段 ${res.stage}/4（${res.days} 天後提醒）`);
+      showToast(res.mastered ? `👑 「${card.term}」已完成 ${res.daysCount}/4 天複習（共 ${res.reps} 次），達成掌握！` : res.sameDay ? `📅 「${card.term}」第 ${res.reps} 次複習已計入（目前 ${res.daysCount}/4 天，需跨天複習才可進階）` : `📈 「${card.term}」累積第 ${res.daysCount}/4 天（第 ${res.reps} 次），${res.days} 天後提醒`);
       if (state.category === 'due') applyFilters(true);
       else goCard(1);
     });
