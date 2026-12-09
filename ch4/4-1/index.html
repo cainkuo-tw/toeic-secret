@@ -109,6 +109,9 @@
 
         <!-- Clickable Progress Filter Badges -->
         <div class="flex items-center gap-1.5 text-xs font-semibold flex-wrap">
+          <button id="btnFilterAll" type="button" title="顯示全部單字" class="bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition">
+            📚 全部 <span id="progressAllCount">50</span>
+          </button>
           <button id="btnFilterNew" type="button" title="篩選尚未學習的單字" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
             ⚪ 未學 <span id="newCount">50</span>
           </button>
@@ -1089,6 +1092,8 @@
       loopStatusBar: document.getElementById('loopStatusBar'),
       loopStatusText: document.getElementById('loopStatusText'),
       btnStopLoopBar: document.getElementById('btnStopLoopBar'),
+      progressAllCount: document.getElementById('progressAllCount'),
+      btnFilterAll: document.getElementById('btnFilterAll'),
       newCount: document.getElementById('newCount'),
       btnFilterNew: document.getElementById('btnFilterNew'),
       btnFilterLearning: document.getElementById('btnFilterLearning'),
@@ -1324,6 +1329,7 @@
       el.learningCount.textContent = learning;
       el.masteredCount.textContent = mastered;
       el.totalCount.textContent = CARDS.length;
+      el.progressAllCount.textContent = CARDS.length;
       el.dueTabCount.textContent = due;
       el.starredTabCount.textContent = starredIds.size;
 
@@ -1611,11 +1617,12 @@
       if (restoreSavedCard) {
         const savedId = state.lastCardIdByCat[state.category] || (state.category === (savedPrefs.category || 'all') ? savedPrefs.lastCardId : null);
         const foundIdx = savedId ? state.filtered.findIndex(c => c.id === savedId) : -1;
-        if (foundIdx >= 0) {
+        if (foundIdx >= 0 && (state.category === 'progress_mastered' || getCardSrs(state.filtered[foundIdx].id).status !== 'mastered')) {
           state.index = foundIdx;
         } else {
+          const firstLearningIdx = state.filtered.findIndex(c => getCardSrs(c.id).status === 'learning');
           const firstUnlearnedIdx = state.filtered.findIndex(c => getCardSrs(c.id).status === 'new');
-          state.index = firstUnlearnedIdx >= 0 ? firstUnlearnedIdx : 0;
+          state.index = firstLearningIdx >= 0 ? firstLearningIdx : (firstUnlearnedIdx >= 0 ? firstUnlearnedIdx : (foundIdx >= 0 ? foundIdx : 0));
         }
       } else if (!keepIndex || state.index >= state.filtered.length) {
         state.index = 0;
@@ -1957,6 +1964,10 @@
           t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         }
       });
+      el.btnFilterAll.className = cat === 'all' ? 'bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterNew.className = cat === 'progress_new' ? 'bg-slate-700 text-white border border-slate-700 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterLearning.className = cat === 'progress_learning' ? 'bg-indigo-600 text-white border border-indigo-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition';
+      el.btnFilterMastered.className = cat === 'progress_mastered' ? 'bg-emerald-600 text-white border border-emerald-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition';
     }
 
     function selectCategory(cat) {
@@ -2086,6 +2097,7 @@
     // Filters & Search
     el.searchInput.addEventListener('input', (e) => { state.search = e.target.value; applyFilters(false); });
     document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
+    el.btnFilterAll.addEventListener('click', () => selectCategory('all'));
     el.btnFilterNew.addEventListener('click', () => selectCategory('progress_new'));
     el.btnFilterLearning.addEventListener('click', () => selectCategory('progress_learning'));
     el.btnFilterMastered.addEventListener('click', () => selectCategory('progress_mastered'));
@@ -2206,11 +2218,18 @@
       else if (e.key === 'e' || e.key === 'E') { e.preventDefault(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); }
     });
 
-    // Initialize saved UI prefs & restore last card position
+    // Initialize saved UI prefs & smart landing position
     el.selectAccent.value = state.accent;
     el.selectGender.value = state.gender;
     el.selectRate.value = String(state.rate);
     el.chkUnlearnedOnly.checked = state.unlearnedOnly;
+    if (!savedPrefs.category || savedPrefs.category === 'all') {
+      const hasLearning = CARDS.some(c => getCardSrs(c.id).status === 'learning');
+      const hasNew = CARDS.some(c => getCardSrs(c.id).status === 'new');
+      const hasMastered = CARDS.some(c => getCardSrs(c.id).status === 'mastered');
+      if (hasLearning) state.category = 'progress_learning';
+      else if (hasMastered && hasNew) state.category = 'progress_new';
+    }
     updateCategoryTabStyles(state.category);
     applyFilters(false, true);
   </script>
