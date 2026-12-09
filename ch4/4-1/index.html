@@ -1550,6 +1550,15 @@
         exampleZh: '任何超過 1,000 美元的購買皆享免費標準運送。',
         synonyms: [{ en: 'standard delivery', zh: '標準配送', fromPdf: true }, { en: 'regular shipping', zh: '一般運送', fromPdf: false }],
         tip: '講義 p.7 & p.14：Cost-conscious 客戶常選 standard shipping。'
+      },
+      {
+        id: 110, cat: 'patterns', catLabel: 'Part 3/4/7 必考句型', page: 'p.17',
+        term: 'Let me pull up your order', phonetic: 'KK [lɛt mi pʊl ʌp jʊr ˋɔrdɚ]', pos: '客服常用句型',
+        meaning: '讓我調出您的訂單',
+        exampleEn: 'Please hold for a moment; let me pull up your order in our system.',
+        exampleZh: '請稍候片刻；讓我在系統中調出您的訂單。',
+        synonyms: [{ en: 'Let me check...', zh: '讓我查一下⋯⋯', fromPdf: true }, { en: 'look up your order', zh: '查詢您的訂單', fromPdf: false }],
+        tip: '講義 p.17 客服查詢訂單高頻句型，與 Let me check... 同義互換。'
       }
     ];
 
@@ -2367,6 +2376,7 @@
       });
       cardsList.forEach(c => {
         (c.synonyms || []).forEach((s, idx) => {
+          if (!s.fromPdf) return;
           const key = s.en.trim().toLowerCase();
           if (!seenTerms.has(key)) {
             seenTerms.add(key);

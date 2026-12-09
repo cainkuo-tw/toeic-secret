@@ -3359,6 +3359,7 @@
       });
       cardsList.forEach(c => {
         (c.synonyms || []).forEach((s, idx) => {
+          if (!s.fromPdf) return;
           const key = s.en.trim().toLowerCase();
           if (!seenTerms.has(key)) {
             seenTerms.add(key);
