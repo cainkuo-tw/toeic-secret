@@ -1034,7 +1034,10 @@
       const savedStar = localStorage.getItem(STAR_STORAGE_KEY);
       if (savedStar) starredIds = new Set(JSON.parse(savedStar) || []);
       const savedQuiz = localStorage.getItem(QUIZ_STORAGE_KEY);
-      if (savedQuiz) quizCorrectIds = new Set(JSON.parse(savedQuiz) || []);
+      if (savedQuiz) {
+        const arr = JSON.parse(savedQuiz) || [];
+        quizCorrectIds = new Set(arr.map(x => typeof x === 'number' ? `card_${x}` : String(x)));
+      }
       const rawPrefs = localStorage.getItem(PREFS_STORAGE_KEY);
       if (rawPrefs) savedPrefs = JSON.parse(rawPrefs) || {};
     } catch (e) {}
@@ -1748,8 +1751,8 @@
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
           </div>
-          <div class="flex flex-wrap gap-1">
-            ${(card.synonyms || []).map(s => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${s.en} (${s.zh})</span>`).join('')}
+          <div class="flex flex-wrap gap-1.5">
+            ${(card.synonyms || []).map((s, idx) => `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>`).join('')}
           </div>
         `;
 
@@ -1764,6 +1767,12 @@
           speakText(card.term, e.currentTarget);
         });
         div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        div.querySelectorAll('[data-action="speak-syn"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
+            if (syn) speakText(syn.en, e.currentTarget);
+          });
+        });
         div.querySelector('[data-action="advance-srs"]').addEventListener('click', () => {
           const res = advanceCardSrs(card.id);
           showToast(res.mastered ? `👑 「${card.term}」已完成 4 次曲線複習，真正掌握！` : `📈 「${card.term}」進入階段 ${res.stage}/4，${res.days} 天後複習`);
@@ -1774,13 +1783,60 @@
       });
     }
 
-    // Quiz Engine
+    // Quiz Engine (includes all main terms + all unique synonyms/related English phrases)
+    function buildQuizPool(cardsList) {
+      const items = [];
+      const seenTerms = new Set();
+      cardsList.forEach(c => {
+        const key = c.term.trim().toLowerCase();
+        if (!seenTerms.has(key)) {
+          seenTerms.add(key);
+          items.push({
+            qid: `card_${c.id}`,
+            cardId: c.id,
+            term: c.term,
+            phonetic: c.phonetic,
+            pos: c.pos,
+            meaning: c.meaning,
+            exampleEn: c.exampleEn,
+            exampleZh: c.exampleZh,
+            isSyn: false,
+            sourceTerm: c.term
+          });
+        }
+      });
+      cardsList.forEach(c => {
+        (c.synonyms || []).forEach((s, idx) => {
+          const key = s.en.trim().toLowerCase();
+          if (!seenTerms.has(key)) {
+            seenTerms.add(key);
+            items.push({
+              qid: `syn_${c.id}_${idx}`,
+              cardId: c.id,
+              term: s.en,
+              phonetic: `同義／相關（出自：${c.term}）`,
+              pos: '同義／相關',
+              meaning: s.zh,
+              exampleEn: c.exampleEn,
+              exampleZh: c.exampleZh,
+              isSyn: true,
+              sourceTerm: c.term
+            });
+          }
+        });
+      });
+      return items;
+    }
+
+    const ALL_QUIZ_ITEMS = buildQuizPool(CARDS);
+
     function updateQuizMeta() {
-      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
-      const unansweredCount = basePool.filter(c => !quizCorrectIds.has(c.id)).length;
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      const unansweredCount = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
       el.quizUnansweredCount.textContent = unansweredCount;
       el.quizAllCount.textContent = basePool.length;
-      el.quizCumulativeLabel.textContent = `累積答對 ${quizCorrectIds.size}/${CARDS.length}`;
+      el.quizCumulativeLabel.textContent = `累積答對 ${quizCorrectIds.size}/${ALL_QUIZ_ITEMS.length}`;
       const activeCls = 'px-3 py-1.5 rounded-full text-xs font-bold transition bg-indigo-600 text-white';
       const idleCls = 'px-3 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200';
       el.btnQuizScopeUnanswered.className = state.quiz.scope === 'unanswered' ? activeCls : idleCls;
@@ -1789,8 +1845,9 @@
 
     function startQuizSession(scope = 'unanswered') {
       state.quiz.scope = scope;
-      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
-      let pool = scope === 'unanswered' ? basePool.filter(c => !quizCorrectIds.has(c.id)) : [...basePool];
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      let pool = scope === 'unanswered' ? basePool.filter(item => !quizCorrectIds.has(item.qid)) : [...basePool];
       if (scope === 'unanswered' && pool.length === 0 && basePool.length > 0) {
         updateQuizMeta();
         state.quiz.queue = [];
@@ -1817,10 +1874,11 @@
       el.quizBody.classList.add('hidden');
       el.quizSummary.classList.remove('hidden');
       updateQuizMeta();
-      const basePool = state.filtered.length > 0 ? state.filtered : CARDS;
-      const remaining = basePool.filter(c => !quizCorrectIds.has(c.id)).length;
+      const baseCards = state.filtered.length > 0 ? state.filtered : CARDS;
+      const basePool = buildQuizPool(baseCards);
+      const remaining = basePool.filter(item => !quizCorrectIds.has(item.qid)).length;
       if (allAlreadyDone) {
-        el.quizSummaryStats.textContent = `目前範圍內的 ${basePool.length} 個單字都已經答對過囉！你可以點「全部重答一輪」重新練習。`;
+        el.quizSummaryStats.textContent = `目前範圍內的 ${basePool.length} 個英文詞彙（含同義／相關字）都已經答對過囉！你可以點「全部重答一輪」重新練習。`;
       } else {
         const pct = state.quiz.total > 0 ? Math.round((state.quiz.score / state.quiz.total) * 100) : 0;
         el.quizSummaryStats.textContent = `本次測驗共 ${state.quiz.total} 題，答對 ${state.quiz.score} 題（正確率 ${pct}%）`;
@@ -1854,7 +1912,10 @@
         return;
       }
       const target = state.quiz.queue[state.quiz.pos];
-      const distractors = CARDS.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const distractors = ALL_QUIZ_ITEMS
+        .filter(item => item.qid !== target.qid && item.meaning !== target.meaning && item.term.toLowerCase() !== target.term.toLowerCase())
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
       const options = [target, ...distractors].sort(() => Math.random() - 0.5);
 
       state.quiz.current = target;
@@ -1888,15 +1949,15 @@
       state.quiz.answered = true;
       state.quiz.total += 1;
       const cur = state.quiz.current;
-      const correct = selected.id === cur.id;
+      const correct = selected.qid === cur.qid;
       if (correct) {
         state.quiz.score += 1;
-        quizCorrectIds.add(cur.id);
+        quizCorrectIds.add(cur.qid);
         saveQuizCorrect();
-        advanceCardSrs(cur.id);
+        if (!cur.isSyn) advanceCardSrs(cur.cardId);
       } else {
         state.quiz.wrongItems.push(cur);
-        resetCardSrs(cur.id);
+        if (!cur.isSyn) resetCardSrs(cur.cardId);
       }
       updateQuizMeta();
 
@@ -1904,21 +1965,23 @@
       el.quizOptions.querySelectorAll('button').forEach((b, i) => {
         const opt = state.quiz.options[i];
         b.disabled = true;
-        if (opt.id === cur.id) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
-        else if (opt.id === selected.id && !correct) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
+        if (opt.qid === cur.qid) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-bold text-sm text-emerald-900 flex items-center justify-between gap-2';
+        else if (opt.qid === selected.qid && !correct) b.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-semibold text-sm text-rose-800 flex items-center justify-between gap-2';
         else b.className = 'w-full text-left px-4 py-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-400 flex items-center justify-between gap-2';
       });
       el.quizHintText.classList.remove('hidden');
       el.quizFeedback.classList.remove('hidden');
       el.quizFeedback.className = `rounded-xl p-4 text-sm mb-4 border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+      const statusMsg = correct ? (cur.isSyn ? '✓ 答對了！（同義／相關詞彙）' : '✓ 答對了！記憶曲線已推進') : '✗ 再聽一次！正確答案：' + cur.meaning;
+      const sourceNote = cur.isSyn ? `（出自卡片 ${cur.sourceTerm}）` : '';
       el.quizFeedback.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <p class="font-bold">${correct ? '✓ 答對了！記憶曲線已推進' : '✗ 再聽一次！正確答案：' + cur.meaning}</p>
+          <p class="font-bold">${statusMsg}</p>
           <button id="btnQuizSpeakExample" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
             <span>🔊</span><span>朗讀例句</span>
           </button>
         </div>
-        <p class="text-xs opacity-95"><strong>${cur.term}</strong> — ${cur.exampleEn}</p>
+        <p class="text-xs opacity-95"><strong>${cur.term}</strong> ${sourceNote} — ${cur.exampleEn}</p>
         <p class="text-xs opacity-75 mt-0.5">${cur.exampleZh}</p>
       `;
       const btnEx = document.getElementById('btnQuizSpeakExample');
