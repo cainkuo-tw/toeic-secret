@@ -29,7 +29,7 @@
           <option value="0.95" selected>0.95x</option>
           <option value="1.05">1.05x</option>
         </select>
-        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">重置</button>
+        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">🔄 重考</button>
       </div>
     </div>
   </header>
@@ -39,7 +39,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Ch4-1 多益簡單練習（24 題）</h1>
-          <p class="text-xs text-slate-500">訂單管理：處理與配送 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
+          <p class="text-xs text-slate-500">訂單管理：處理與配送｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
         </div>
         <div class="flex items-center gap-2 text-right">
           <div class="bg-indigo-50 px-2.5 py-1 rounded-lg">
@@ -64,9 +64,15 @@
     </section>
 
     <section id="summaryPanel" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
-        <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800">關閉 ✕</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="summaryHeading" class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
+          <p id="summarySub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRetakeSummary" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+          <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">關閉 ✕</button>
+        </div>
       </div>
       <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
       <div id="summaryWrongWrap" class="hidden">
@@ -76,10 +82,20 @@
     </section>
 
     <div id="questionsContainer" class="space-y-4"></div>
+
+    <section id="bottomCompleteBar" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-sm">
+      <div class="text-2xl mb-1">🎉</div>
+      <h3 class="text-base font-extrabold text-emerald-950">全部題目已作答完成！</h3>
+      <p id="bottomCompleteStats" class="text-xs text-emerald-800 mt-1 mb-3"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnBottomSummary" type="button" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">📊 查看各 Part 成績總結</button>
+        <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+      </div>
+    </section>
   </main>
 
   <script>
-    const MOCK_DATA = {"title": "Ch4-1 多益簡單練習（24 題）", "subtitle": "訂單管理：處理與配送 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)", "backUrl": "../index.html", "backLabel": "← 回 4-1 單字卡", "storageKey": "toeic_ch4_1_practice24_v1", "part1": [{"id": 1, "options": [{"label": "A", "en": "A worker is checking a clipboard beside stacked boxes.", "zh": "一名工作人員正在堆疊的箱子旁查看寫字板。"}, {"label": "B", "en": "Some boxes are being loaded onto a delivery truck.", "zh": "一些箱子正被裝上貨車。"}, {"label": "C", "en": "The shelves have been cleared of all merchandise.", "zh": "貨架上的商品都已清空。"}, {"label": "D", "en": "A man is sitting on a wooden pallet.", "zh": "一名男子坐在木棧板上。"}], "answer": "A", "tip": "工作人員正站著查看寫字板，旁邊是堆疊的紙箱（A）。", "img": "../../../assets/part1/p1_warehouse_clipboard.jpg"}, {"id": 2, "options": [{"label": "A", "en": "A driver is unlocking the front door of a building.", "zh": "司機正打開大樓前門。"}, {"label": "B", "en": "A delivery van is parked near a package.", "zh": "一輛送貨廂型車停在包裹附近。"}, {"label": "C", "en": "Several workers are repairing a vehicle tire.", "zh": "幾名工人正在修理輪胎。"}, {"label": "D", "en": "Boxes are stacked on top of the van.", "zh": "箱子堆在廂型車車頂上。"}], "answer": "B", "tip": "藍色送貨車停在地面包裹與人員旁（B）。", "img": "../../../assets/part1/p1_delivery_van.jpg"}, {"id": 3, "options": [{"label": "A", "en": "A box is being taped on a packing table.", "zh": "一個箱子正放在包裝桌上準備封箱。"}, {"label": "B", "en": "Two employees are carrying a heavy crate together.", "zh": "兩名員工正一起搬重木箱。"}, {"label": "C", "en": "All packages have been placed on the floor.", "zh": "所有包裹都放在地板上。"}, {"label": "D", "en": "A worker is sweeping around the desk.", "zh": "一名工人正在桌子周圍掃地。"}], "answer": "A", "tip": "工作人員站在包裝桌旁處理桌上的紙箱（A）。", "img": "../../../assets/part1/p1_packing_table.jpg"}, {"id": 4, "options": [{"label": "A", "en": "A customer is paying at a cash register.", "zh": "顧客正在收銀機前付款。"}, {"label": "B", "en": "A clerk is standing in front of stocked shelves.", "zh": "店員站在擺滿商品的貨架前。"}, {"label": "C", "en": "The store aisle is completely empty of goods.", "zh": "商店走道完全沒有商品。"}, {"label": "D", "en": "Items are being unpacked from a truck.", "zh": "商品正從貨車上卸下。"}], "answer": "B", "tip": "人員站在擺放商品的貨架前（B）。", "img": "../../../assets/part1/p1_display_shelves.jpg"}], "part2": [{"id": 5, "promptEn": "When will the replacement monitor be shipped?", "promptZh": "替換螢幕何時寄出？", "options": [{"label": "A", "en": "It went out by express courier this morning.", "zh": "今天早上已透過快遞寄出。"}, {"label": "B", "en": "Yes, it has a two-year warranty.", "zh": "是的，有兩年保固。"}, {"label": "C", "en": "Near the loading dock.", "zh": "在裝貨碼頭附近。"}], "answer": "A", "tip": "When 問句不可答 Yes/No（B 錯），A 明確回答已寄出的時間。"}, {"id": 6, "promptEn": "Why was my order held up at the warehouse?", "promptZh": "為什麼我的訂單在倉庫卡住了？", "options": [{"label": "A", "en": "Because one item was temporarily backordered.", "zh": "因為其中一項商品暫時缺貨待補。"}, {"label": "B", "en": "Please hold the line for a moment.", "zh": "請稍候勿掛斷。"}, {"label": "C", "en": "In a cardboard box.", "zh": "在紙箱裡。"}], "answer": "A", "tip": "Why 問句答原因（backordered）。B 為相似字 hold 陷阱。"}, {"id": 7, "promptEn": "Could you waive the rush processing fee?", "promptZh": "可以免除急件處理費嗎？", "options": [{"label": "A", "en": "Sure, since the delay was our system error.", "zh": "可以，因為延誤是我們的系統錯誤所致。"}, {"label": "B", "en": "I waved to the driver.", "zh": "我向司機揮手。"}, {"label": "C", "en": "Next Wednesday afternoon.", "zh": "下週三下午。"}], "answer": "A", "tip": "waive（免除）與 waved（揮手）同音干擾。"}, {"id": 8, "promptEn": "Where can I check the tracking number for my parcel?", "promptZh": "我在哪裡可以查詢包裹追蹤碼？", "options": [{"label": "A", "en": "We sent a link in your confirmation email.", "zh": "我們已在確認信中附上連結。"}, {"label": "B", "en": "About three kilograms.", "zh": "大約三公斤。"}, {"label": "C", "en": "Yes, I packed it myself.", "zh": "是的，我自己包裝的。"}], "answer": "A", "tip": "Where 問句回答查詢位置（確認信中的連結）。"}], "part3": [{"convId": "41-c1", "title": "對話 1：訂單延誤與急件免運處理", "lines": [{"speaker": "W", "gender": "female", "text": "Customer care, this is Maya. How may I assist you?"}, {"speaker": "M", "gender": "male", "text": "Hi, my order #8821 still hasn't arrived, and I need the parts for Friday's setup."}, {"speaker": "W", "gender": "female", "text": "I see a discrepancy in the warehouse log. Let me expedite your replacement today and waive the express shipping fee."}], "zhLines": ["女：客服中心，我是 Maya。請問有什麼可以幫您？", "男：嗨，我的訂單 #8821 還沒到，我週五佈置需要這些零件。", "女：我看到倉庫紀錄有誤差。我今天幫您加急寄出替換件並免除快遞費。"], "questions": [{"id": 9, "q": "Why is the man calling?", "qZh": "男子為什麼打電話？", "options": [{"label": "A", "en": "To report an unreceived order", "zh": "回報尚未收到的訂單"}, {"label": "B", "en": "To cancel a subscription", "zh": "取消訂閱"}, {"label": "C", "en": "To change a credit card", "zh": "更換信用卡"}, {"label": "D", "en": "To apply for a job", "zh": "應徵工作"}], "answer": "A", "tip": "男子表示 order #8821 尚未送達。"}, {"id": 10, "q": "What does Maya offer to do?", "qZh": "Maya 主動提出什麼解決方案？", "options": [{"label": "A", "en": "Send a replacement by express at no extra fee", "zh": "免費以快遞加急寄出替換品"}, {"label": "B", "en": "Close the warehouse", "zh": "關閉倉庫"}, {"label": "C", "en": "Charge a rush fee", "zh": "加收急件費"}, {"label": "D", "en": "Wait until next month", "zh": "等到下個月"}], "answer": "A", "tip": "expedite your replacement + waive the express shipping fee。"}]}, {"convId": "41-c2", "title": "對話 2：包裹破損與退貨保險理賠", "lines": [{"speaker": "M", "gender": "male", "text": "Did the fragile glassware arrive intact?"}, {"speaker": "W", "gender": "female", "text": "Unfortunately, two boxes were crushed in transit. Thankfully, we purchased shipping insurance, so I'm submitting a claim right now."}], "zhLines": ["男：易碎玻璃器皿送達時完好無缺嗎？", "女：很遺憾，有兩箱在運送途中壓壞了。幸好我們有買運送保險，我現在正在申請理賠。"], "questions": [{"id": 11, "q": "What happened to the shipment?", "qZh": "貨件發生了什麼事？", "options": [{"label": "A", "en": "Part of it was damaged during delivery.", "zh": "部分貨件在配送過程中受損。"}, {"label": "B", "en": "It was delivered to the wrong city.", "zh": "被送到錯誤的城市。"}, {"label": "C", "en": "The driver lost the receipt.", "zh": "司機弄丟了收據。"}, {"label": "D", "en": "All items arrived perfectly.", "zh": "所有商品都完美送達。"}], "answer": "A", "tip": "two boxes were crushed in transit 對應 damaged during delivery。"}, {"id": 12, "q": "What is the woman doing now?", "qZh": "女子現在正在做什麼？", "options": [{"label": "A", "en": "Filing an insurance claim", "zh": "申請保險理賠"}, {"label": "B", "en": "Buying new furniture", "zh": "購買新家具"}, {"label": "C", "en": "Driving to the port", "zh": "開車去港口"}, {"label": "D", "en": "Calling a restaurant", "zh": "打電話給餐廳"}], "answer": "A", "tip": "submitting a claim ↔ filing an insurance claim。"}]}], "part4": [{"talkId": "41-t1", "title": "獨白 1：物流中心自動語音通知", "gender": "female", "text": "Thank you for calling SwiftShip Logistics. Due to severe weather, standard deliveries in the northern region may experience a one-day delay. If your package is urgent, please press 1 to speak with an agent about upgrading to overnight courier.", "zhText": "感謝致電 SwiftShip 物流。因惡劣天氣，北區標準配送可能延遲一天。若您的包裹為急件，請按 1 由專員為您升級隔夜快遞。", "questions": [{"id": 13, "q": "What is causing the delivery delay?", "qZh": "造成配送延遲的原因是什麼？", "options": [{"label": "A", "en": "Bad weather", "zh": "惡劣天氣"}, {"label": "B", "en": "A computer virus", "zh": "電腦病毒"}, {"label": "C", "en": "A staff strike", "zh": "員工罷工"}, {"label": "D", "en": "Road construction", "zh": "道路施工"}], "answer": "A", "tip": "Due to severe weather（因惡劣天氣）。"}, {"id": 14, "q": "How can a caller upgrade to overnight shipping?", "qZh": "來電者如何升級為隔夜快遞？", "options": [{"label": "A", "en": "By pressing 1 to reach an agent", "zh": "按 1 轉接專員"}, {"label": "B", "en": "By visiting the post office", "zh": "親自去郵局"}, {"label": "C", "en": "By mailing a check", "zh": "郵寄支票"}, {"label": "D", "en": "By waiting until Friday", "zh": "等到週五"}], "answer": "A", "tip": "press 1 to speak with an agent。"}]}, {"talkId": "41-t2", "title": "獨白 2：客服人員內部交接留言", "gender": "male", "text": "Hi Sarah, this is Tom from the order fulfillment desk. Customer #309 requested a refund because her package was misrouted. Please verify her purchase order number and issue the full reimbursement before 5 p.m.", "zhText": "嗨 Sarah，我是訂單履行部的 Tom。客戶 #309 因包裹寄錯路線要求退款。請在下午五點前核實她的採購單號並辦理全額退款。", "questions": [{"id": 15, "q": "Why did the customer ask for a refund?", "qZh": "客戶為什麼要求退款？", "options": [{"label": "A", "en": "Her parcel was sent along the wrong route.", "zh": "她的包裹被寄錯路線。"}, {"label": "B", "en": "She changed her mind about the color.", "zh": "她對顏色改變心意。"}, {"label": "C", "en": "The price dropped yesterday.", "zh": "昨天價格調降了。"}, {"label": "D", "en": "The website was too slow.", "zh": "網站太慢。"}], "answer": "A", "tip": "misrouted（寄錯路線）對應 sent along the wrong route。"}, {"id": 16, "q": "What should Sarah do before 5 p.m.?", "qZh": "Sarah 應在下午五點前做什麼？", "options": [{"label": "A", "en": "Confirm the order number and refund the money", "zh": "確認訂單編號並退還款項"}, {"label": "B", "en": "Ship a second item", "zh": "寄出第二件商品"}, {"label": "C", "en": "Call the factory", "zh": "打給工廠"}, {"label": "D", "en": "Update the catalog", "zh": "更新型錄"}], "answer": "A", "tip": "verify her purchase order number and issue the full reimbursement。"}]}], "part5": [{"id": 17, "q": "Standard shipping is free for any purchase _______ $1,000.", "qZh": "任何超過 1,000 美元的購買皆享免費標準運送。", "options": [{"label": "A", "en": "exceeding", "zh": "超過（現在分詞）"}, {"label": "B", "en": "exceeded", "zh": "被超過"}, {"label": "C", "en": "exceeds", "zh": "超過（動詞）"}, {"label": "D", "en": "excess", "zh": "過量（名詞）"}], "answer": "A", "tip": "主動分詞片語 exceeding $1,000 修飾 purchase。"}, {"id": 18, "q": "Because of a system _______, several online orders were not processed on time.", "qZh": "因系統錯誤，數筆線上訂單未能準時處理。", "options": [{"label": "A", "en": "error", "zh": "錯誤"}, {"label": "B", "en": "erroneous", "zh": "錯誤的"}, {"label": "C", "en": "erroneously", "zh": "錯誤地"}, {"label": "D", "en": "erred", "zh": "犯錯"}], "answer": "A", "tip": "名詞 system error（系統錯誤）。"}, {"id": 19, "q": "Please keep your receipt in case you need to request a _______.", "qZh": "請保留收據以防需要申請退款。", "options": [{"label": "A", "en": "refund", "zh": "退款"}, {"label": "B", "en": "refunded", "zh": "已退款"}, {"label": "C", "en": "refunding", "zh": "退款中"}, {"label": "D", "en": "refundable", "zh": "可退的"}], "answer": "A", "tip": "不定冠詞 a 後接單數名詞 refund。"}, {"id": 20, "q": "We will dispatch the goods _______ your payment has been confirmed.", "qZh": "一旦確認您的付款，我們就會寄出商品。", "options": [{"label": "A", "en": "once", "zh": "一旦"}, {"label": "B", "en": "despite", "zh": "儘管"}, {"label": "C", "en": "during", "zh": "在⋯⋯期間"}, {"label": "D", "en": "without", "zh": "沒有"}], "answer": "A", "tip": "連接詞 once（一旦）引導完整子句。"}], "part6": [{"passageId": "41-p6", "title": "訂單狀態與補償通知信", "body": "Dear Valued Customer,\n\nWe noticed that your order (#4410) was [21] at our regional hub due to a labeling mistake. We have already corrected the address and upgraded your shipment to priority air [22] no extra cost. [23] Please accept our apologies for the [24] and contact us anytime if you need further assistance.", "zhBody": "親愛的貴賓：我們發現您的訂單（#4410）因標籤錯誤而在區域轉運站延誤。我們已更正地址並免費升級優先空運。該包裹將於明天下午五點前送達。對於造成的不便敬請見諒。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格", "options": [{"label": "A", "en": "delayed", "zh": "延誤的"}, {"label": "B", "en": "delaying", "zh": "延誤"}, {"label": "C", "en": "delay", "zh": "延誤"}, {"label": "D", "en": "delays", "zh": "延誤"}], "answer": "A", "tip": "被動語態 was delayed。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格", "options": [{"label": "A", "en": "at", "zh": "以（at no extra cost）"}, {"label": "B", "en": "on", "zh": "在"}, {"label": "C", "en": "for", "zh": "為了"}, {"label": "D", "en": "to", "zh": "向"}], "answer": "A", "tip": "固定片語 at no extra cost（不額外收費）。"}, {"id": 23, "q": "Blank [23] (Sentence Insertion)", "qZh": "第 23 格（整句插入）", "options": [{"label": "A", "en": "The parcel is expected to arrive by 5 p.m. tomorrow.", "zh": "包裹預計明天下午五點前送達。"}, {"label": "B", "en": "Our store sells kitchen furniture as well.", "zh": "本店也販售廚房家具。"}, {"label": "C", "en": "Please submit your resume by Friday.", "zh": "請於週五前遞交履歷。"}, {"label": "D", "en": "Parking is free on weekends.", "zh": "週末停車免費。"}], "answer": "A", "tip": "承接前句的升級空運，說明預計送達時間。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格", "options": [{"label": "A", "en": "inconvenience", "zh": "不便（名詞）"}, {"label": "B", "en": "inconvenient", "zh": "不便的"}, {"label": "C", "en": "conveniently", "zh": "方便地"}, {"label": "D", "en": "convenient", "zh": "方便的"}], "answer": "A", "tip": "the 後接名詞 inconvenience。"}]}]};
+    const MOCK_DATA = {"title": "Ch4-1 多益簡單練習（24 題）", "subtitle": "訂單管理：處理與配送｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)", "backUrl": "../index.html", "backLabel": "← 回 4-1 單字卡", "storageKey": "toeic_ch4_1_practice_v1", "part1": [{"id": 1, "options": [{"label": "A", "en": "A worker is checking an invoice beside stacked boxes.", "zh": "工作人員正在堆疊的紙箱旁核對發票。"}, {"label": "B", "en": "Boxes are being loaded onto a plane.", "zh": "箱子正被裝上飛機。"}, {"label": "C", "en": "Shelves have been completely emptied.", "zh": "貨架已被完全清空。"}, {"label": "D", "en": "A man is sitting on a wooden pallet.", "zh": "一名男子坐在木棧板上。"}], "answer": "A", "tip": "4-1 核心字彙 invoice（發票）：工作人員站在木棧板旁核對寫字板上的發票／清單（A）。", "img": "../../../assets/part1/p1_warehouse_clipboard.jpg"}, {"id": 2, "options": [{"label": "A", "en": "A delivery van is parked beside packages ready to be dispatched.", "zh": "一輛送貨車停在待出貨的包裹旁。"}, {"label": "B", "en": "A driver is washing a delivery truck.", "zh": "司機正在洗貨車。"}, {"label": "C", "en": "Packages are hanging from the ceiling.", "zh": "包裹掛在天花板上。"}, {"label": "D", "en": "A van is crossing a highway bridge.", "zh": "貨車正在過高速公路橋。"}], "answer": "A", "tip": "4-1 核心字彙 dispatched（已出貨／派送）：送貨車停在待出貨包裹與推車旁（A）。", "img": "../../../assets/part1/p1_delivery_van.jpg"}, {"id": 3, "options": [{"label": "A", "en": "A parcel is being sealed on a packing table for express delivery.", "zh": "包裹正在包裝桌上封箱準備快速配送。"}, {"label": "B", "en": "Items are scattered across the carpet.", "zh": "物品散落在地毯上。"}, {"label": "C", "en": "Two workers are carrying a heavy sofa.", "zh": "兩名工人正在搬沙發。"}, {"label": "D", "en": "A wooden table is being repainted.", "zh": "木桌正在重新上漆。"}], "answer": "A", "tip": "4-1 核心字彙 express delivery（快速配送）：人員正封箱並備妥出貨標籤（A）。", "img": "../../../assets/part1/p1_packing_table.jpg"}, {"id": 4, "options": [{"label": "A", "en": "A worker is scanning a tracking number on a shipping box.", "zh": "工作人員正在掃描出貨紙箱上的追蹤編號。"}, {"label": "B", "en": "A driver is locking the warehouse gate.", "zh": "司機正在鎖倉庫大門。"}, {"label": "C", "en": "Boxes are falling off a storage rack.", "zh": "箱子正從儲物架掉落。"}, {"label": "D", "en": "A clerk is counting cash at a register.", "zh": "店員在收銀機旁數現金。"}], "answer": "A", "tip": "4-1 核心字彙 tracking number（追蹤編號）：人員在物流中心手持掃描器掃描紙箱條碼（A）。", "img": "../../../assets/part1/p1_loading_dock_truck.jpg"}], "part2": [{"id": 5, "promptEn": "Could you pull up order number 48291 and check its tracking status?", "promptZh": "可以幫我調出訂單編號 48291 並查詢追蹤狀態嗎？", "options": [{"label": "A", "en": "Sure, according to our records, it is currently in transit.", "zh": "沒問題，根據紀錄，目前正在運送途中。"}, {"label": "B", "en": "Yes, I pulled the door shut.", "zh": "是的，我把門拉上了。"}, {"label": "C", "en": "Near the wholesale division.", "zh": "在批發部門附近。"}], "answer": "A", "tip": "4-1 核心片語 pull up（調出紀錄）、order number、tracking status、according to our records、in transit。"}, {"id": 6, "promptEn": "Why was our bulk order held up at the distribution center?", "promptZh": "為什麼我們的大量訂單會在配送中心卡關延誤？", "options": [{"label": "A", "en": "There was a discrepancy in the purchase order, but we'll process it right away.", "zh": "採購單有資料不符，但我們會立刻處理。"}, {"label": "B", "en": "No later than Thursday afternoon.", "zh": "最遲星期四下午。"}, {"label": "C", "en": "At a flat rate of twenty dollars.", "zh": "固定運費二十美元。"}], "answer": "A", "tip": "4-1 核心字彙 bulk order、held up、discrepancy、purchase order、right away。"}, {"id": 7, "promptEn": "Can you waive the rush processing fee since the delay was on our end?", "promptZh": "既然延誤是貴方造成的，可以免除急件處理費嗎？", "options": [{"label": "A", "en": "Yes, with manager approval, we'll waive the handling fee and expedite shipment.", "zh": "可以，經主管核准後，我們會免除手續費並加快出貨。"}, {"label": "B", "en": "I waved to the courier outside.", "zh": "我向門外的快遞員揮手。"}, {"label": "C", "en": "It arrived in a remote area.", "zh": "它送達偏遠地區了。"}], "answer": "A", "tip": "4-1 核心片語 waive fee、rush processing、delay was on our end、manager approval、handling fee、expedite shipment。"}, {"id": 8, "promptEn": "What's the expected delivery date for this time-sensitive shipment?", "promptZh": "這批有時效性的貨件預計送達日期是什麼時候？", "options": [{"label": "A", "en": "If we arrange delivery by express method, it will arrive no later than Thursday.", "zh": "若改用快遞方式安排配送，最遲週四會送達。"}, {"label": "B", "en": "Because our customers are cost-conscious.", "zh": "因為我們的顧客很注重成本。"}, {"label": "C", "en": "Yes, it is still pending.", "zh": "是的，它仍在待處理中。"}], "answer": "A", "tip": "4-1 核心片語 delivery date、time-sensitive、arrange delivery、shipping method、no later than Thursday。"}], "part3": [{"convId": "41-c1", "title": "對話 1：批發訂單延誤與急件免運處理", "lines": [{"speaker": "M", "gender": "male", "text": "Hi, I'm calling from the wholesale division about order number 30512. Its tracking status still says Pending."}, {"speaker": "W", "gender": "female", "text": "Let me pull up your order. Unfortunately, one item was out of stock, so it was held up. Since the delay was on our end, I can arrange priority arrangement within the hour."}, {"speaker": "M", "gender": "male", "text": "Will there be an extra handling fee for express delivery to a remote area?"}, {"speaker": "W", "gender": "female", "text": "No, we'll waive the fee and email you a new tracking number and updated invoice ASAP."}], "zhLines": ["男：您好，我代表批發部門致電詢問訂單編號 30512，追蹤狀態仍顯示待處理（Pending）。", "女：讓我調出您的訂單。很抱歉有項商品缺貨導致延誤。因疏失在我方，我會在一小時內為您安排優先處理。", "男：寄往偏遠地區使用快遞配送會有額外手續費嗎？", "女：不會，我們會免除該費用並儘快寄出新追蹤編號與更新發票。"], "questions": [{"id": 9, "q": "What is the current tracking status of order 30512?", "qZh": "訂單 30512 目前的追蹤狀態為何？", "options": [{"label": "A", "en": "Pending", "zh": "待處理"}, {"label": "B", "en": "Delivered", "zh": "已送達"}, {"label": "C", "en": "In Transit", "zh": "運送中"}, {"label": "D", "en": "Canceled", "zh": "已取消"}], "answer": "A", "tip": "4-1 訂單狀態字彙：Pending / Processing / Shipped / In Transit / Delivered。"}, {"id": 10, "q": "What will the woman do within the hour?", "qZh": "女子一小時內會做什麼？", "options": [{"label": "A", "en": "Set up a priority arrangement for shipment", "zh": "安排優先出貨處理"}, {"label": "B", "en": "Charge a remote area fee", "zh": "加收偏遠地區費"}, {"label": "C", "en": "Cancel the purchase order", "zh": "取消採購單"}, {"label": "D", "en": "Ask for negotiable rates", "zh": "要求議價運費"}], "answer": "A", "tip": "4-1 核心片語 priority arrangement、within the hour。"}]}, {"convId": "41-c2", "title": "對話 2：商業客戶運費與運送方式協商", "lines": [{"speaker": "W", "gender": "female", "text": "Our commercial customers are very cost-conscious, so they prefer standard delivery at a flat rate."}, {"speaker": "M", "gender": "male", "text": "Understood, however, this bulk order is time-sensitive and must arrive no later than Thursday. Is express delivery necessary?"}, {"speaker": "W", "gender": "female", "text": "Yes, let's process the order as soon as possible so it is dispatched from our distribution center today."}], "zhLines": ["女：我們的商業客戶很注重成本，偏好固定費率的標準配送。", "男：了解，不過這筆大量訂單有時效性，最遲週四須送達。有需要快遞嗎？", "女：需要的，請儘快處理訂單，讓貨件今天就能從配送中心出貨。"], "questions": [{"id": 11, "q": "What shipping method do the commercial customers usually prefer?", "qZh": "商業客戶通常偏好哪種運送方式？", "options": [{"label": "A", "en": "Standard delivery at a flat rate", "zh": "固定費率的標準配送"}, {"label": "B", "en": "Overnight air freight", "zh": "隔夜空運"}, {"label": "C", "en": "In-store pickup only", "zh": "僅限門市自取"}, {"label": "D", "en": "Priority courier", "zh": "優先快遞"}], "answer": "A", "tip": "4-1 核心字彙 commercial customers、cost-conscious、standard delivery、flat rate。"}, {"id": 12, "q": "When will the bulk order be dispatched?", "qZh": "這筆大量訂單何時會出貨？", "options": [{"label": "A", "en": "Today", "zh": "今天"}, {"label": "B", "en": "Next Monday", "zh": "下週一"}, {"label": "C", "en": "In two weeks", "zh": "兩週後"}, {"label": "D", "en": "On Sunday", "zh": "週日"}], "answer": "A", "tip": "4-1 核心動詞 dispatched（出貨）：dispatched from our distribution center today。"}]}], "part4": [{"talkId": "41-t1", "title": "獨白 1：物流中心系統更新與配送通知", "gender": "female", "text": "Attention wholesale division clients. Due to a brief system error yesterday, some confirmation emails showed Pending instead of Processing. All affected purchase orders have now been dispatched from our distribution center. Please check your updated invoice and new tracking number online. If you have any concern, call our customer service department right away.", "zhText": "批發部門客戶請注意。因昨日短暫系統錯誤，部分確認信顯示為待處理而非處理中。所有受影響採購單現已從配送中心出貨。請線上查看更新發票與新追蹤編號。如有任何疑慮，請立即致電客服部。", "questions": [{"id": 13, "q": "What caused the incorrect order status in the emails?", "qZh": "信件中訂單狀態誤植的原因為何？", "options": [{"label": "A", "en": "A temporary system error", "zh": "暫時性的系統錯誤"}, {"label": "B", "en": "A remote area delay", "zh": "偏遠地區延誤"}, {"label": "C", "en": "A missing signature", "zh": "漏簽名"}, {"label": "D", "en": "An unpaid handling fee", "zh": "未付手續費"}], "answer": "A", "tip": "4-1 核心字彙 system error、confirmation email、Pending、Processing。"}, {"id": 14, "q": "What are clients advised to check online?", "qZh": "建議客戶線上查看什麼？", "options": [{"label": "A", "en": "Their updated invoice and new tracking number", "zh": "更新發票與新追蹤編號"}, {"label": "B", "en": "New wholesale rates", "zh": "新批發費率"}, {"label": "C", "en": "Store opening hours", "zh": "門市營業時間"}, {"label": "D", "en": "Product warranties", "zh": "產品保固"}], "answer": "A", "tip": "4-1 核心字彙 updated invoice、new tracking number。"}]}, {"talkId": "41-t2", "title": "獨白 2：客服人員跟進急件留言", "gender": "male", "text": "Hi Mr. Lin, this is Alex from the customer service department following up on order number 9940. Our manager approved your request to expedite shipment, and we will waive the rush processing fee. The status has changed from Shipped to In Transit, and your parcel should arrive by Thursday. We'll make a follow-up call once it is marked Delivered.", "zhText": "林先生您好，我是客服部 Alex，跟進訂單編號 9940。主管已核准您的加快出貨申請，並免除急件處理費。狀態已從已出貨更新為運送中，包裹預計週四送達。待顯示已送達後我們會再致電追蹤。", "questions": [{"id": 15, "q": "What did the manager approve?", "qZh": "主管核准了什麼？", "options": [{"label": "A", "en": "Expediting the shipment without a rush fee", "zh": "加快出貨且免急件費"}, {"label": "B", "en": "Canceling the bulk order", "zh": "取消大量訂單"}, {"label": "C", "en": "Changing the shipping address", "zh": "更改地址"}, {"label": "D", "en": "Charging negotiable rates", "zh": "收取議價運費"}], "answer": "A", "tip": "4-1 核心字彙 manager approval、expedite shipment、waive fee、rush processing。"}, {"id": 16, "q": "When will Alex make a follow-up call?", "qZh": "Alex 何時會再撥打追蹤電話？", "options": [{"label": "A", "en": "After the order status shows Delivered", "zh": "訂單狀態顯示已送達後"}, {"label": "B", "en": "Before the order is processed", "zh": "處理訂單前"}, {"label": "C", "en": "Next month", "zh": "下個月"}, {"label": "D", "en": "Within the hour", "zh": "一小時內"}], "answer": "A", "tip": "4-1 核心字彙 follow-up call、Delivered。"}]}], "part5": [{"id": 17, "q": "Because the shipment is _______, please arrange express delivery right away.", "qZh": "因為這批貨件有時效性，請立即安排快遞配送。", "options": [{"label": "A", "en": "time-sensitive", "zh": "有時效性的"}, {"label": "B", "en": "cost-conscious", "zh": "注重成本的"}, {"label": "C", "en": "remote", "zh": "偏遠的"}, {"label": "D", "en": "pending", "zh": "待處理的"}], "answer": "A", "tip": "4-1 核心形容詞 time-sensitive（有時效性的）。"}, {"id": 18, "q": "We offer negotiable _______ for wholesale division clients placing bulk orders.", "qZh": "我們為下大量訂單的批發部門客戶提供可議價的運費費率。", "options": [{"label": "A", "en": "rates", "zh": "費率"}, {"label": "B", "en": "concerns", "zh": "疑慮"}, {"label": "C", "en": "errors", "zh": "錯誤"}, {"label": "D", "en": "methods", "zh": "方式"}], "answer": "A", "tip": "4-1 核心搭配 negotiable rates（可議價的費率）。"}, {"id": 19, "q": "Please report any _______ between the purchase order and the updated invoice.", "qZh": "若採購單與更新發票有任何差異，請立即回報。", "options": [{"label": "A", "en": "discrepancy", "zh": "差異；不符"}, {"label": "B", "en": "discrepant", "zh": "有差異的"}, {"label": "C", "en": "discrepantly", "zh": "不一致地"}, {"label": "D", "en": "discrepancies", "zh": "差異（複數；any 後接單數可數名詞表任一）"}], "answer": "A", "tip": "4-1 核心字彙 discrepancy（差異／不符）。"}, {"id": 20, "q": "All rush orders must be dispatched _______ Thursday to meet the client's deadline.", "qZh": "所有急件最遲須於週四出貨以趕上客戶期限。", "options": [{"label": "A", "en": "no later than", "zh": "不遲於；最遲"}, {"label": "B", "en": "according to", "zh": "根據"}, {"label": "C", "en": "instead of", "zh": "而不是"}, {"label": "D", "en": "in transit", "zh": "運送中"}], "answer": "A", "tip": "4-1 核心片語 no later than Thursday（最遲星期四）。"}], "part6": [{"passageId": "41-p1", "title": "訂單處理與物流補償通知信", "body": "Dear Ms. Chen,\n\nThank you for your recent [21] with our wholesale division. According to our records, your order was temporarily [22] due to a system update. [23] We have obtained manager approval to waive the handling fee and upgrade your shipping method to express delivery at no extra cost. Your parcel has left our facility and is now [24].\n\nBest regards,\nCustomer Service", "zhBody": "陳小姐您好：感謝您近期向本批發部門採購。根據紀錄，您的訂單因系統更新暫時延誤。這項延誤是我們造成的疏失，深感抱歉。我們已獲主管核准免除手續費，並免費升級為快遞配送。包裹已離開廠區，目前正在運送途中。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格", "options": [{"label": "A", "en": "transaction", "zh": "交易"}, {"label": "B", "en": "concern", "zh": "擔憂"}, {"label": "C", "en": "discrepancy", "zh": "差異"}, {"label": "D", "en": "delay", "zh": "延誤"}], "answer": "A", "tip": "4-1 核心字彙 transaction（交易）。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格", "options": [{"label": "A", "en": "held up", "zh": "耽擱；延誤"}, {"label": "B", "en": "pulled up", "zh": "調出"}, {"label": "C", "en": "waived", "zh": "免除"}, {"label": "D", "en": "arrived", "zh": "抵達"}], "answer": "A", "tip": "4-1 核心片語 held up（受阻／延誤）。"}, {"id": 23, "q": "Blank [23] (Sentence Insertion)", "qZh": "第 23 格（整句插入）", "options": [{"label": "A", "en": "We apologize that the delay was on our end.", "zh": "我們為延誤是我方疏失致歉。"}, {"label": "B", "en": "Please pay the flat rate immediately.", "zh": "請立即支付固定運費。"}, {"label": "C", "en": "Our store closes at five.", "zh": "本店五點關門。"}, {"label": "D", "en": "All items are out of stock.", "zh": "所有商品皆缺貨。"}], "answer": "A", "tip": "4-1 核心句型 the delay was on our end，承接下文免除手續費與升級快遞。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格", "options": [{"label": "A", "en": "in transit", "zh": "運送途中"}, {"label": "B", "en": "out of stock", "zh": "缺貨"}, {"label": "C", "en": "remote area", "zh": "偏遠地區"}, {"label": "D", "en": "pending", "zh": "待處理"}], "answer": "A", "tip": "4-1 核心狀態片語 in transit（運送途中）。"}]}]};
     const STORAGE_KEY = MOCK_DATA.storageKey;
 
     let answers = {};
@@ -109,15 +125,39 @@
       return found || (gender === 'male' && pool.length > 1 ? pool[1] : pool[0]);
     }
 
-    function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+    const ACCENT_ZH = {
+      'en-US': '美式',
+      'en-GB': '英式',
+      'en-CA': '加拿大',
+      'en-AU': '澳洲',
+    };
+    function getVoiceLabel(accent, gender = 'female') {
+      const a = ACCENT_ZH[accent] || '美式';
+      const g = gender === 'male' ? '男音' : '女音';
+      return `${a} ${g}`;
+    }
+
+    let speechTimer = null;
+    let speechRunId = 0;
+    function isSpeakingActive() {
+      return Boolean(speechTimer || (window.speechSynthesis && window.speechSynthesis.speaking));
+    }
+    function stopSpeech() {
+      speechRunId += 1;
+      if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
 
     function speakSequence(segments, btn) {
       if (!('speechSynthesis' in window)) return;
       stopSpeech();
+      const runId = speechRunId;
       let idx = 0;
       const orig = btn ? btn.innerHTML : '';
       if (btn) btn.innerHTML = '<span>⏹️</span><span>播放中...</span>';
       function next() {
+        speechTimer = null;
+        if (runId !== speechRunId) return;
         if (idx >= segments.length) { if (btn) btn.innerHTML = orig; return; }
         const seg = segments[idx++];
         const u = new SpeechSynthesisUtterance(seg.text);
@@ -125,7 +165,15 @@
         u.rate = currentRate;
         const v = pickVoice(currentAccent, seg.gender || 'female');
         if (v) u.voice = v;
-        u.onend = () => next();
+        u.onend = () => {
+          if (runId !== speechRunId) return;
+          const wait = seg.pauseAfter || 0;
+          if (wait > 0 && idx < segments.length) {
+            speechTimer = setTimeout(next, wait);
+          } else {
+            next();
+          }
+        };
         u.onerror = () => { if (btn) btn.innerHTML = orig; };
         window.speechSynthesis.speak(u);
       }
@@ -190,6 +238,14 @@
       document.getElementById('statProgress').textContent = `${done} / ${all.length}`;
       document.getElementById('statScore').textContent = `${ok} (${pct}%)`;
       document.getElementById('progressBar').style.width = `${Math.round((done / all.length) * 100)}%`;
+
+      const bottomBar = document.getElementById('bottomCompleteBar');
+      if (all.length > 0 && done === all.length) {
+        bottomBar.classList.remove('hidden');
+        document.getElementById('bottomCompleteStats').textContent = `總共 ${all.length} 題，答對 ${ok} 題（正確率 ${pct}%）`;
+      } else {
+        bottomBar.classList.add('hidden');
+      }
     }
 
     function selectAnswer(qid, label) {
@@ -198,46 +254,76 @@
       saveAnswers();
       updateStats();
       renderQuestions();
+      const all = getAllFlatQuestions();
+      if (all.length > 0 && all.every(q => answers[q.id])) {
+        showSummary(true);
+      }
     }
 
-    function renderOptionButtons(q, hideTextUntilAnswered = false) {
+    function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female') {
       const userAns = answers[q.id];
       const isAnswered = Boolean(userAns);
       const wrap = document.createElement('div');
       wrap.className = 'grid grid-cols-1 gap-2 mt-2.5';
+      const vLabel = getVoiceLabel(currentAccent, voiceGender);
 
       q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 ';
-        if (!isAnswered) cls += 'border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
-        else {
-          btn.disabled = true;
+        if (!isAnswered) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
+          const textHtml = hideTextUntilAnswered
+            ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
+            : `<span>${opt.en}</span>`;
+          btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
+          btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
+          wrap.appendChild(btn);
+        } else {
+          const row = document.createElement('div');
+          let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-center justify-between gap-2 ';
           if (opt.label === q.answer) cls += 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
           else if (opt.label === userAns) cls += 'border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold';
-          else cls += 'border-slate-200 bg-slate-50 text-slate-400';
+          else cls += 'border-slate-200 bg-slate-50 text-slate-500';
+          row.className = cls;
+
+          const textHtml = `<span>${opt.en}${opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}</span>`;
+          const left = document.createElement('span');
+          left.className = 'flex items-start gap-2.5 min-w-0';
+          left.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}`;
+
+          const playOpt = document.createElement('button');
+          playOpt.type = 'button';
+          playOpt.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap';
+          playOpt.innerHTML = `<span>🔊</span><span>${vLabel}</span>`;
+          playOpt.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: opt.en, gender: voiceGender }], playOpt);
+          });
+
+          row.appendChild(left);
+          row.appendChild(playOpt);
+          wrap.appendChild(row);
         }
-        btn.className = cls;
-
-        const textHtml = (hideTextUntilAnswered && !isAnswered)
-          ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
-          : `<span>${opt.en}${isAnswered && opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}</span>`;
-
-        btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
-        btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
-        wrap.appendChild(btn);
       });
 
       if (isAnswered) {
         const fb = document.createElement('div');
         const isCorrect = userAns === q.answer;
         fb.className = `mt-2.5 rounded-xl p-3 text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        const p2Label = getVoiceLabel(currentAccent, 'female');
         fb.innerHTML = `
           <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
           ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
-          ${q.promptEn ? `<div class="text-slate-800 font-semibold mb-1">原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></div>` : ''}
+          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button></div>` : ''}
           <div>💡 解析：${q.tip}</div>
         `;
+        const p2Btn = fb.querySelector('.play-p2-prompt');
+        if (p2Btn) {
+          p2Btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: q.promptEn, gender: 'female' }], p2Btn);
+          });
+        }
         wrap.appendChild(fb);
       }
       return wrap;
@@ -257,13 +343,19 @@
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
           const mediaHtml = q.img ? `<img src="${q.img}" alt="TOEIC Part 1 Photo ${q.id}" class="w-full max-w-lg mx-auto rounded-xl border border-slate-300 shadow-sm aspect-[4/3] object-cover grayscale" loading="lazy" />` : (q.svg || '');
-          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D</button></div><div class="mb-3">${mediaHtml}</div>`;
+          const p1Voice = getVoiceLabel(currentAccent, 'female');
+          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button></div><div class="mb-3">${mediaHtml}</div>`;
           const btn = card.querySelector('.play-p1');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence(q.options.map(o => ({ text: `Option ${o.label}. ${o.en}`, gender: 'female' })), btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [];
+            q.options.forEach(o => {
+              segs.push({ text: `Option ${o.label}`, gender: 'female', pauseAfter: 650 });
+              segs.push({ text: o.en, gender: 'female', pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
           });
-          card.appendChild(renderOptionButtons(q, true));
+          card.appendChild(renderOptionButtons(q, true, 'female'));
           sec.appendChild(card);
         });
         container.appendChild(sec);
@@ -277,13 +369,20 @@
           const card = document.createElement('div');
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
-          card.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句與 A–C</button></div>`;
+          const p2QVoice = getVoiceLabel(currentAccent, 'female');
+          const p2AVoice = getVoiceLabel(currentAccent, 'male');
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button></div>`;
           const btn = card.querySelector('.play-p2');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence([{ text: q.promptEn, gender: 'female' }, ...q.options.map(o => ({ text: `${o.label}. ${o.en}`, gender: 'male' }))], btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [{ text: q.promptEn, gender: 'female', pauseAfter: 900 }];
+            q.options.forEach(o => {
+              segs.push({ text: o.label, gender: 'male', pauseAfter: 550 });
+              segs.push({ text: o.en, gender: 'male', pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
           });
-          card.appendChild(renderOptionButtons(q, true));
+          card.appendChild(renderOptionButtons(q, true, 'male'));
           sec.appendChild(card);
         });
         container.appendChild(sec);
@@ -297,11 +396,12 @@
           const block = document.createElement('div');
           block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
           const allAns = conv.questions.every(q => answers[q.id]);
-          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
+          const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(currentAccent, l.gender)}`))].join(' · ');
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(currentAccent, l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
           const btn = block.querySelector('.play-p3');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender })), btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender, pauseAfter: 450 })), btn);
           });
           conv.questions.forEach(q => {
             const qBox = document.createElement('div');
@@ -324,10 +424,11 @@
           const block = document.createElement('div');
           block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
           const allAns = talk.questions.every(q => answers[q.id]);
-          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
+          const p4Voice = getVoiceLabel(currentAccent, talk.gender);
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
           const btn = block.querySelector('.play-p4');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
             speakSequence([{ text: talk.text, gender: talk.gender }], btn);
           });
           talk.questions.forEach(q => {
@@ -386,7 +487,20 @@
       renderPassageSection('p7', 'Part 7 閱讀理解', MOCK_DATA.part7, 'bg-amber-100 text-amber-800');
     }
 
-    function showSummary() {
+    function showSummary(isCompleted = false) {
+      const allCheck = getAllFlatQuestions();
+      const doneCheck = allCheck.filter(q => answers[q.id]).length;
+      const okCheck = allCheck.filter(q => answers[q.id] === q.answer).length;
+      const pctCheck = doneCheck > 0 ? Math.round((okCheck / doneCheck) * 100) : 0;
+      const heading = document.getElementById('summaryHeading');
+      const sub = document.getElementById('summarySub');
+      if (isCompleted || (allCheck.length > 0 && doneCheck === allCheck.length)) {
+        heading.textContent = '🎉 全部測驗完成！成績總結';
+        sub.textContent = `總共 ${allCheck.length} 題，答對 ${okCheck} 題（正確率 ${pctCheck}%）— 可點右側「重新測驗（重考）」再練一次`;
+      } else {
+        heading.textContent = '📊 測驗成績總結';
+        sub.textContent = `目前已作答 ${doneCheck} / ${allCheck.length} 題`;
+      }
       const panel = document.getElementById('summaryPanel');
       const grid = document.getElementById('summaryGrid');
       const wrongWrap = document.getElementById('summaryWrongWrap');
@@ -428,15 +542,26 @@
       panel.classList.remove('hidden');
     }
 
-    document.getElementById('accentSelect').addEventListener('change', (e) => { currentAccent = e.target.value; });
-    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
-    document.getElementById('btnShowSummary').addEventListener('click', showSummary);
-    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
-    document.getElementById('btnResetAll').addEventListener('click', () => {
-      stopSpeech(); answers = {}; saveAnswers();
+    function retakeTest() {
+      stopSpeech();
+      answers = {};
+      saveAnswers();
+      currentPart = 'all';
+      updatePartTabs();
       document.getElementById('summaryPanel').classList.add('hidden');
-      updateStats(); renderQuestions();
-    });
+      updateStats();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
+    document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
+    document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
+    document.getElementById('btnResetAll').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
 
     buildTabs();
     updateStats();

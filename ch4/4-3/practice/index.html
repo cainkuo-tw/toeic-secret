@@ -29,7 +29,7 @@
           <option value="0.95" selected>0.95x</option>
           <option value="1.05">1.05x</option>
         </select>
-        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">重置</button>
+        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">🔄 重考</button>
       </div>
     </div>
   </header>
@@ -39,7 +39,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div>
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Ch4-3 多益簡單練習（24 題）</h1>
-          <p class="text-xs text-slate-500">交易進行：定價與結帳 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
+          <p class="text-xs text-slate-500">交易進行：定價與結帳｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
         </div>
         <div class="flex items-center gap-2 text-right">
           <div class="bg-indigo-50 px-2.5 py-1 rounded-lg">
@@ -64,9 +64,15 @@
     </section>
 
     <section id="summaryPanel" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
-        <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800">關閉 ✕</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="summaryHeading" class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
+          <p id="summarySub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRetakeSummary" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+          <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">關閉 ✕</button>
+        </div>
       </div>
       <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
       <div id="summaryWrongWrap" class="hidden">
@@ -76,10 +82,20 @@
     </section>
 
     <div id="questionsContainer" class="space-y-4"></div>
+
+    <section id="bottomCompleteBar" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-sm">
+      <div class="text-2xl mb-1">🎉</div>
+      <h3 class="text-base font-extrabold text-emerald-950">全部題目已作答完成！</h3>
+      <p id="bottomCompleteStats" class="text-xs text-emerald-800 mt-1 mb-3"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnBottomSummary" type="button" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">📊 查看各 Part 成績總結</button>
+        <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+      </div>
+    </section>
   </main>
 
   <script>
-    const MOCK_DATA = {"title": "Ch4-3 多益簡單練習（24 題）", "subtitle": "交易進行：定價與結帳 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)", "backUrl": "../index.html", "backLabel": "← 回 4-3 單字卡", "storageKey": "toeic_ch4_3_practice24_v1", "part1": [{"id": 1, "options": [{"label": "A", "en": "A shopper is at a checkout counter with a cashier.", "zh": "一名顧客在結帳櫃台與收銀員面前。"}, {"label": "B", "en": "Boxes are being unloaded from an airplane.", "zh": "箱子正從飛機卸下。"}, {"label": "C", "en": "A clerk is locking the entrance gate.", "zh": "店員正鎖上大門。"}, {"label": "D", "en": "Customers are sitting on benches outside.", "zh": "顧客坐在外面的長椅上。"}], "answer": "A", "tip": "畫面為收銀結帳櫃台情境（A）。", "img": "../../../assets/part1/p1_checkout_counter.jpg"}, {"id": 2, "options": [{"label": "A", "en": "A price sign is displayed on the table next to electronics.", "zh": "電子產品旁的桌上擺著價格標示牌。"}, {"label": "B", "en": "A cashier is counting coins on the floor.", "zh": "收銀員在地板數硬幣。"}, {"label": "C", "en": "The display table has been folded up.", "zh": "展示桌已被收起來。"}, {"label": "D", "en": "A customer is carrying a large plant out the door.", "zh": "顧客抱著大盆栽走出門。"}], "answer": "A", "tip": "桌上有 $299 標價牌與平板電腦（A）。", "img": "../../../assets/part1/p1_price_sign_electronics.jpg"}, {"id": 3, "options": [{"label": "A", "en": "Merchandise is being prepared at a counter.", "zh": "商品正在櫃台準備包裝。"}, {"label": "B", "en": "A mechanic is fixing a cash register.", "zh": "技師在修理收銀機。"}, {"label": "C", "en": "The store is closed for renovation.", "zh": "商店因裝修關閉。"}, {"label": "D", "en": "Customers are reading menus in a cafe.", "zh": "顧客在咖啡廳看菜單。"}], "answer": "A", "tip": "人員正在櫃台旁處理盒裝商品（A）。", "img": "../../../assets/part1/p1_packing_table.jpg"}, {"id": 4, "options": [{"label": "A", "en": "Products are arranged neatly on display shelves.", "zh": "商品整齊排列在展示貨架上。"}, {"label": "B", "en": "A shopper is pushing a cart through a parking lot.", "zh": "顧客推著推車穿過停車場。"}, {"label": "C", "en": "All price tags have been removed.", "zh": "所有價格標籤都已移除。"}, {"label": "D", "en": "Workers are painting the ceiling.", "zh": "工人在粉刷天花板。"}], "answer": "A", "tip": "貨架上整齊陳列商品（A）。", "img": "../../../assets/part1/p1_display_shelves.jpg"}], "part2": [{"id": 5, "promptEn": "Does the listed price include sales tax?", "promptZh": "標示的價格包含營業稅嗎？", "options": [{"label": "A", "en": "No, tax will be added at checkout.", "zh": "沒有，結帳時會另外加計稅金。"}, {"label": "B", "en": "Yes, I took a taxi here.", "zh": "是的，我搭計程車來的。"}, {"label": "C", "en": "At the downtown branch.", "zh": "在市中心分店。"}], "answer": "A", "tip": "tax 與 taxi 相似音陷阱；A 正確說明稅前定價（稅金於結帳加計）。"}, {"id": 6, "promptEn": "Can I split the payment between two credit cards?", "promptZh": "我可以分兩張信用卡付款嗎？", "options": [{"label": "A", "en": "Certainly, just let the cashier know.", "zh": "當然可以，告訴收銀員一聲即可。"}, {"label": "B", "en": "The card expires next month.", "zh": "卡片下個月到期。"}, {"label": "C", "en": "I lost my receipt.", "zh": "我弄丟收據了。"}], "answer": "A", "tip": "split the payment（分開付款）的正面回應。"}, {"id": 7, "promptEn": "Why didn't my promo code reduce the total?", "promptZh": "為什麼我的促銷代碼沒有折抵總金額？", "options": [{"label": "A", "en": "It only applies to orders over fifty dollars.", "zh": "它僅適用於滿五十美元的訂單。"}, {"label": "B", "en": "Because the store closes at nine.", "zh": "因為店九點關門。"}, {"label": "C", "en": "In the shopping bag.", "zh": "在購物袋裡。"}], "answer": "A", "tip": "Why 問句說明未套用折扣的門檻原因。"}, {"id": 8, "promptEn": "How much is the shipping fee for standard delivery?", "promptZh": "標準運送的運費是多少？", "options": [{"label": "A", "en": "It's a flat rate of ten dollars.", "zh": "統一收費十美元。"}, {"label": "B", "en": "About three business days.", "zh": "大約三個工作天。"}, {"label": "C", "en": "Yes, we accept cash.", "zh": "是的，我們收現金。"}], "answer": "A", "tip": "How much 問費用，flat rate（統一費率）十美元。"}], "part3": [{"convId": "43-c1", "title": "對話 1：結帳折扣與收銀台價格調整", "lines": [{"speaker": "W", "gender": "female", "text": "Excuse me, the sign said these headphones are 20% off, but the register charged full price."}, {"speaker": "M", "gender": "male", "text": "Oh, sorry about that! The promotion started this morning and hasn't updated in our system yet. Let me override the price manually for you."}], "zhLines": ["女：不好意思，牌子寫這副耳機打八折，但收銀機算了原價。", "男：喔，抱歉！促銷今早開始，系統還沒更新。我幫您手動改價。"], "questions": [{"id": 9, "q": "What problem does the woman point out?", "qZh": "女子指出什麼問題？", "options": [{"label": "A", "en": "A discount was not applied at checkout.", "zh": "結帳時未套用折扣。"}, {"label": "B", "en": "The headphones are broken.", "zh": "耳機壞了。"}, {"label": "C", "en": "Her credit card was declined.", "zh": "她的信用卡被拒。"}, {"label": "D", "en": "The store is out of bags.", "zh": "店裡沒有袋子了。"}], "answer": "A", "tip": "charged full price instead of 20% off。"}, {"id": 10, "q": "What will the man do?", "qZh": "男子要做什麼？", "options": [{"label": "A", "en": "Adjust the price at the register", "zh": "在收銀台手動調整價格"}, {"label": "B", "en": "Remove the promotional sign", "zh": "撤除促銷牌子"}, {"label": "C", "en": "Ask her to pay cash", "zh": "請她付現"}, {"label": "D", "en": "Call the manufacturer", "zh": "打給原廠"}], "answer": "A", "tip": "override the price manually ↔ adjust the price。"}]}, {"convId": "43-c2", "title": "對話 2：免運門檻與會員回饋", "lines": [{"speaker": "M", "gender": "male", "text": "Your subtotal is ninety-five dollars. If you add one more five-dollar item, you'll qualify for free shipping and save twelve dollars."}, {"speaker": "W", "gender": "female", "text": "Oh, good idea! I'll grab a pack of batteries from the rack right here."}], "zhLines": ["男：您的小計是 95 美元。若再加買一件 5 美元商品，就能享有免運費並省下 12 美元。", "女：好主意！我就在架上拿一組電池好了。"], "questions": [{"id": 11, "q": "How much does the woman need to spend to get free shipping?", "qZh": "女子需消費多少才能免運？", "options": [{"label": "A", "en": "$100", "zh": "100 美元"}, {"label": "B", "en": "$95", "zh": "95 美元"}, {"label": "C", "en": "$12", "zh": "12 美元"}, {"label": "D", "en": "$5", "zh": "5 美元"}], "answer": "A", "tip": "95 + 5 = 100 美元（多益常見簡單心算題）。"}, {"id": 12, "q": "What will the woman probably buy next?", "qZh": "女子接下來可能會拿什麼？", "options": [{"label": "A", "en": "A pack of batteries", "zh": "一組電池"}, {"label": "B", "en": "A gift card", "zh": "一張禮品卡"}, {"label": "C", "en": "A printer", "zh": "一台印表機"}, {"label": "D", "en": "A desk lamp", "zh": "一盞檯燈"}], "answer": "A", "tip": "grab a pack of batteries。"}]}], "part4": [{"talkId": "43-t1", "title": "獨白 1：賣場會員結帳優惠公告", "gender": "female", "text": "Attention shoppers! Loyalty members receive an extra 10% off all purchases today only. Simply scan your membership barcode at any self-checkout kiosk before paying. Please note that gift cards and previous orders are excluded from this offer.", "zhText": "各位顧客請注意！忠誠會員僅限今日全館消費再享額外九折。結帳前於任一自助結帳機台掃描會員條碼即可。請注意，禮品卡與先前訂單不適用此優惠。", "questions": [{"id": 13, "q": "How can members receive the extra discount?", "qZh": "會員如何獲得額外折扣？", "options": [{"label": "A", "en": "By scanning their membership barcode", "zh": "掃描會員條碼"}, {"label": "B", "en": "By paying in cash only", "zh": "僅限現金付款"}, {"label": "C", "en": "By mailing a coupon", "zh": "郵寄折價券"}, {"label": "D", "en": "By buying a gift card", "zh": "購買禮品卡"}], "answer": "A", "tip": "scan your membership barcode at any self-checkout kiosk。"}, {"id": 14, "q": "Which item is NOT eligible for the discount?", "qZh": "哪個項目不適用此折扣？", "options": [{"label": "A", "en": "Gift cards", "zh": "禮品卡"}, {"label": "B", "en": "Kitchen tools", "zh": "廚房用具"}, {"label": "C", "en": "Office supplies", "zh": "辦公用品"}, {"label": "D", "en": "Electronics", "zh": "電子產品"}], "answer": "A", "tip": "gift cards and previous orders are excluded。"}]}, {"talkId": "43-t2", "title": "獨白 2：帳務部門收據與發票語音說明", "gender": "male", "text": "Hello, this is Accounting at OfficePlus. For corporate accounts requiring an itemized invoice, please enter your company tax ID at checkout. Once the transaction is finalized, an electronic receipt will be emailed automatically within ten minutes.", "zhText": "您好，這裡是 OfficePlus 會計部。需要明細發票的企業帳戶，請於結帳時輸入公司統編。交易完成後，系統將於十分鐘內自動寄出電子收據。", "questions": [{"id": 15, "q": "What should corporate buyers enter at checkout?", "qZh": "企業買家結帳時應輸入什麼？", "options": [{"label": "A", "en": "Their company tax ID", "zh": "公司統一編號"}, {"label": "B", "en": "Their home phone number", "zh": "住家電話"}, {"label": "C", "en": "A promo code", "zh": "促銷代碼"}, {"label": "D", "en": "A shipping weight", "zh": "貨件重量"}], "answer": "A", "tip": "enter your company tax ID at checkout。"}, {"id": 16, "q": "When will the electronic receipt arrive?", "qZh": "電子收據何時會寄達？", "options": [{"label": "A", "en": "Within ten minutes after checkout", "zh": "結帳後十分鐘內"}, {"label": "B", "en": "Next Monday", "zh": "下週一"}, {"label": "C", "en": "At the end of the month", "zh": "月底"}, {"label": "D", "en": "After thirty days", "zh": "三十天後"}], "answer": "A", "tip": "within ten minutes。"}]}], "part5": [{"id": 17, "q": "The final price _______ to $240 after applying the member discount.", "qZh": "套用會員折扣後，最終價格總計為 240 美元。", "options": [{"label": "A", "en": "comes", "zh": "總計為（comes to）"}, {"label": "B", "en": "goes", "zh": "去"}, {"label": "C", "en": "takes", "zh": "拿"}, {"label": "D", "en": "makes", "zh": "做"}], "answer": "A", "tip": "固定片語 come to + 金額（總計達到⋯⋯）。"}, {"id": 18, "q": "All sales on clearance merchandise are _______ and non-refundable.", "qZh": "出清商品一經售出概為最終特賣，恕不退款。", "options": [{"label": "A", "en": "final", "zh": "最終的"}, {"label": "B", "en": "finally", "zh": "最後"}, {"label": "C", "en": "finalize", "zh": "定案"}, {"label": "D", "en": "finality", "zh": "終局"}], "answer": "A", "tip": "all sales are final（售出概不退換）。"}, {"id": 19, "q": "Customers may request a full refund _______ fourteen days of purchase.", "qZh": "顧客可在購買後十四天內申請全額退款。", "options": [{"label": "A", "en": "within", "zh": "在⋯⋯之內"}, {"label": "B", "en": "among", "zh": "在⋯⋯之中"}, {"label": "C", "en": "between", "zh": "在兩者之間"}, {"label": "D", "en": "above", "zh": "在⋯⋯之上"}], "answer": "A", "tip": "within + 時間範圍（在十四天內）。"}, {"id": 20, "q": "The subtotal does not include applicable _______ taxes.", "qZh": "小計不包含適用之地方稅金。", "options": [{"label": "A", "en": "local", "zh": "當地的（adj.）"}, {"label": "B", "en": "locally", "zh": "當地地（adv.）"}, {"label": "C", "en": "locality", "zh": "地點（n.）"}, {"label": "D", "en": "localize", "zh": "使在地化（v.）"}], "answer": "A", "tip": "修飾名詞 taxes 需用形容詞 local。"}], "part6": [{"passageId": "43-p6", "title": "結帳異常與重複扣款退款通知", "body": "Dear Ms. Lin,\n\nWe are writing regarding your recent transaction at our online store. Due to a temporary payment gateway glitch, your credit card was [21] twice for order #7712. We have already [22] the duplicate charge and issued a full refund to your account. [23] Thank you for your understanding, and we hope to [24] you again soon.", "zhBody": "林小姐您好：我們就您近期在本店的線上交易致信。因金流閘道暫時異常，您的信用卡針對訂單 #7712 被扣款兩次。我們已取消重複扣款並全額退回您的帳戶。該筆退款將於三至五個工作天內顯示於帳單。感謝體諒，期待再次為您服務。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格", "options": [{"label": "A", "en": "charged", "zh": "被扣款"}, {"label": "B", "en": "charging", "zh": "扣款"}, {"label": "C", "en": "charge", "zh": "費用"}, {"label": "D", "en": "charges", "zh": "費用"}], "answer": "A", "tip": "was charged twice（被扣款兩次）。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格", "options": [{"label": "A", "en": "canceled", "zh": "取消"}, {"label": "B", "en": "increased", "zh": "增加"}, {"label": "C", "en": "doubled", "zh": "加倍"}, {"label": "D", "en": "delayed", "zh": "延後"}], "answer": "A", "tip": "canceled the duplicate charge（取消重複扣款）。"}, {"id": 23, "q": "Blank [23] (Sentence Insertion)", "qZh": "第 23 格（整句插入）", "options": [{"label": "A", "en": "The credit will appear on your statement within three to five business days.", "zh": "該筆退款將於三至五個工作天內顯示於您的帳單。"}, {"label": "B", "en": "Our store hours are 9 a.m. to 9 p.m.", "zh": "本店營業時間為早上九點至晚上九點。"}, {"label": "C", "en": "Please bring your umbrella.", "zh": "請記得帶傘。"}, {"label": "D", "en": "The conference room is on the fourth floor.", "zh": "會議室在四樓。"}], "answer": "A", "tip": "緊接退款動作，說明入帳工作天數。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格", "options": [{"label": "A", "en": "serve", "zh": "服務（原形動詞）"}, {"label": "B", "en": "service", "zh": "服務（名詞）"}, {"label": "C", "en": "serving", "zh": "服務（分詞）"}, {"label": "D", "en": "served", "zh": "已服務"}], "answer": "A", "tip": "hope to + 原形動詞 serve。"}]}]};
+    const MOCK_DATA = {"title": "Ch4-3 多益簡單練習（24 題）", "subtitle": "交易進行：定價與結帳｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)", "backUrl": "../index.html", "backLabel": "← 回 4-3 單字卡", "storageKey": "toeic_ch4_3_practice_v1", "part1": [{"id": 1, "options": [{"label": "A", "en": "A customer is standing at a checkout counter to handle a transaction.", "zh": "顧客站在結帳櫃台準備辦理交易。"}, {"label": "B", "en": "A clerk is sweeping the store aisle.", "zh": "店員正在掃商店走道。"}, {"label": "C", "en": "Boxes are stacked on the register.", "zh": "箱子堆在收銀機上。"}, {"label": "D", "en": "Two shoppers are shaking hands.", "zh": "兩名顧客正在握手。"}], "answer": "A", "tip": "4-3 核心片語 handle transaction：顧客站在結帳櫃台準備結帳（A）。", "img": "../../../assets/part1/p1_checkout_counter.jpg"}, {"id": 2, "options": [{"label": "A", "en": "A unit cost sign is displayed next to laptops on a table.", "zh": "單價標示牌擺放在桌上的筆電旁。"}, {"label": "B", "en": "Headphones are being packed into a van.", "zh": "耳機正被裝進貨車。"}, {"label": "C", "en": "A cashier is handing out paper receipts.", "zh": "收銀員正在發放紙本收據。"}, {"label": "D", "en": "The electronics store is completely dark.", "zh": "電子賣場完全一片漆黑。"}], "answer": "A", "tip": "4-3 核心字彙 unit cost（單價）：桌上筆電旁清楚標示價格（A）。", "img": "../../../assets/part1/p1_price_sign_electronics.jpg"}, {"id": 3, "options": [{"label": "A", "en": "A customer is using a credit card as the payment method at a register.", "zh": "顧客正在收銀台使用信用卡作為付款方式。"}, {"label": "B", "en": "A cashier is locking the front entrance.", "zh": "收銀員正在鎖前門入口。"}, {"label": "C", "en": "Items are being unloaded from a crate.", "zh": "物品正從木箱卸下。"}, {"label": "D", "en": "A shopper is reading a wall directory.", "zh": "顧客正在看牆上樓層指南。"}], "answer": "A", "tip": "4-3 核心字彙 credit card、payment method、receipt（收據機旁刷卡結帳）（A）。", "img": "../../../assets/part1/p1_payment_terminal.jpg"}, {"id": 4, "options": [{"label": "A", "en": "A special offer discount sign is placed beside store merchandise.", "zh": "特惠折扣標示牌擺放在商店商品旁。"}, {"label": "B", "en": "The store shelves are completely bare.", "zh": "商店貨架完全是空的。"}, {"label": "C", "en": "A worker is repairing a display rack.", "zh": "工人正在修理展示架。"}, {"label": "D", "en": "Customers are waiting outside in the rain.", "zh": "顧客正在外面淋雨排隊。"}], "answer": "A", "tip": "4-3 核心字彙 special offer、discount：貨架旁清楚標示 20% OFF 特惠標牌（A）。", "img": "../../../assets/part1/p1_promo_sign_store.jpg"}], "part2": [{"id": 5, "promptEn": "Is that subtotal before tax or after tax?", "promptZh": "這個小計金額是稅前還是稅後？", "options": [{"label": "A", "en": "That's before tax; total charges will be calculated after we apply your coupon.", "zh": "那是稅前；套用折價券後才會計算總費用。"}, {"label": "B", "en": "Yes, by bank transfer.", "zh": "是的，用銀行轉帳。"}, {"label": "C", "en": "Until the expiration date.", "zh": "直到有效期限。"}], "answer": "A", "tip": "4-3 核心字彙 subtotal、before tax、after tax、total charges、coupon。"}, {"id": 6, "promptEn": "Can this corporate coupon be combined with other promotions?", "promptZh": "這張企業優惠券可以與其他促銷活動合併使用嗎？", "options": [{"label": "A", "en": "No, it cannot be combined with other promotions and has a minimum purchase of $200.", "zh": "不行，不可與其他促銷併用，且最低消費為 200 美元。"}, {"label": "B", "en": "I paid with store gift cards.", "zh": "我用商店禮品卡付款。"}, {"label": "C", "en": "Within three business days.", "zh": "三個工作天內。"}], "answer": "A", "tip": "4-3 核心句型 corporate coupon、Cannot be combined with other promotions、minimum purchase。"}, {"id": 7, "promptEn": "What payment methods do you accept for orders exceeding $500?", "promptZh": "超過 500 美元的訂單接受哪些付款方式？", "options": [{"label": "A", "en": "We accept cash, company credit cards, bank transfers, and installment plans.", "zh": "我們接受現金、公司信用卡、銀行轉帳與分期付款方案。"}, {"label": "B", "en": "Yes, shipping is free of charge.", "zh": "是的，免運費。"}, {"label": "C", "en": "Must be accompanied by a receipt.", "zh": "須附收據。"}], "answer": "A", "tip": "4-3 核心字彙 payment method、orders exceeding $500、company credit card、bank transfer、installment plans。"}, {"id": 8, "promptEn": "What is the validity period of this weekend's special offer?", "promptZh": "本週末特惠活動的有效期限到什麼時候？", "options": [{"label": "A", "en": "It is valid until Sunday night—this weekend only.", "zh": "有效至週日晚上—僅限本週末。"}, {"label": "B", "en": "We waived the shipping charge.", "zh": "我們免除了運費。"}, {"label": "C", "en": "Depending on your membership status.", "zh": "視您的會員資格而定。"}], "answer": "A", "tip": "4-3 核心片語 validity period、special offer、valid until、This weekend only。"}], "part3": [{"convId": "43-c1", "title": "對話 1：促銷折扣、會員優惠券與含稅總額", "lines": [{"speaker": "W", "gender": "female", "text": "We're having a special on wireless headphones this weekend only—you receive $5 off any product."}, {"speaker": "M", "gender": "male", "text": "Great! Depending on my membership status, can I also apply this corporate coupon before the expiration date?"}, {"speaker": "W", "gender": "female", "text": "After both discounts, your subtotal would be around $180, excluding tax. Plus tax, the final amount is $189."}, {"speaker": "M", "gender": "male", "text": "Okay, please charge my company credit card and email me the invoice and receipt."}], "zhLines": ["女：本週末無線耳機正舉辦特惠，任一商品現折 5 美元。", "男：太棒了！依我的會員資格，能在到期日前同時使用這張企業折價券嗎？", "女：兩項折扣後，您的小計約為 180 美元（未稅），加稅後最終金額為 189 美元。", "男：好的，請刷我的公司信用卡，並寄給我發票和收據。"], "questions": [{"id": 9, "q": "What is the subtotal after both discounts, excluding tax?", "qZh": "兩項折扣後的未稅小計金額是多少？", "options": [{"label": "A", "en": "Around $180", "zh": "約 180 美元"}, {"label": "B", "en": "$189", "zh": "189 美元"}, {"label": "C", "en": "$5", "zh": "5 美元"}, {"label": "D", "en": "$500", "zh": "500 美元"}], "answer": "A", "tip": "4-3 核心句型 After both discounts, your subtotal would be around... 與 excluding tax / plus tax。"}, {"id": 10, "q": "How will the man pay?", "qZh": "男子將如何付款？", "options": [{"label": "A", "en": "With a company credit card", "zh": "使用公司信用卡"}, {"label": "B", "en": "With store gift cards", "zh": "用商店禮品卡"}, {"label": "C", "en": "With cash", "zh": "用現金"}, {"label": "D", "en": "By bank transfer", "zh": "用銀行轉帳"}], "answer": "A", "tip": "4-3 核心字彙 company credit card、charge credit card、invoice and receipt。"}]}, {"convId": "43-c2", "title": "對話 2：免運門檻、手續費減免與分期方案", "lines": [{"speaker": "M", "gender": "male", "text": "Your order amount is $480. Since orders exceeding $500 qualify for free shipping, you can add one more item to waive the $20 flat rate shipping charge."}, {"speaker": "W", "gender": "female", "text": "Good idea. Can I use store gift cards and put the remaining balance on installment plans?"}, {"speaker": "M", "gender": "male", "text": "Yes! Right after we process your payment, your items will ship free of charge."}], "zhLines": ["男：您的訂單金額為 480 美元。由於超過 500 美元可享免運，您只要再加購一件就能免除 20 美元的統一運費。", "女：好主意。我可以用商店禮品卡，剩下的尾款改用分期付款方案嗎？", "男：可以！我們處理完您的付款後，商品就會免費寄出。"], "questions": [{"id": 11, "q": "How can the woman get free shipping?", "qZh": "女子如何才能享有免運費？", "options": [{"label": "A", "en": "By raising her order amount over $500", "zh": "將訂單金額提高至超過 500 美元"}, {"label": "B", "en": "By paying cash", "zh": "用現金付款"}, {"label": "C", "en": "By showing a voucher", "zh": "出示折價券"}, {"label": "D", "en": "By avoiding late payment fees", "zh": "避免滯納金"}], "answer": "A", "tip": "4-3 核心字彙 order amount、orders exceeding $500、free shipping、waive charges。"}, {"id": 12, "q": "What payment option does the woman ask to use alongside gift cards?", "qZh": "除了禮品卡外，女子還想搭配哪種付款選項？", "options": [{"label": "A", "en": "Installment plans", "zh": "分期付款方案"}, {"label": "B", "en": "Bank transfer", "zh": "銀行轉帳"}, {"label": "C", "en": "Corporate coupon", "zh": "企業折價券"}, {"label": "D", "en": "Bank card only", "zh": "僅限銀行卡"}], "answer": "A", "tip": "4-3 核心字彙 store gift cards、installment plans、process payment。"}]}], "part4": [{"talkId": "43-t1", "title": "獨白 1：週末促銷活動與退換貨收據公告", "gender": "female", "text": "Attention shoppers. Join our seasonal promotional event this weekend only! Take 20% off the original unit price on all office electronics—no discount code needed. Please note that this special offer cannot be combined with other promotions, and all returns must be accompanied by a receipt within fourteen days. Thank you for shopping with us.", "zhText": "各位顧客注意。本週末限定季節促銷活動登場！全館辦公電子產品照原單價享八折，無須輸入折扣碼。請注意本特惠不可與其他促銷併用，且所有退貨須於十四天內附收據辦理。", "questions": [{"id": 13, "q": "What is required to get the 20% discount?", "qZh": "要如何享有八折優惠？", "options": [{"label": "A", "en": "No discount code is needed during the event.", "zh": "活動期間無須輸入折扣碼。"}, {"label": "B", "en": "Paying by bank transfer", "zh": "使用銀行轉帳"}, {"label": "C", "en": "A corporate coupon", "zh": "企業折價券"}, {"label": "D", "en": "A $500 minimum purchase", "zh": "最低消費 500 美元"}], "answer": "A", "tip": "4-3 核心字彙 promotional event、original unit price、discount code、special offer。"}, {"id": 14, "q": "What is required for all returns?", "qZh": "所有退貨必須附上什麼？", "options": [{"label": "A", "en": "An original receipt", "zh": "原始收據"}, {"label": "B", "en": "A membership card", "zh": "會員卡"}, {"label": "C", "en": "A bank card", "zh": "銀行卡"}, {"label": "D", "en": "A shipping voucher", "zh": "運費券"}], "answer": "A", "tip": "4-3 核心句型 Must be accompanied by a receipt。"}]}, {"talkId": "43-t2", "title": "獨白 2：帳務部發票結帳與免滯納金通知", "gender": "male", "text": "Hello, this is the billing department calling about your recent invoice. Right after we process your payment, we'll email you the receipt and updated invoice within three business days. To avoid late payment fees, please select a payment option—either bank transfer or credit card—before the validity period ends on Friday.", "zhText": "您好，這裡是帳務部致電說明您近期的發票。處理完您的付款後，我們將於三個工作天內寄出收據與更新發票。為避免滯納金，請於週五有效期限截止前選擇付款方式（銀行轉帳或信用卡）。", "questions": [{"id": 15, "q": "When will the receipt be emailed?", "qZh": "收據何時會以電子郵件寄出？", "options": [{"label": "A", "en": "Within three business days after payment", "zh": "付款後三個工作天內"}, {"label": "B", "en": "Before Friday morning", "zh": "週五早上前"}, {"label": "C", "en": "Next month", "zh": "下個月"}, {"label": "D", "en": "At the store counter", "zh": "在門市櫃台"}], "answer": "A", "tip": "4-3 核心句型 I'll email you the invoice and receipt / Within three business days。"}, {"id": 16, "q": "Why should the customer pay before Friday?", "qZh": "顧客為何應在週五前付款？", "options": [{"label": "A", "en": "To avoid late payment fees", "zh": "避免產生滯納金"}, {"label": "B", "en": "To get a free gift card", "zh": "獲得免費禮品卡"}, {"label": "C", "en": "To change unit cost", "zh": "更改單價"}, {"label": "D", "en": "To cancel freight", "zh": "取消貨運"}], "answer": "A", "tip": "4-3 核心字彙 late payment fees、payment option、validity period。"}]}], "part5": [{"id": 17, "q": "The manager agreed to _______ shipping charges for all orders exceeding $500.", "qZh": "經理同意免除所有超過 500 美元訂單的運費。", "options": [{"label": "A", "en": "waive", "zh": "免除"}, {"label": "B", "en": "charge", "zh": "收取"}, {"label": "C", "en": "exceed", "zh": "超過"}, {"label": "D", "en": "bill", "zh": "開帳單"}], "answer": "A", "tip": "4-3 核心動詞 waive charges（免除費用）與 orders exceeding $500。"}, {"id": 18, "q": "This corporate coupon is _______ until the end of the promotional event on Sunday.", "qZh": "這張企業優惠券有效期至週日促銷活動結束為止。", "options": [{"label": "A", "en": "valid", "zh": "有效的"}, {"label": "B", "en": "validity", "zh": "有效性"}, {"label": "C", "en": "validate", "zh": "驗證"}, {"label": "D", "en": "validly", "zh": "有效地"}], "answer": "A", "tip": "4-3 核心片語 valid until（有效期限至⋯⋯為止）。"}, {"id": 19, "q": "The quoted subtotal of $320 is _______ tax; sales tax will be added at checkout.", "qZh": "報價小計 320 美元為未含稅金額；營業稅將於結帳時加計。", "options": [{"label": "A", "en": "excluding", "zh": "不含⋯⋯；排除"}, {"label": "B", "en": "including", "zh": "包含"}, {"label": "C", "en": "exceeding", "zh": "超過"}, {"label": "D", "en": "waiving", "zh": "免除"}], "answer": "A", "tip": "4-3 核心片語 excluding tax（未含稅）與 subtotal。"}, {"id": 20, "q": "Returns must be _______ by the original receipt to receive a full refund.", "qZh": "退貨須附上原始收據方可獲得全額退款。", "options": [{"label": "A", "en": "accompanied", "zh": "附上；伴隨"}, {"label": "B", "en": "combined", "zh": "結合"}, {"label": "C", "en": "charged", "zh": "收費"}, {"label": "D", "en": "reduced", "zh": "減少"}], "answer": "A", "tip": "4-3 核心必考句型 Must be accompanied by a receipt。"}], "part6": [{"passageId": "43-p1", "title": "會員優惠券與結帳總額說明信", "body": "Dear Valued Member,\n\nBecause of your gold [21], we are pleased to send you a 15% voucher for our upcoming promotional event. Please check the [22] printed at the bottom of the coupon before you shop. [23] You may choose any [24], including store gift cards, bank cards, or three-month installment plans.\n\nSincerely,\nBilling & Checkout Team", "zhBody": "親愛的會員您好：憑藉您的金卡會員資格，我們很高興寄上即將登場的促銷活動 85 折券。購物前請留意折價券底部的有效期限。此優惠不可與其他促銷併用，且最低消費為 100 美元。您可選擇任一付款方式，包含商店禮品卡、銀行卡或三期分期方案。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格", "options": [{"label": "A", "en": "membership status", "zh": "會員資格"}, {"label": "B", "en": "shipping charge", "zh": "運費"}, {"label": "C", "en": "original price", "zh": "原價"}, {"label": "D", "en": "unit cost", "zh": "單價"}], "answer": "A", "tip": "4-3 核心名詞片語 membership status（會員資格）。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格", "options": [{"label": "A", "en": "expiration date", "zh": "有效期限；到期日"}, {"label": "B", "en": "subtotal", "zh": "小計"}, {"label": "C", "en": "freight", "zh": "貨運"}, {"label": "D", "en": "receipt", "zh": "收據"}], "answer": "A", "tip": "4-3 核心名詞片語 expiration date（到期日）。"}, {"id": 23, "q": "Blank [23] (Sentence Insertion)", "qZh": "第 23 格（整句插入）", "options": [{"label": "A", "en": "It cannot be combined with other promotions and requires a $100 minimum purchase.", "zh": "不可與其他促銷併用，且需最低消費 100 美元。"}, {"label": "B", "en": "Your parcel is currently in transit.", "zh": "您的包裹目前運送中。"}, {"label": "C", "en": "Booth setup starts at 7 a.m.", "zh": "攤位佈置七點開始。"}, {"label": "D", "en": "Let me check the inventory for that printer.", "zh": "讓我查一下印表機庫存。"}], "answer": "A", "tip": "4-3 核心句型 Cannot be combined with other promotions 與 minimum purchase。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格", "options": [{"label": "A", "en": "payment method", "zh": "付款方式"}, {"label": "B", "en": "late payment fee", "zh": "滯納金"}, {"label": "C", "en": "original unit price", "zh": "原單價"}, {"label": "D", "en": "before tax", "zh": "稅前"}], "answer": "A", "tip": "4-3 核心名詞片語 payment method（付款方式）。"}]}]};
     const STORAGE_KEY = MOCK_DATA.storageKey;
 
     let answers = {};
@@ -109,15 +125,39 @@
       return found || (gender === 'male' && pool.length > 1 ? pool[1] : pool[0]);
     }
 
-    function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+    const ACCENT_ZH = {
+      'en-US': '美式',
+      'en-GB': '英式',
+      'en-CA': '加拿大',
+      'en-AU': '澳洲',
+    };
+    function getVoiceLabel(accent, gender = 'female') {
+      const a = ACCENT_ZH[accent] || '美式';
+      const g = gender === 'male' ? '男音' : '女音';
+      return `${a} ${g}`;
+    }
+
+    let speechTimer = null;
+    let speechRunId = 0;
+    function isSpeakingActive() {
+      return Boolean(speechTimer || (window.speechSynthesis && window.speechSynthesis.speaking));
+    }
+    function stopSpeech() {
+      speechRunId += 1;
+      if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
 
     function speakSequence(segments, btn) {
       if (!('speechSynthesis' in window)) return;
       stopSpeech();
+      const runId = speechRunId;
       let idx = 0;
       const orig = btn ? btn.innerHTML : '';
       if (btn) btn.innerHTML = '<span>⏹️</span><span>播放中...</span>';
       function next() {
+        speechTimer = null;
+        if (runId !== speechRunId) return;
         if (idx >= segments.length) { if (btn) btn.innerHTML = orig; return; }
         const seg = segments[idx++];
         const u = new SpeechSynthesisUtterance(seg.text);
@@ -125,7 +165,15 @@
         u.rate = currentRate;
         const v = pickVoice(currentAccent, seg.gender || 'female');
         if (v) u.voice = v;
-        u.onend = () => next();
+        u.onend = () => {
+          if (runId !== speechRunId) return;
+          const wait = seg.pauseAfter || 0;
+          if (wait > 0 && idx < segments.length) {
+            speechTimer = setTimeout(next, wait);
+          } else {
+            next();
+          }
+        };
         u.onerror = () => { if (btn) btn.innerHTML = orig; };
         window.speechSynthesis.speak(u);
       }
@@ -190,6 +238,14 @@
       document.getElementById('statProgress').textContent = `${done} / ${all.length}`;
       document.getElementById('statScore').textContent = `${ok} (${pct}%)`;
       document.getElementById('progressBar').style.width = `${Math.round((done / all.length) * 100)}%`;
+
+      const bottomBar = document.getElementById('bottomCompleteBar');
+      if (all.length > 0 && done === all.length) {
+        bottomBar.classList.remove('hidden');
+        document.getElementById('bottomCompleteStats').textContent = `總共 ${all.length} 題，答對 ${ok} 題（正確率 ${pct}%）`;
+      } else {
+        bottomBar.classList.add('hidden');
+      }
     }
 
     function selectAnswer(qid, label) {
@@ -198,46 +254,76 @@
       saveAnswers();
       updateStats();
       renderQuestions();
+      const all = getAllFlatQuestions();
+      if (all.length > 0 && all.every(q => answers[q.id])) {
+        showSummary(true);
+      }
     }
 
-    function renderOptionButtons(q, hideTextUntilAnswered = false) {
+    function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female') {
       const userAns = answers[q.id];
       const isAnswered = Boolean(userAns);
       const wrap = document.createElement('div');
       wrap.className = 'grid grid-cols-1 gap-2 mt-2.5';
+      const vLabel = getVoiceLabel(currentAccent, voiceGender);
 
       q.options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 ';
-        if (!isAnswered) cls += 'border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
-        else {
-          btn.disabled = true;
+        if (!isAnswered) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
+          const textHtml = hideTextUntilAnswered
+            ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
+            : `<span>${opt.en}</span>`;
+          btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
+          btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
+          wrap.appendChild(btn);
+        } else {
+          const row = document.createElement('div');
+          let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-center justify-between gap-2 ';
           if (opt.label === q.answer) cls += 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
           else if (opt.label === userAns) cls += 'border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold';
-          else cls += 'border-slate-200 bg-slate-50 text-slate-400';
+          else cls += 'border-slate-200 bg-slate-50 text-slate-500';
+          row.className = cls;
+
+          const textHtml = `<span>${opt.en}${opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}</span>`;
+          const left = document.createElement('span');
+          left.className = 'flex items-start gap-2.5 min-w-0';
+          left.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}`;
+
+          const playOpt = document.createElement('button');
+          playOpt.type = 'button';
+          playOpt.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap';
+          playOpt.innerHTML = `<span>🔊</span><span>${vLabel}</span>`;
+          playOpt.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: opt.en, gender: voiceGender }], playOpt);
+          });
+
+          row.appendChild(left);
+          row.appendChild(playOpt);
+          wrap.appendChild(row);
         }
-        btn.className = cls;
-
-        const textHtml = (hideTextUntilAnswered && !isAnswered)
-          ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
-          : `<span>${opt.en}${isAnswered && opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}</span>`;
-
-        btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
-        btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
-        wrap.appendChild(btn);
       });
 
       if (isAnswered) {
         const fb = document.createElement('div');
         const isCorrect = userAns === q.answer;
         fb.className = `mt-2.5 rounded-xl p-3 text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        const p2Label = getVoiceLabel(currentAccent, 'female');
         fb.innerHTML = `
           <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
           ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
-          ${q.promptEn ? `<div class="text-slate-800 font-semibold mb-1">原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></div>` : ''}
+          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button></div>` : ''}
           <div>💡 解析：${q.tip}</div>
         `;
+        const p2Btn = fb.querySelector('.play-p2-prompt');
+        if (p2Btn) {
+          p2Btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: q.promptEn, gender: 'female' }], p2Btn);
+          });
+        }
         wrap.appendChild(fb);
       }
       return wrap;
@@ -257,13 +343,19 @@
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
           const mediaHtml = q.img ? `<img src="${q.img}" alt="TOEIC Part 1 Photo ${q.id}" class="w-full max-w-lg mx-auto rounded-xl border border-slate-300 shadow-sm aspect-[4/3] object-cover grayscale" loading="lazy" />` : (q.svg || '');
-          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D</button></div><div class="mb-3">${mediaHtml}</div>`;
+          const p1Voice = getVoiceLabel(currentAccent, 'female');
+          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button></div><div class="mb-3">${mediaHtml}</div>`;
           const btn = card.querySelector('.play-p1');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence(q.options.map(o => ({ text: `Option ${o.label}. ${o.en}`, gender: 'female' })), btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [];
+            q.options.forEach(o => {
+              segs.push({ text: `Option ${o.label}`, gender: 'female', pauseAfter: 650 });
+              segs.push({ text: o.en, gender: 'female', pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
           });
-          card.appendChild(renderOptionButtons(q, true));
+          card.appendChild(renderOptionButtons(q, true, 'female'));
           sec.appendChild(card);
         });
         container.appendChild(sec);
@@ -277,13 +369,20 @@
           const card = document.createElement('div');
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
-          card.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句與 A–C</button></div>`;
+          const p2QVoice = getVoiceLabel(currentAccent, 'female');
+          const p2AVoice = getVoiceLabel(currentAccent, 'male');
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button></div>`;
           const btn = card.querySelector('.play-p2');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence([{ text: q.promptEn, gender: 'female' }, ...q.options.map(o => ({ text: `${o.label}. ${o.en}`, gender: 'male' }))], btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [{ text: q.promptEn, gender: 'female', pauseAfter: 900 }];
+            q.options.forEach(o => {
+              segs.push({ text: o.label, gender: 'male', pauseAfter: 550 });
+              segs.push({ text: o.en, gender: 'male', pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
           });
-          card.appendChild(renderOptionButtons(q, true));
+          card.appendChild(renderOptionButtons(q, true, 'male'));
           sec.appendChild(card);
         });
         container.appendChild(sec);
@@ -297,11 +396,12 @@
           const block = document.createElement('div');
           block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
           const allAns = conv.questions.every(q => answers[q.id]);
-          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
+          const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(currentAccent, l.gender)}`))].join(' · ');
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(currentAccent, l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
           const btn = block.querySelector('.play-p3');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
-            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender })), btn);
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender, pauseAfter: 450 })), btn);
           });
           conv.questions.forEach(q => {
             const qBox = document.createElement('div');
@@ -324,10 +424,11 @@
           const block = document.createElement('div');
           block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
           const allAns = talk.questions.every(q => answers[q.id]);
-          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
+          const p4Voice = getVoiceLabel(currentAccent, talk.gender);
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
           const btn = block.querySelector('.play-p4');
           btn.addEventListener('click', () => {
-            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
             speakSequence([{ text: talk.text, gender: talk.gender }], btn);
           });
           talk.questions.forEach(q => {
@@ -386,7 +487,20 @@
       renderPassageSection('p7', 'Part 7 閱讀理解', MOCK_DATA.part7, 'bg-amber-100 text-amber-800');
     }
 
-    function showSummary() {
+    function showSummary(isCompleted = false) {
+      const allCheck = getAllFlatQuestions();
+      const doneCheck = allCheck.filter(q => answers[q.id]).length;
+      const okCheck = allCheck.filter(q => answers[q.id] === q.answer).length;
+      const pctCheck = doneCheck > 0 ? Math.round((okCheck / doneCheck) * 100) : 0;
+      const heading = document.getElementById('summaryHeading');
+      const sub = document.getElementById('summarySub');
+      if (isCompleted || (allCheck.length > 0 && doneCheck === allCheck.length)) {
+        heading.textContent = '🎉 全部測驗完成！成績總結';
+        sub.textContent = `總共 ${allCheck.length} 題，答對 ${okCheck} 題（正確率 ${pctCheck}%）— 可點右側「重新測驗（重考）」再練一次`;
+      } else {
+        heading.textContent = '📊 測驗成績總結';
+        sub.textContent = `目前已作答 ${doneCheck} / ${allCheck.length} 題`;
+      }
       const panel = document.getElementById('summaryPanel');
       const grid = document.getElementById('summaryGrid');
       const wrongWrap = document.getElementById('summaryWrongWrap');
@@ -428,15 +542,26 @@
       panel.classList.remove('hidden');
     }
 
-    document.getElementById('accentSelect').addEventListener('change', (e) => { currentAccent = e.target.value; });
-    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
-    document.getElementById('btnShowSummary').addEventListener('click', showSummary);
-    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
-    document.getElementById('btnResetAll').addEventListener('click', () => {
-      stopSpeech(); answers = {}; saveAnswers();
+    function retakeTest() {
+      stopSpeech();
+      answers = {};
+      saveAnswers();
+      currentPart = 'all';
+      updatePartTabs();
       document.getElementById('summaryPanel').classList.add('hidden');
-      updateStats(); renderQuestions();
-    });
+      updateStats();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
+    document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
+    document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
+    document.getElementById('btnResetAll').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
 
     buildTabs();
     updateStats();
