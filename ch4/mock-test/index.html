@@ -237,13 +237,17 @@
         const seg = segments[idx++];
         const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
         const resolved = resolveVoice(targetAccent, seg.gender || 'female');
+        const rateSel = document.getElementById('rateSelect');
+        if (rateSel) currentRate = Number(rateSel.value) || 0.95;
+        const RATE_MAP = { 1.10: 1.26, 1.05: 1.14, 1.00: 1.02, 0.95: 0.94, 0.90: 0.85, 0.85: 0.76 };
+        const effRate = RATE_MAP[Number(currentRate.toFixed(2))] || currentRate;
         const u = new SpeechSynthesisUtterance(seg.text);
         u.lang = (resolved.voice && resolved.voice.lang) ? resolved.voice.lang : targetAccent;
-        u.rate = currentRate;
+        u.rate = effRate;
         if (resolved.voice) u.voice = resolved.voice;
         u.onend = () => {
           if (runId !== speechRunId) return;
-          const wait = seg.pauseAfter || 0;
+          const wait = seg.pauseAfter ? Math.round(seg.pauseAfter / effRate) : 0;
           if (wait > 0 && idx < segments.length) {
             speechTimer = setTimeout(next, wait);
           } else {
@@ -638,7 +642,7 @@
     }
 
     document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
-    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { stopSpeech(); currentRate = Number(e.target.value) || 0.95; });
     document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
     document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
