@@ -77,9 +77,6 @@
         <button id="btnModeQuiz" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           聽力測驗
         </button>
-        <button id="btnModeMcq" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
-          選擇題
-        </button>
         <a href="practice/index.html" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-amber-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
           多益練習
         </a>
@@ -1627,7 +1624,6 @@
       btnModeFlashcard: document.getElementById('btnModeFlashcard'),
       btnModeList: document.getElementById('btnModeList'),
       btnModeQuiz: document.getElementById('btnModeQuiz'),
-      btnModeMcq: document.getElementById('btnModeMcq'),
       quizTitle: document.getElementById('quizTitle'),
       quizSubtitle: document.getElementById('quizSubtitle'),
       quizAudioPrompt: document.getElementById('quizAudioPrompt'),
@@ -2531,7 +2527,7 @@
       state.quiz.showHint = false;
 
       const isMcq = state.quiz.type === 'mcq';
-      el.quizTitle.textContent = isMcq ? '單字選擇題測驗' : '聽力語音測驗';
+      el.quizTitle.textContent = '聽力語音測驗';
       el.quizSubtitle.textContent = isMcq
         ? `看英文單字與詞性，選出對應的正確中文（共 ${state.quiz.queue.length} 題，與單字卡題數相同）`
         : '先聆聽英文語音，再選出對應的正確中文（答完本輪即結束）';
@@ -2623,7 +2619,6 @@
       el.btnModeFlashcard.className = mode === 'flashcard' ? activeCls : idleCls;
       el.btnModeList.className = mode === 'list' ? activeCls : idleCls;
       el.btnModeQuiz.className = mode === 'quiz' ? activeCls : idleCls;
-      el.btnModeMcq.className = mode === 'mcq' ? activeCls : idleCls;
       renderAll();
     }
 
@@ -2741,7 +2736,6 @@
     el.btnModeFlashcard.addEventListener('click', () => setMode('flashcard'));
     el.btnModeList.addEventListener('click', () => setMode('list'));
     el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
-    el.btnModeMcq.addEventListener('click', () => setMode('mcq'));
     el.btnQuizMcqSpeak.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizMcqSpeak); });
 
     // Modals open/close
