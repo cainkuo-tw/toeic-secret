@@ -1964,18 +1964,40 @@
       }
     }
 
+    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'trinoids', 'whisper', 'zarvox'];
+    function scoreFlashcardVoice(v, gender) {
+      const name = (v.name || '').toLowerCase();
+      let s = 0;
+      if (/online|natural|neural|wavenet|studio/.test(name)) s += 120;
+      else if (name.includes('google')) s += 90;
+      else if (/enhanced|premium/.test(name)) s += 75;
+      else if (!v.localService) s += 45;
+      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 140;
+      const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
+      const opp = gender === 'male' ? FEMALE_HINTS : MALE_HINTS;
+      if (hints.some(h => name.includes(h))) s += 45;
+      else if (opp.some(h => name.includes(h))) s -= 45;
+      return s;
+    }
     function pickBestVoice(accent, gender) {
       if (!voices.length) return { voice: null, exactAccent: false, exactGender: false };
       const target = accent.toLowerCase();
-      const exactAccentVoices = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === target);
-      const pool = exactAccentVoices.length > 0 ? exactAccentVoices : voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (pool.length === 0) return { voice: null, exactAccent: false, exactGender: false };
-
+      const enPool = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!enPool.length) return { voice: null, exactAccent: false, exactGender: false };
+      const exactAccentVoices = enPool.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === target);
+      const sortBest = (arr) => [...arr].sort((a, b) => scoreFlashcardVoice(b, gender) - scoreFlashcardVoice(a, gender));
+      const bestExact = sortBest(exactAccentVoices)[0];
+      const bestAny = sortBest(enPool)[0];
+      let chosen = bestExact;
+      let usedExact = Boolean(bestExact);
+      if (!chosen || (scoreFlashcardVoice(chosen, gender) < 0 && bestAny && scoreFlashcardVoice(bestAny, gender) >= 30)) {
+        chosen = bestAny;
+        usedExact = false;
+      }
+      if (!chosen) chosen = enPool[0];
       const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
-      const genderMatched = pool.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
-      if (genderMatched) return { voice: genderMatched, exactAccent: exactAccentVoices.length > 0, exactGender: true };
-      const fallbackIdx = gender === 'male' && pool.length > 1 ? 1 : 0;
-      return { voice: pool[fallbackIdx], exactAccent: exactAccentVoices.length > 0, exactGender: false };
+      const exactGender = hints.some(h => (chosen.name || '').toLowerCase().includes(h));
+      return { voice: chosen, exactAccent: usedExact, exactGender };
     }
 
     function updateVoiceStatus() {
