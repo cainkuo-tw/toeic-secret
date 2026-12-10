@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>第 4 章多益實戰模擬測驗（100 題）｜TOEIC 多益解密</title>
+  <script src="__ASSET_PREFIX__toeic-save.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
@@ -30,6 +31,9 @@
           <option value="0.95" selected>0.95x</option>
           <option value="1.05">1.05x</option>
         </select>
+        <button id="btnSaveUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 transition" title="匯出全站單一存檔 (toeic_all_save.json)">💾 存檔</button>
+        <button id="btnLoadUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 transition" title="匯入全站單一存檔">📂 還原</button>
+        <input id="fileLoadUnified" type="file" accept=".json,application/json" class="hidden" />
         <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">🔄 重考</button>
       </div>
     </div>
@@ -636,6 +640,25 @@
     document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
     document.getElementById('btnResetAll').addEventListener('click', retakeTest);
+    document.getElementById('btnSaveUnified').addEventListener('click', () => {
+      if (window.ToeicSave) window.ToeicSave.exportAll(() => alert('已下載全站單一存檔 toeic_all_save.json（含學習進度＋單元練習＋模擬考）！'));
+    });
+    document.getElementById('btnLoadUnified').addEventListener('click', () => document.getElementById('fileLoadUnified').click());
+    document.getElementById('fileLoadUnified').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !window.ToeicSave) return;
+      window.ToeicSave.importFile(f, (res) => {
+        if (res.mode === 'unified') {
+          try { const s = localStorage.getItem(STORAGE_KEY); answers = s ? (JSON.parse(s) || {}) : {}; } catch (err) {}
+          updateStats();
+          renderQuestions();
+          alert(`已成功還原全站存檔（共 ${res.count} 筆紀錄）！`);
+        } else {
+          alert('這是舊版單一單元字卡檔，請在該單元字卡頁面匯入。');
+        }
+      }, () => alert('讀取存檔失敗，請確認為 .json 存檔。'));
+      e.target.value = '';
+    });
     document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
     document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
 
