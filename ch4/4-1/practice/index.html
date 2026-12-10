@@ -190,6 +190,7 @@
 
     let speechTimer = null;
     let speechRunId = 0;
+    let activeSpeakRestore = null;
     function isSpeakingActive() {
       return Boolean(speechTimer || (window.speechSynthesis && window.speechSynthesis.speaking));
     }
@@ -197,6 +198,7 @@
       speechRunId += 1;
       if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
     }
 
     function speakSequence(segments, btn) {
@@ -204,12 +206,27 @@
       stopSpeech();
       const runId = speechRunId;
       let idx = 0;
-      const orig = btn ? btn.innerHTML : '';
-      if (btn) btn.innerHTML = '<span>⏹️</span><span>播放中...</span>';
+      if (btn) {
+        const origHtml = btn.innerHTML;
+        const origW = btn.getBoundingClientRect().width;
+        if (origW > 0) {
+          btn.style.width = `${origW}px`;
+          btn.style.justifyContent = 'center';
+        }
+        activeSpeakRestore = () => {
+          btn.innerHTML = origHtml;
+          btn.style.width = '';
+          btn.style.justifyContent = '';
+        };
+        btn.innerHTML = '<span>⏹️</span><span>停止</span>';
+      }
+      function finish() {
+        if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
+      }
       function next() {
         speechTimer = null;
         if (runId !== speechRunId) return;
-        if (idx >= segments.length) { if (btn) btn.innerHTML = orig; return; }
+        if (idx >= segments.length) { finish(); return; }
         const seg = segments[idx++];
         const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
         const resolved = resolveVoice(targetAccent, seg.gender || 'female');
@@ -226,7 +243,7 @@
             next();
           }
         };
-        u.onerror = () => { if (btn) btn.innerHTML = orig; };
+        u.onerror = () => { if (runId === speechRunId) finish(); };
         window.speechSynthesis.speak(u);
       }
       next();
