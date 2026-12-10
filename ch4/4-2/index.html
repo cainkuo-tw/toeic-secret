@@ -80,104 +80,86 @@
         <button id="btnModeMcq" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
           選擇題
         </button>
+        <a href="practice/index.html" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-amber-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
+          多益練習
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- Clean, Organized Toolbar -->
+  <!-- Compact Single-Row Toolbar -->
   <section class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-col gap-2.5">
-      <!-- Row 1: Primary Actions & Stats -->
+    <div class="max-w-5xl mx-auto px-4 py-2 flex flex-col gap-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenLoopModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-            <span>🔁</span>
-            <span>循環朗讀</span>
-          </button>
-          <button id="btnStopLoopTop" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
-            <span>⏹</span>
-            <span>停止循環</span>
-          </button>
-          <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-            <span>🔊</span>
-            <span id="voiceSummaryLabel">美式 女聲 · 1.0x</span>
-            <span class="text-slate-400">▾</span>
-          </button>
-          <button id="btnOpenTools" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
-            <span>⚙️</span>
-            <span>進度與匯出</span>
-          </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="filterSelect" aria-label="篩選進度與分類" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option id="optCatAll" value="all">📚 全部 (0/110)</option>
+            <optgroup label="學習進度">
+              <option id="optProgressNew" value="progress_new">⚪ 未學 (110)</option>
+              <option id="optProgressLearning" value="progress_learning">🔵 學習中 (0)</option>
+              <option id="optProgressMastered" value="progress_mastered">👑 掌握 (0/110)</option>
+            </optgroup>
+            <optgroup label="複習與主題分類">
+              <option id="optDue" value="due">🔥 快忘記 (0)</option>
+              <option id="optStarred" value="starred">⭐ 自選 (0)</option>
+              <option id="optCatStar" value="star">STAR 詞彙 (0/31)</option>
+              <option id="optCatStatus" value="status" data-label="狀態與題型">狀態與題型 (0/22)</option>
+              <option id="optCatParaphrase" value="paraphrase">同義轉換 (0/32)</option>
+              <option id="optCatPatterns" value="patterns">必考句型 (0/22)</option>
+            </optgroup>
+          </select>
+
+          <label class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
+            <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span>只學未學</span>
+          </label>
+
+          <div class="relative w-44 sm:w-56">
+            <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋單字／中文／例句..." class="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div id="searchDropdown" class="hidden absolute right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
         </div>
 
-        <!-- Clickable Progress Filter Badges -->
-        <div class="flex items-center gap-1.5 text-xs font-semibold flex-wrap">
-          <button id="btnFilterAll" type="button" title="顯示全部單字" class="bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition">
-            📚 全部 <span id="progressAllCount">71</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnOpenLoopModal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            <span>🔁</span><span>循環</span>
           </button>
-          <button id="btnFilterNew" type="button" title="篩選尚未學習的單字" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition">
-            ⚪ 未學 <span id="newCount">50</span>
+          <button id="btnStopLoopTop" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            <span>⏹</span><span>停止</span>
           </button>
-          <button id="btnFilterLearning" type="button" title="篩選記憶曲線學習中的單字" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition">
-            🔵 學習中 <span id="learningCount">0</span>
+          <button id="btnOpenSettings" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>🔊</span><span id="voiceSummaryLabel">美式 女聲 · 1.0x</span><span class="text-slate-400">▾</span>
           </button>
-          <button id="btnFilterMastered" type="button" title="篩選已真正掌握的單字" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
-            👑 掌握 <span id="masteredCount">0</span>/<span id="totalCount">71</span>
+          <button id="btnOpenTools" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            <span>⚙️</span><span>進度/匯出</span>
           </button>
         </div>
       </div>
 
       <!-- Active Loop Status Banner (shown only while looping) -->
-      <div id="loopStatusBar" class="hidden px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-wrap items-center justify-between gap-2">
+      <div id="loopStatusBar" class="hidden px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs flex flex-wrap items-center justify-between gap-2">
         <span id="loopStatusText" class="font-semibold">🔁 準備開始循環朗讀...</span>
-        <button id="btnStopLoopBar" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">
-          ⏹ 停止
-        </button>
-      </div>
-
-      <!-- Row 2: Category Tabs (full-width wrap so nothing is ever clipped) -->
-      <div id="categoryTabs" class="flex flex-wrap items-center gap-1.5">
-        <button type="button" data-cat="all" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">全部 (<span id="catAllCount">0/71</span>)</button>
-        <button type="button" data-cat="due" id="tabDue" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">🔥 快忘記 (<span id="dueTabCount">0</span>)</button>
-        <button type="button" data-cat="starred" id="tabStarred" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⭐ 自選 (<span id="starredTabCount">0</span>)</button>
-        <button type="button" data-cat="star" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">STAR 詞彙 (<span id="catStarCount">0/19</span>)</button>
-        <button type="button" data-cat="status" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">狀態與題型 (<span id="catStatusCount">0/22</span>)</button>
-        <button type="button" data-cat="paraphrase" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">同義轉換 (<span id="catParaphraseCount">0/13</span>)</button>
-        <button type="button" data-cat="patterns" class="cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">必考句型 (<span id="catPatternsCount">0/16</span>)</button>
-      </div>
-
-      <!-- Row 3: Unlearned Toggle & Global Live Search -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer shrink-0 select-none transition">
-          <input id="chkUnlearnedOnly" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-          <span>只學未學習過</span>
-        </label>
-
-        <div class="relative w-full sm:w-72">
-          <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋任何單字、中文、同義字或例句..." class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <div id="searchDropdown" class="hidden absolute right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-80 overflow-y-auto divide-y divide-slate-100"></div>
-        </div>
+        <button id="btnStopLoopBar" type="button" class="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">⏹ 停止</button>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-3">
     <!-- Storage Warning Banner -->
-    <div id="storageWarning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
-      <span>⚠️ 目前瀏覽器環境（預覽視窗、檔案預覽或無痕模式）不支援自動保存進度，請點「⚙️ 進度與匯出」手動存檔。</span>
+    <div id="storageWarning" class="hidden mb-2.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
+      <span>⚠️ 目前環境無法自動存檔，請點「⚙️ 進度/匯出」手動備份。</span>
     </div>
 
-    <!-- Forgetting Curve Reminder Banner -->
-    <div id="srsReminderBanner" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">⏰</span>
-        <div>
-          <p id="srsReminderTitle" class="text-sm font-bold text-rose-900"></p>
-          <p id="srsReminderSub" class="text-xs text-rose-700"></p>
-        </div>
+    <!-- Slim 1-line SRS Reminder Bar -->
+    <div id="srsReminderBanner" class="hidden mb-2.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span>⏰</span>
+        <span id="srsReminderTitle" class="font-bold text-rose-900 truncate"></span>
+        <span id="srsReminderSub" class="text-rose-700 hidden sm:inline truncate"></span>
       </div>
-      <button id="btnReviewDueNow" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
-        立即複習快忘記的單字
+      <button id="btnReviewDueNow" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 transition">
+        立即複習
       </button>
     </div>
 
@@ -293,8 +275,7 @@
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 mt-3 border-t border-slate-800">
-              <span>快捷鍵：← 上張 · → 下張 · R 朗讀 · E 例句</span>
+            <div class="flex items-center justify-end text-xs text-slate-400 pt-2.5 mt-2.5 border-t border-slate-800">
               <span>點擊翻回正面</span>
             </div>
           </div>
@@ -2470,23 +2451,18 @@
       loopStatusBar: document.getElementById('loopStatusBar'),
       loopStatusText: document.getElementById('loopStatusText'),
       btnStopLoopBar: document.getElementById('btnStopLoopBar'),
-      progressAllCount: document.getElementById('progressAllCount'),
-      btnFilterAll: document.getElementById('btnFilterAll'),
-      newCount: document.getElementById('newCount'),
-      btnFilterNew: document.getElementById('btnFilterNew'),
-      btnFilterLearning: document.getElementById('btnFilterLearning'),
-      btnFilterMastered: document.getElementById('btnFilterMastered'),
       frontSrsDots: document.getElementById('frontSrsDots'),
-      learningCount: document.getElementById('learningCount'),
-      masteredCount: document.getElementById('masteredCount'),
-      totalCount: document.getElementById('totalCount'),
-      catAllCount: document.getElementById('catAllCount'),
-      catStarCount: document.getElementById('catStarCount'),
-      catStatusCount: document.getElementById('catStatusCount'),
-      catParaphraseCount: document.getElementById('catParaphraseCount'),
-      catPatternsCount: document.getElementById('catPatternsCount'),
-      dueTabCount: document.getElementById('dueTabCount'),
-      starredTabCount: document.getElementById('starredTabCount'),
+      filterSelect: document.getElementById('filterSelect'),
+      optCatAll: document.getElementById('optCatAll'),
+      optProgressNew: document.getElementById('optProgressNew'),
+      optProgressLearning: document.getElementById('optProgressLearning'),
+      optProgressMastered: document.getElementById('optProgressMastered'),
+      optDue: document.getElementById('optDue'),
+      optStarred: document.getElementById('optStarred'),
+      optCatStar: document.getElementById('optCatStar'),
+      optCatStatus: document.getElementById('optCatStatus'),
+      optCatParaphrase: document.getElementById('optCatParaphrase'),
+      optCatPatterns: document.getElementById('optCatPatterns'),
       chkUnlearnedOnly: document.getElementById('chkUnlearnedOnly'),
       searchInput: document.getElementById('searchInput'),
       searchDropdown: document.getElementById('searchDropdown'),
@@ -2625,7 +2601,7 @@
     function saveStarred() {
       try { localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify([...starredIds])); }
       catch (e) {}
-      el.starredTabCount.textContent = starredIds.size;
+      if (el.optStarred) el.optStarred.textContent = `⭐ 自選 (${starredIds.size})`;
     }
 
     function getActiveQuizSet() {
@@ -2738,33 +2714,31 @@
         if (isCardDue(c.id)) due++;
         else if (isCardExpiringSoon(c.id)) soon++;
       });
-      el.newCount.textContent = newCnt;
-      el.learningCount.textContent = learning;
-      el.masteredCount.textContent = mastered;
-      el.totalCount.textContent = CARDS.length;
-      el.progressAllCount.textContent = CARDS.length;
-      el.dueTabCount.textContent = due;
-      el.starredTabCount.textContent = starredIds.size;
-
       const countLearned = (catKey) => {
         const list = catKey === 'all' ? CARDS : CARDS.filter(c => c.cat === catKey);
         const learned = list.filter(c => getCardSrs(c.id).status !== 'new').length;
         return `${learned}/${list.length}`;
       };
-      el.catAllCount.textContent = countLearned('all');
-      el.catStarCount.textContent = countLearned('star');
-      el.catStatusCount.textContent = countLearned('status');
-      el.catParaphraseCount.textContent = countLearned('paraphrase');
-      el.catPatternsCount.textContent = countLearned('patterns');
+      el.optCatAll.textContent = `📚 全部 (${countLearned('all')})`;
+      el.optProgressNew.textContent = `⚪ 未學 (${newCnt})`;
+      el.optProgressLearning.textContent = `🔵 學習中 (${learning})`;
+      el.optProgressMastered.textContent = `👑 掌握 (${mastered}/${CARDS.length})`;
+      el.optDue.textContent = `🔥 快忘記 (${due})`;
+      el.optStarred.textContent = `⭐ 自選 (${starredIds.size})`;
+      el.optCatStar.textContent = `STAR 詞彙 (${countLearned('star')})`;
+      const statusLabel = el.optCatStatus.dataset.label || '狀態與費用';
+      el.optCatStatus.textContent = `${statusLabel} (${countLearned('status')})`;
+      el.optCatParaphrase.textContent = `同義轉換 (${countLearned('paraphrase')})`;
+      el.optCatPatterns.textContent = `必考句型 (${countLearned('patterns')})`;
 
       if (due > 0 || soon > 0) {
         el.srsReminderBanner.classList.remove('hidden');
         if (due > 0) {
-          el.srsReminderTitle.textContent = `快忘記提醒：有 ${due} 張單字卡已到達遺忘臨界點！`;
-          el.srsReminderSub.textContent = soon > 0 ? `另有 ${soon} 張將在 24 小時內到期，請立即複習。` : '請趕快點擊右側按鈕複習，避免記憶消退。';
+          el.srsReminderTitle.textContent = `到期 ${due} 張`;
+          el.srsReminderSub.textContent = soon > 0 ? `· 24h內到期 ${soon} 張` : '· 建議立即複習';
         } else {
-          el.srsReminderTitle.textContent = `複習預告：有 ${soon} 張單字卡將在 24 小時內到期`;
-          el.srsReminderSub.textContent = '提前複習可穩固記憶曲線。';
+          el.srsReminderTitle.textContent = `24h內到期 ${soon} 張`;
+          el.srsReminderSub.textContent = '';
         }
       } else {
         el.srsReminderBanner.classList.add('hidden');
@@ -3474,19 +3448,7 @@
     }
 
     function updateCategoryTabStyles(cat) {
-      document.querySelectorAll('.cat-tab').forEach(t => {
-        if (t.dataset.cat === 'due') {
-          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition';
-        } else if (t.dataset.cat === 'starred') {
-          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
-        } else {
-          t.className = t.dataset.cat === cat ? 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition' : 'cat-tab shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-        }
-      });
-      el.btnFilterAll.className = cat === 'all' ? 'bg-slate-900 text-white border border-slate-900 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
-      el.btnFilterNew.className = cat === 'progress_new' ? 'bg-slate-700 text-white border border-slate-700 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg transition';
-      el.btnFilterLearning.className = cat === 'progress_learning' ? 'bg-indigo-600 text-white border border-indigo-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-lg transition';
-      el.btnFilterMastered.className = cat === 'progress_mastered' ? 'bg-emerald-600 text-white border border-emerald-600 px-2.5 py-1 rounded-lg transition shadow-sm' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg transition';
+      if (el.filterSelect) el.filterSelect.value = cat;
     }
 
     function selectCategory(cat) {
@@ -3727,11 +3689,7 @@
         el.searchDropdown.classList.add('hidden');
       }
     });
-    document.querySelectorAll('.cat-tab').forEach(tab => tab.addEventListener('click', () => selectCategory(tab.dataset.cat)));
-    el.btnFilterAll.addEventListener('click', () => selectCategory('all'));
-    el.btnFilterNew.addEventListener('click', () => selectCategory('progress_new'));
-    el.btnFilterLearning.addEventListener('click', () => selectCategory('progress_learning'));
-    el.btnFilterMastered.addEventListener('click', () => selectCategory('progress_mastered'));
+    el.filterSelect.addEventListener('change', (e) => selectCategory(e.target.value));
     el.btnReviewDueNow.addEventListener('click', () => { setMode('flashcard'); selectCategory('due'); });
     el.chkUnlearnedOnly.addEventListener('change', (e) => {
       state.unlearnedOnly = e.target.checked;

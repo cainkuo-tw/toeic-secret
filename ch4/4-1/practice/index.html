@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch4-1 多益簡單練習（24 題）｜TOEIC 多益解密</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="../index.html" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap">← 回 4-1 單字卡</a>
+        <span class="text-xs sm:text-sm font-extrabold text-white truncate">Ch4-1 多益簡單練習（24 題）</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <select id="accentSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="en-US">美式 (US)</option>
+          <option value="en-GB">英式 (UK)</option>
+          <option value="en-CA">加拿大 (CA)</option>
+          <option value="en-AU">澳洲 (AU)</option>
+        </select>
+        <select id="rateSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="0.85">0.85x</option>
+          <option value="0.95" selected>0.95x</option>
+          <option value="1.05">1.05x</option>
+        </select>
+        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">重置</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Ch4-1 多益簡單練習（24 題）</h1>
+          <p class="text-xs text-slate-500">訂單管理：處理與配送 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
+        </div>
+        <div class="flex items-center gap-2 text-right">
+          <div class="bg-indigo-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-indigo-600 font-semibold block">進度</span>
+            <span id="statProgress" class="text-xs font-extrabold text-indigo-900">0 / 0</span>
+          </div>
+          <div class="bg-emerald-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-emerald-600 font-semibold block">正確率</span>
+            <span id="statScore" class="text-xs font-extrabold text-emerald-900">0 (0%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-3">
+        <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="partTabs" class="flex flex-wrap gap-1.5"></div>
+        <button id="btnShowSummary" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">成績總結</button>
+      </div>
+    </section>
+
+    <section id="summaryPanel" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
+        <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800">關閉 ✕</button>
+      </div>
+      <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
+      <div id="summaryWrongWrap" class="hidden">
+        <h3 class="text-xs font-bold text-rose-700 mb-1.5">錯題跳轉</h3>
+        <div id="summaryWrongList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <div id="questionsContainer" class="space-y-4"></div>
+  </main>
+
+  <script>
+    const MOCK_DATA = {"title": "Ch4-1 多益簡單練習（24 題）", "subtitle": "訂單管理：處理與配送 · P1(4) · P2(4) · P3(4) · P4(4) · P5(4) · P6(4)", "backUrl": "../index.html", "backLabel": "← 回 4-1 單字卡", "storageKey": "toeic_ch4_1_practice24_v1", "part1": [{"id": 1, "svg": "<svg viewBox=\"0 0 420 200\" class=\"w-full max-w-md mx-auto rounded-xl border border-slate-200\" style=\"background:#f0f9ff\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"0\" y=\"155\" width=\"420\" height=\"45\" fill=\"#cbd5e1\"/>\n  <rect x=\"30\" y=\"30\" width=\"120\" height=\"125\" fill=\"#e2e8f0\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"30\" y1=\"72\" x2=\"150\" y2=\"72\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"30\" y1=\"114\" x2=\"150\" y2=\"114\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <rect x=\"190\" y=\"138\" width=\"120\" height=\"17\" fill=\"#b45309\" rx=\"2\"/>\n  <rect x=\"200\" y=\"96\" width=\"46\" height=\"42\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <rect x=\"250\" y=\"96\" width=\"48\" height=\"42\" fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <rect x=\"215\" y=\"56\" width=\"46\" height=\"40\" fill=\"#fbbf24\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <circle cx=\"350\" cy=\"68\" r=\"14\" fill=\"#fde68a\" stroke=\"#78350f\" stroke-width=\"2\"/>\n  <rect x=\"335\" y=\"84\" width=\"30\" height=\"44\" rx=\"5\" fill=\"#2563eb\"/>\n  <rect x=\"339\" y=\"128\" width=\"10\" height=\"27\" fill=\"#1e293b\"/>\n  <rect x=\"351\" y=\"128\" width=\"10\" height=\"27\" fill=\"#1e293b\"/>\n  <rect x=\"313\" y=\"90\" width=\"20\" height=\"26\" rx=\"2\" fill=\"#fff\" stroke=\"#475569\" stroke-width=\"2\"/>\n<text x=\"10\" y=\"18\" font-size=\"10\" font-weight=\"bold\" fill=\"#64748b\">WAREHOUSE</text></svg>", "options": [{"label": "A", "en": "A worker is checking a clipboard beside stacked boxes.", "zh": "一名工作人員正在堆疊的箱子旁查看寫字板。"}, {"label": "B", "en": "Some boxes are being loaded onto a delivery truck.", "zh": "一些箱子正被裝上貨車。"}, {"label": "C", "en": "The shelves have been cleared of all merchandise.", "zh": "貨架上的商品都已清空。"}, {"label": "D", "en": "A man is sitting on a wooden pallet.", "zh": "一名男子坐在木棧板上。"}], "answer": "A", "tip": "工作人員正站著查看寫字板，旁邊是堆疊的紙箱（A）。"}, {"id": 2, "svg": "<svg viewBox=\"0 0 420 200\" class=\"w-full max-w-md mx-auto rounded-xl border border-slate-200\" style=\"background:#ecfeff\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"0\" y=\"155\" width=\"420\" height=\"45\" fill=\"#cbd5e1\"/>\n  <rect x=\"55\" y=\"65\" width=\"165\" height=\"75\" rx=\"6\" fill=\"#2563eb\"/>\n  <rect x=\"220\" y=\"85\" width=\"55\" height=\"55\" rx=\"6\" fill=\"#1d4ed8\"/>\n  <rect x=\"228\" y=\"93\" width=\"34\" height=\"22\" rx=\"2\" fill=\"#bae6fd\"/>\n  <circle cx=\"95\" cy=\"145\" r=\"16\" fill=\"#1e293b\"/>\n  <circle cx=\"242\" cy=\"145\" r=\"16\" fill=\"#1e293b\"/>\n  <rect x=\"305\" y=\"115\" width=\"38\" height=\"35\" fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <circle cx=\"365\" cy=\"78\" r=\"13\" fill=\"#fde68a\"/>\n  <rect x=\"351\" y=\"93\" width=\"28\" height=\"42\" rx=\"5\" fill=\"#0f766e\"/>\n<text x=\"10\" y=\"18\" font-size=\"10\" font-weight=\"bold\" fill=\"#64748b\">DELIVERY VAN</text></svg>", "options": [{"label": "A", "en": "A driver is unlocking the front door of a building.", "zh": "司機正打開大樓前門。"}, {"label": "B", "en": "A delivery van is parked near a package.", "zh": "一輛送貨廂型車停在包裹附近。"}, {"label": "C", "en": "Several workers are repairing a vehicle tire.", "zh": "幾名工人正在修理輪胎。"}, {"label": "D", "en": "Boxes are stacked on top of the van.", "zh": "箱子堆在廂型車車頂上。"}], "answer": "B", "tip": "藍色送貨車停在地面包裹與人員旁（B）。"}, {"id": 3, "svg": "<svg viewBox=\"0 0 420 200\" class=\"w-full max-w-md mx-auto rounded-xl border border-slate-200\" style=\"background:#fdf2f8\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"0\" y=\"155\" width=\"420\" height=\"45\" fill=\"#cbd5e1\"/>\n  <rect x=\"85\" y=\"108\" width=\"250\" height=\"14\" fill=\"#78350f\"/>\n  <rect x=\"105\" y=\"122\" width=\"12\" height=\"33\" fill=\"#451a03\"/>\n  <rect x=\"303\" y=\"122\" width=\"12\" height=\"33\" fill=\"#451a03\"/>\n  <rect x=\"175\" y=\"72\" width=\"60\" height=\"36\" fill=\"#f59e0b\" stroke=\"#92400e\" stroke-width=\"2\"/>\n  <line x1=\"175\" y1=\"90\" x2=\"235\" y2=\"90\" stroke=\"#fef3c7\" stroke-width=\"4\"/>\n  <circle cx=\"140\" cy=\"56\" r=\"13\" fill=\"#fde68a\"/>\n  <rect x=\"125\" y=\"71\" width=\"30\" height=\"37\" rx=\"5\" fill=\"#7c3aed\"/>\n  <rect x=\"255\" y=\"86\" width=\"32\" height=\"22\" fill=\"#fff\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n<text x=\"10\" y=\"18\" font-size=\"10\" font-weight=\"bold\" fill=\"#64748b\">PACKING STATION</text></svg>", "options": [{"label": "A", "en": "A box is being taped on a packing table.", "zh": "一個箱子正放在包裝桌上準備封箱。"}, {"label": "B", "en": "Two employees are carrying a heavy crate together.", "zh": "兩名員工正一起搬重木箱。"}, {"label": "C", "en": "All packages have been placed on the floor.", "zh": "所有包裹都放在地板上。"}, {"label": "D", "en": "A worker is sweeping around the desk.", "zh": "一名工人正在桌子周圍掃地。"}], "answer": "A", "tip": "工作人員站在包裝桌旁處理桌上的紙箱（A）。"}, {"id": 4, "svg": "<svg viewBox=\"0 0 420 200\" class=\"w-full max-w-md mx-auto rounded-xl border border-slate-200\" style=\"background:#f0fdf4\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"0\" y=\"155\" width=\"420\" height=\"45\" fill=\"#cbd5e1\"/>\n  <rect x=\"70\" y=\"30\" width=\"280\" height=\"125\" fill=\"#fff\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  <line x1=\"70\" y1=\"70\" x2=\"350\" y2=\"70\" stroke=\"#94a3b8\" stroke-width=\"3\"/>\n  <line x1=\"70\" y1=\"112\" x2=\"350\" y2=\"112\" stroke=\"#94a3b8\" stroke-width=\"3\"/>\n  <rect x=\"90\" y=\"42\" width=\"32\" height=\"28\" fill=\"#ef4444\" rx=\"2\"/>\n  <rect x=\"135\" y=\"42\" width=\"32\" height=\"28\" fill=\"#3b82f6\" rx=\"2\"/>\n  <rect x=\"180\" y=\"42\" width=\"32\" height=\"28\" fill=\"#10b981\" rx=\"2\"/>\n  <rect x=\"90\" y=\"84\" width=\"40\" height=\"28\" fill=\"#f59e0b\" rx=\"2\"/>\n  <rect x=\"145\" y=\"84\" width=\"40\" height=\"28\" fill=\"#8b5cf6\" rx=\"2\"/>\n  <circle cx=\"290\" cy=\"70\" r=\"13\" fill=\"#fde68a\"/>\n  <rect x=\"275\" y=\"85\" width=\"30\" height=\"45\" rx=\"5\" fill=\"#0284c7\"/>\n  <rect x=\"279\" y=\"130\" width=\"10\" height=\"25\" fill=\"#1e293b\"/>\n  <rect x=\"291\" y=\"130\" width=\"10\" height=\"25\" fill=\"#1e293b\"/>\n<text x=\"10\" y=\"18\" font-size=\"10\" font-weight=\"bold\" fill=\"#64748b\">STORE AISLE</text></svg>", "options": [{"label": "A", "en": "A customer is paying at a cash register.", "zh": "顧客正在收銀機前付款。"}, {"label": "B", "en": "A clerk is standing in front of stocked shelves.", "zh": "店員站在擺滿商品的貨架前。"}, {"label": "C", "en": "The store aisle is completely empty of goods.", "zh": "商店走道完全沒有商品。"}, {"label": "D", "en": "Items are being unpacked from a truck.", "zh": "商品正從貨車上卸下。"}], "answer": "B", "tip": "人員站在擺放商品的貨架前（B）。"}], "part2": [{"id": 5, "promptEn": "When will the replacement monitor be shipped?", "promptZh": "替換螢幕何時寄出？", "options": [{"label": "A", "en": "It went out by express courier this morning.", "zh": "今天早上已透過快遞寄出。"}, {"label": "B", "en": "Yes, it has a two-year warranty.", "zh": "是的，有兩年保固。"}, {"label": "C", "en": "Near the loading dock.", "zh": "在裝貨碼頭附近。"}], "answer": "A", "tip": "When 問句不可答 Yes/No（B 錯），A 明確回答已寄出的時間。"}, {"id": 6, "promptEn": "Why was my order held up at the warehouse?", "promptZh": "為什麼我的訂單在倉庫卡住了？", "options": [{"label": "A", "en": "Because one item was temporarily backordered.", "zh": "因為其中一項商品暫時缺貨待補。"}, {"label": "B", "en": "Please hold the line for a moment.", "zh": "請稍候勿掛斷。"}, {"label": "C", "en": "In a cardboard box.", "zh": "在紙箱裡。"}], "answer": "A", "tip": "Why 問句答原因（backordered）。B 為相似字 hold 陷阱。"}, {"id": 7, "promptEn": "Could you waive the rush processing fee?", "promptZh": "可以免除急件處理費嗎？", "options": [{"label": "A", "en": "Sure, since the delay was our system error.", "zh": "可以，因為延誤是我們的系統錯誤所致。"}, {"label": "B", "en": "I waved to the driver.", "zh": "我向司機揮手。"}, {"label": "C", "en": "Next Wednesday afternoon.", "zh": "下週三下午。"}], "answer": "A", "tip": "waive（免除）與 waved（揮手）同音干擾。"}, {"id": 8, "promptEn": "Where can I check the tracking number for my parcel?", "promptZh": "我在哪裡可以查詢包裹追蹤碼？", "options": [{"label": "A", "en": "We sent a link in your confirmation email.", "zh": "我們已在確認信中附上連結。"}, {"label": "B", "en": "About three kilograms.", "zh": "大約三公斤。"}, {"label": "C", "en": "Yes, I packed it myself.", "zh": "是的，我自己包裝的。"}], "answer": "A", "tip": "Where 問句回答查詢位置（確認信中的連結）。"}], "part3": [{"convId": "41-c1", "title": "對話 1：訂單延誤與急件免運處理", "lines": [{"speaker": "W", "gender": "female", "text": "Customer care, this is Maya. How may I assist you?"}, {"speaker": "M", "gender": "male", "text": "Hi, my order #8821 still hasn't arrived, and I need the parts for Friday's setup."}, {"speaker": "W", "gender": "female", "text": "I see a discrepancy in the warehouse log. Let me expedite your replacement today and waive the express shipping fee."}], "zhLines": ["女：客服中心，我是 Maya。請問有什麼可以幫您？", "男：嗨，我的訂單 #8821 還沒到，我週五佈置需要這些零件。", "女：我看到倉庫紀錄有誤差。我今天幫您加急寄出替換件並免除快遞費。"], "questions": [{"id": 9, "q": "Why is the man calling?", "qZh": "男子為什麼打電話？", "options": [{"label": "A", "en": "To report an unreceived order", "zh": "回報尚未收到的訂單"}, {"label": "B", "en": "To cancel a subscription", "zh": "取消訂閱"}, {"label": "C", "en": "To change a credit card", "zh": "更換信用卡"}, {"label": "D", "en": "To apply for a job", "zh": "應徵工作"}], "answer": "A", "tip": "男子表示 order #8821 尚未送達。"}, {"id": 10, "q": "What does Maya offer to do?", "qZh": "Maya 主動提出什麼解決方案？", "options": [{"label": "A", "en": "Send a replacement by express at no extra fee", "zh": "免費以快遞加急寄出替換品"}, {"label": "B", "en": "Close the warehouse", "zh": "關閉倉庫"}, {"label": "C", "en": "Charge a rush fee", "zh": "加收急件費"}, {"label": "D", "en": "Wait until next month", "zh": "等到下個月"}], "answer": "A", "tip": "expedite your replacement + waive the express shipping fee。"}]}, {"convId": "41-c2", "title": "對話 2：包裹破損與退貨保險理賠", "lines": [{"speaker": "M", "gender": "male", "text": "Did the fragile glassware arrive intact?"}, {"speaker": "W", "gender": "female", "text": "Unfortunately, two boxes were crushed in transit. Thankfully, we purchased shipping insurance, so I'm submitting a claim right now."}], "zhLines": ["男：易碎玻璃器皿送達時完好無缺嗎？", "女：很遺憾，有兩箱在運送途中壓壞了。幸好我們有買運送保險，我現在正在申請理賠。"], "questions": [{"id": 11, "q": "What happened to the shipment?", "qZh": "貨件發生了什麼事？", "options": [{"label": "A", "en": "Part of it was damaged during delivery.", "zh": "部分貨件在配送過程中受損。"}, {"label": "B", "en": "It was delivered to the wrong city.", "zh": "被送到錯誤的城市。"}, {"label": "C", "en": "The driver lost the receipt.", "zh": "司機弄丟了收據。"}, {"label": "D", "en": "All items arrived perfectly.", "zh": "所有商品都完美送達。"}], "answer": "A", "tip": "two boxes were crushed in transit 對應 damaged during delivery。"}, {"id": 12, "q": "What is the woman doing now?", "qZh": "女子現在正在做什麼？", "options": [{"label": "A", "en": "Filing an insurance claim", "zh": "申請保險理賠"}, {"label": "B", "en": "Buying new furniture", "zh": "購買新家具"}, {"label": "C", "en": "Driving to the port", "zh": "開車去港口"}, {"label": "D", "en": "Calling a restaurant", "zh": "打電話給餐廳"}], "answer": "A", "tip": "submitting a claim ↔ filing an insurance claim。"}]}], "part4": [{"talkId": "41-t1", "title": "獨白 1：物流中心自動語音通知", "gender": "female", "text": "Thank you for calling SwiftShip Logistics. Due to severe weather, standard deliveries in the northern region may experience a one-day delay. If your package is urgent, please press 1 to speak with an agent about upgrading to overnight courier.", "zhText": "感謝致電 SwiftShip 物流。因惡劣天氣，北區標準配送可能延遲一天。若您的包裹為急件，請按 1 由專員為您升級隔夜快遞。", "questions": [{"id": 13, "q": "What is causing the delivery delay?", "qZh": "造成配送延遲的原因是什麼？", "options": [{"label": "A", "en": "Bad weather", "zh": "惡劣天氣"}, {"label": "B", "en": "A computer virus", "zh": "電腦病毒"}, {"label": "C", "en": "A staff strike", "zh": "員工罷工"}, {"label": "D", "en": "Road construction", "zh": "道路施工"}], "answer": "A", "tip": "Due to severe weather（因惡劣天氣）。"}, {"id": 14, "q": "How can a caller upgrade to overnight shipping?", "qZh": "來電者如何升級為隔夜快遞？", "options": [{"label": "A", "en": "By pressing 1 to reach an agent", "zh": "按 1 轉接專員"}, {"label": "B", "en": "By visiting the post office", "zh": "親自去郵局"}, {"label": "C", "en": "By mailing a check", "zh": "郵寄支票"}, {"label": "D", "en": "By waiting until Friday", "zh": "等到週五"}], "answer": "A", "tip": "press 1 to speak with an agent。"}]}, {"talkId": "41-t2", "title": "獨白 2：客服人員內部交接留言", "gender": "male", "text": "Hi Sarah, this is Tom from the order fulfillment desk. Customer #309 requested a refund because her package was misrouted. Please verify her purchase order number and issue the full reimbursement before 5 p.m.", "zhText": "嗨 Sarah，我是訂單履行部的 Tom。客戶 #309 因包裹寄錯路線要求退款。請在下午五點前核實她的採購單號並辦理全額退款。", "questions": [{"id": 15, "q": "Why did the customer ask for a refund?", "qZh": "客戶為什麼要求退款？", "options": [{"label": "A", "en": "Her parcel was sent along the wrong route.", "zh": "她的包裹被寄錯路線。"}, {"label": "B", "en": "She changed her mind about the color.", "zh": "她對顏色改變心意。"}, {"label": "C", "en": "The price dropped yesterday.", "zh": "昨天價格調降了。"}, {"label": "D", "en": "The website was too slow.", "zh": "網站太慢。"}], "answer": "A", "tip": "misrouted（寄錯路線）對應 sent along the wrong route。"}, {"id": 16, "q": "What should Sarah do before 5 p.m.?", "qZh": "Sarah 應在下午五點前做什麼？", "options": [{"label": "A", "en": "Confirm the order number and refund the money", "zh": "確認訂單編號並退還款項"}, {"label": "B", "en": "Ship a second item", "zh": "寄出第二件商品"}, {"label": "C", "en": "Call the factory", "zh": "打給工廠"}, {"label": "D", "en": "Update the catalog", "zh": "更新型錄"}], "answer": "A", "tip": "verify her purchase order number and issue the full reimbursement。"}]}], "part5": [{"id": 17, "q": "Standard shipping is free for any purchase _______ $1,000.", "qZh": "任何超過 1,000 美元的購買皆享免費標準運送。", "options": [{"label": "A", "en": "exceeding", "zh": "超過（現在分詞）"}, {"label": "B", "en": "exceeded", "zh": "被超過"}, {"label": "C", "en": "exceeds", "zh": "超過（動詞）"}, {"label": "D", "en": "excess", "zh": "過量（名詞）"}], "answer": "A", "tip": "主動分詞片語 exceeding $1,000 修飾 purchase。"}, {"id": 18, "q": "Because of a system _______, several online orders were not processed on time.", "qZh": "因系統錯誤，數筆線上訂單未能準時處理。", "options": [{"label": "A", "en": "error", "zh": "錯誤"}, {"label": "B", "en": "erroneous", "zh": "錯誤的"}, {"label": "C", "en": "erroneously", "zh": "錯誤地"}, {"label": "D", "en": "erred", "zh": "犯錯"}], "answer": "A", "tip": "名詞 system error（系統錯誤）。"}, {"id": 19, "q": "Please keep your receipt in case you need to request a _______.", "qZh": "請保留收據以防需要申請退款。", "options": [{"label": "A", "en": "refund", "zh": "退款"}, {"label": "B", "en": "refunded", "zh": "已退款"}, {"label": "C", "en": "refunding", "zh": "退款中"}, {"label": "D", "en": "refundable", "zh": "可退的"}], "answer": "A", "tip": "不定冠詞 a 後接單數名詞 refund。"}, {"id": 20, "q": "We will dispatch the goods _______ your payment has been confirmed.", "qZh": "一旦確認您的付款，我們就會寄出商品。", "options": [{"label": "A", "en": "once", "zh": "一旦"}, {"label": "B", "en": "despite", "zh": "儘管"}, {"label": "C", "en": "during", "zh": "在⋯⋯期間"}, {"label": "D", "en": "without", "zh": "沒有"}], "answer": "A", "tip": "連接詞 once（一旦）引導完整子句。"}], "part6": [{"passageId": "41-p6", "title": "訂單狀態與補償通知信", "body": "Dear Valued Customer,\n\nWe noticed that your order (#4410) was [21] at our regional hub due to a labeling mistake. We have already corrected the address and upgraded your shipment to priority air [22] no extra cost. [23] Please accept our apologies for the [24] and contact us anytime if you need further assistance.", "zhBody": "親愛的貴賓：我們發現您的訂單（#4410）因標籤錯誤而在區域轉運站延誤。我們已更正地址並免費升級優先空運。該包裹將於明天下午五點前送達。對於造成的不便敬請見諒。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格", "options": [{"label": "A", "en": "delayed", "zh": "延誤的"}, {"label": "B", "en": "delaying", "zh": "延誤"}, {"label": "C", "en": "delay", "zh": "延誤"}, {"label": "D", "en": "delays", "zh": "延誤"}], "answer": "A", "tip": "被動語態 was delayed。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格", "options": [{"label": "A", "en": "at", "zh": "以（at no extra cost）"}, {"label": "B", "en": "on", "zh": "在"}, {"label": "C", "en": "for", "zh": "為了"}, {"label": "D", "en": "to", "zh": "向"}], "answer": "A", "tip": "固定片語 at no extra cost（不額外收費）。"}, {"id": 23, "q": "Blank [23] (Sentence Insertion)", "qZh": "第 23 格（整句插入）", "options": [{"label": "A", "en": "The parcel is expected to arrive by 5 p.m. tomorrow.", "zh": "包裹預計明天下午五點前送達。"}, {"label": "B", "en": "Our store sells kitchen furniture as well.", "zh": "本店也販售廚房家具。"}, {"label": "C", "en": "Please submit your resume by Friday.", "zh": "請於週五前遞交履歷。"}, {"label": "D", "en": "Parking is free on weekends.", "zh": "週末停車免費。"}], "answer": "A", "tip": "承接前句的升級空運，說明預計送達時間。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格", "options": [{"label": "A", "en": "inconvenience", "zh": "不便（名詞）"}, {"label": "B", "en": "inconvenient", "zh": "不便的"}, {"label": "C", "en": "conveniently", "zh": "方便地"}, {"label": "D", "en": "convenient", "zh": "方便的"}], "answer": "A", "tip": "the 後接名詞 inconvenience。"}]}]};
+    const STORAGE_KEY = MOCK_DATA.storageKey;
+
+    let answers = {};
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) answers = JSON.parse(s) || {}; } catch (e) {}
+
+    let currentPart = 'all';
+    let currentAccent = 'en-US';
+    let currentRate = 0.95;
+    let voices = [];
+
+    function loadVoices() { if ('speechSynthesis' in window) voices = window.speechSynthesis.getVoices() || []; }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickVoice(accent, gender = 'female') {
+      if (!voices.length) return null;
+      const target = accent.toLowerCase();
+      let pool = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase() === target);
+      if (!pool.length) pool = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!pool.length) return null;
+      const maleHints = ['male', 'david', 'mark', 'daniel', 'george', 'arthur', 'gordon', 'liam', 'james', 'guy', 'ryan', 'aaron', 'fred'];
+      const femaleHints = ['female', 'zira', 'samantha', 'karen', 'victoria', 'kate', 'hazel', 'susan', 'clara', 'libby', 'sonia', 'jenny', 'aria', 'ava', 'nicky'];
+      const hints = gender === 'male' ? maleHints : femaleHints;
+      const found = pool.find(v => hints.some(h => v.name.toLowerCase().includes(h)));
+      return found || (gender === 'male' && pool.length > 1 ? pool[1] : pool[0]);
+    }
+
+    function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    function speakSequence(segments, btn) {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      let idx = 0;
+      const orig = btn ? btn.innerHTML : '';
+      if (btn) btn.innerHTML = '<span>⏹️</span><span>播放中...</span>';
+      function next() {
+        if (idx >= segments.length) { if (btn) btn.innerHTML = orig; return; }
+        const seg = segments[idx++];
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.lang = currentAccent;
+        u.rate = currentRate;
+        const v = pickVoice(currentAccent, seg.gender || 'female');
+        if (v) u.voice = v;
+        u.onend = () => next();
+        u.onerror = () => { if (btn) btn.innerHTML = orig; };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    }
+
+    function saveAnswers() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {} }
+
+    function getAllFlatQuestions() {
+      const list = [];
+      (MOCK_DATA.part1 || []).forEach(q => list.push({ part: 'p1', ...q }));
+      (MOCK_DATA.part2 || []).forEach(q => list.push({ part: 'p2', ...q }));
+      (MOCK_DATA.part3 || []).forEach(c => c.questions.forEach(q => list.push({ part: 'p3', ...q })));
+      (MOCK_DATA.part4 || []).forEach(t => t.questions.forEach(q => list.push({ part: 'p4', ...q })));
+      (MOCK_DATA.part5 || []).forEach(q => list.push({ part: 'p5', ...q }));
+      (MOCK_DATA.part6 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p6', ...q })));
+      (MOCK_DATA.part7 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p7', ...q })));
+      return list;
+    }
+
+    function buildTabs() {
+      const tabsEl = document.getElementById('partTabs');
+      const all = getAllFlatQuestions();
+      const defs = [
+        { key: 'all', label: `全部 (${all.length})` },
+        { key: 'p1', label: `P1 照片 (${(MOCK_DATA.part1||[]).length})` },
+        { key: 'p2', label: `P2 應答 (${(MOCK_DATA.part2||[]).length})` },
+        { key: 'p3', label: `P3 對話 (${(MOCK_DATA.part3||[]).reduce((a,c)=>a+c.questions.length,0)})` },
+        { key: 'p4', label: `P4 獨白 (${(MOCK_DATA.part4||[]).reduce((a,t)=>a+t.questions.length,0)})` },
+        { key: 'p5', label: `P5 單句 (${(MOCK_DATA.part5||[]).length})` },
+        { key: 'p6', label: `P6 段落 (${(MOCK_DATA.part6||[]).reduce((a,p)=>a+p.questions.length,0)})` }
+      ];
+      if ((MOCK_DATA.part7 || []).length > 0) {
+        defs.push({ key: 'p7', label: `P7 閱讀 (${MOCK_DATA.part7.reduce((a,p)=>a+p.questions.length,0)})` });
+      }
+      tabsEl.innerHTML = '';
+      defs.forEach(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.part = d.key;
+        b.textContent = d.label;
+        b.className = 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        b.addEventListener('click', () => { stopSpeech(); currentPart = d.key; updatePartTabs(); renderQuestions(); });
+        tabsEl.appendChild(b);
+      });
+      updatePartTabs();
+    }
+
+    function updatePartTabs() {
+      document.querySelectorAll('.part-tab').forEach(b => {
+        b.className = b.dataset.part === currentPart
+          ? 'part-tab px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white'
+          : 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function updateStats() {
+      const all = getAllFlatQuestions();
+      const done = all.filter(q => answers[q.id]).length;
+      const ok = all.filter(q => answers[q.id] === q.answer).length;
+      const pct = done > 0 ? Math.round((ok / done) * 100) : 0;
+      document.getElementById('statProgress').textContent = `${done} / ${all.length}`;
+      document.getElementById('statScore').textContent = `${ok} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${Math.round((done / all.length) * 100)}%`;
+    }
+
+    function selectAnswer(qid, label) {
+      if (answers[qid]) return;
+      answers[qid] = label;
+      saveAnswers();
+      updateStats();
+      renderQuestions();
+    }
+
+    function renderOptionButtons(q, hideTextUntilAnswered = false) {
+      const userAns = answers[q.id];
+      const isAnswered = Boolean(userAns);
+      const wrap = document.createElement('div');
+      wrap.className = 'grid grid-cols-1 gap-2 mt-2.5';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 ';
+        if (!isAnswered) cls += 'border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
+        else {
+          btn.disabled = true;
+          if (opt.label === q.answer) cls += 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+          else if (opt.label === userAns) cls += 'border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold';
+          else cls += 'border-slate-200 bg-slate-50 text-slate-400';
+        }
+        btn.className = cls;
+
+        const textHtml = (hideTextUntilAnswered && !isAnswered)
+          ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
+          : `<span>${opt.en}${isAnswered && opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}</span>`;
+
+        btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
+        btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
+        wrap.appendChild(btn);
+      });
+
+      if (isAnswered) {
+        const fb = document.createElement('div');
+        const isCorrect = userAns === q.answer;
+        fb.className = `mt-2.5 rounded-xl p-3 text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        fb.innerHTML = `
+          <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
+          ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
+          ${q.promptEn ? `<div class="text-slate-800 font-semibold mb-1">原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></div>` : ''}
+          <div>💡 解析：${q.tip}</div>
+        `;
+        wrap.appendChild(fb);
+      }
+      return wrap;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      const show = (p) => currentPart === 'all' || currentPart === p;
+
+      if (show('p1') && (MOCK_DATA.part1 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 1 照片描述（${MOCK_DATA.part1.length} 題）</h2>`;
+        MOCK_DATA.part1.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D</button></div><div class="mb-2">${q.svg}</div>`;
+          const btn = card.querySelector('.play-p1');
+          btn.addEventListener('click', () => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            speakSequence(q.options.map(o => ({ text: `Option ${o.label}. ${o.en}`, gender: 'female' })), btn);
+          });
+          card.appendChild(renderOptionButtons(q, true));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p2') && (MOCK_DATA.part2 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 2 應答問題（${MOCK_DATA.part2.length} 題）</h2>`;
+        MOCK_DATA.part2.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          card.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句與 A–C</button></div>`;
+          const btn = card.querySelector('.play-p2');
+          btn.addEventListener('click', () => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: q.promptEn, gender: 'female' }, ...q.options.map(o => ({ text: `${o.label}. ${o.en}`, gender: 'male' }))], btn);
+          });
+          card.appendChild(renderOptionButtons(q, true));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p3') && (MOCK_DATA.part3 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 3 簡短對話</h2>`;
+        MOCK_DATA.part3.forEach(conv => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = conv.questions.every(q => answers[q.id]);
+          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
+          const btn = block.querySelector('.play-p3');
+          btn.addEventListener('click', () => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender })), btn);
+          });
+          conv.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p4') && (MOCK_DATA.part4 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 4 簡短獨白</h2>`;
+        MOCK_DATA.part4.forEach(talk => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = talk.questions.every(q => answers[q.id]);
+          block.innerHTML = `<div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
+          const btn = block.querySelector('.play-p4');
+          btn.addEventListener('click', () => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: talk.text, gender: talk.gender }], btn);
+          });
+          talk.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p5') && (MOCK_DATA.part5 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">Part 5 句子填空（${MOCK_DATA.part5.length} 題）</h2>`;
+        MOCK_DATA.part5.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          card.innerHTML = `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-block mb-2">Q${q.id} · Part 5</span><p class="text-sm font-bold text-slate-900">${q.q}</p>`;
+          card.appendChild(renderOptionButtons(q, false));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      const renderPassageSection = (key, title, list, badgeCls) => {
+        if (!show(key) || !(list || []).length) return;
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">${title}</h2>`;
+        list.forEach(p => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = p.questions.every(q => answers[q.id]);
+          const bodyHtml = p.body.replace(/\[(\d+)\]/g, `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded ${badgeCls} font-extrabold text-xs">[$1]</span>`).replace(/\n/g, '<br>');
+          block.innerHTML = `<h3 class="text-xs sm:text-sm font-extrabold text-slate-900 pb-2 border-b border-slate-100">${p.title}</h3><div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed">${bodyHtml}</div>${allAns ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"><strong>全文中譯：</strong><br>${p.zhBody.replace(/\n/g, '<br>')}</div>` : ''}`;
+          p.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-emerald-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      };
+
+      renderPassageSection('p6', 'Part 6 段落填空', MOCK_DATA.part6, 'bg-emerald-100 text-emerald-800');
+      renderPassageSection('p7', 'Part 7 閱讀理解', MOCK_DATA.part7, 'bg-amber-100 text-amber-800');
+    }
+
+    function showSummary() {
+      const panel = document.getElementById('summaryPanel');
+      const grid = document.getElementById('summaryGrid');
+      const wrongWrap = document.getElementById('summaryWrongWrap');
+      const wrongList = document.getElementById('summaryWrongList');
+      const all = getAllFlatQuestions();
+      const parts = [
+        { key: 'p1', name: 'P1 照片' }, { key: 'p2', name: 'P2 應答' },
+        { key: 'p3', name: 'P3 對話' }, { key: 'p4', name: 'P4 獨白' },
+        { key: 'p5', name: 'P5 單句' }, { key: 'p6', name: 'P6 段落' }
+      ];
+      if ((MOCK_DATA.part7 || []).length) parts.push({ key: 'p7', name: 'P7 閱讀' });
+      grid.innerHTML = '';
+      parts.forEach(pt => {
+        const sub = all.filter(q => q.part === pt.key);
+        const done = sub.filter(q => answers[q.id]).length;
+        const ok = sub.filter(q => answers[q.id] === q.answer).length;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+        card.innerHTML = `<div class="text-[11px] font-bold text-slate-600">${pt.name}</div><div class="text-sm font-extrabold text-slate-900">${ok} / ${sub.length}</div><div class="text-[10px] text-slate-500">已答 ${done}</div>`;
+        grid.appendChild(card);
+      });
+      const wrongs = all.filter(q => answers[q.id] && answers[q.id] !== q.answer);
+      wrongList.innerHTML = '';
+      if (wrongs.length) {
+        wrongWrap.classList.remove('hidden');
+        wrongs.forEach(q => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold';
+          btn.textContent = `Q${q.id}(${answers[q.id]}/${q.answer})`;
+          btn.addEventListener('click', () => {
+            currentPart = 'all'; updatePartTabs(); renderQuestions();
+            const el = document.getElementById(`q_${q.id}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          wrongList.appendChild(btn);
+        });
+      } else wrongWrap.classList.add('hidden');
+      panel.classList.remove('hidden');
+    }
+
+    document.getElementById('accentSelect').addEventListener('change', (e) => { currentAccent = e.target.value; });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { currentRate = Number(e.target.value); });
+    document.getElementById('btnShowSummary').addEventListener('click', showSummary);
+    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      stopSpeech(); answers = {}; saveAnswers();
+      document.getElementById('summaryPanel').classList.add('hidden');
+      updateStats(); renderQuestions();
+    });
+
+    buildTabs();
+    updateStats();
+    renderQuestions();
+  </script>
+</body>
+</html>
