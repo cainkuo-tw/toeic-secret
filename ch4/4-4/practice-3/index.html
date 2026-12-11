@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch4-4 多益簡單練習｜第 3 回（24 題）｜TOEIC 多益解密</title>
+  <script src="../../../assets/toeic-save.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
+    body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="../../index.html" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap">← 回第 4 章目錄</a>
+        <span class="text-xs sm:text-sm font-extrabold text-white truncate">Ch4-4 多益簡單練習｜第 3 回（24 題）</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <select id="accentSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="auto" selected>多益混合 (美/英/澳/加)</option>
+          <option value="en-US">全部美式 (US)</option>
+          <option value="en-GB">全部英式 (UK)</option>
+          <option value="en-AU">全部澳洲 (AU)</option>
+          <option value="en-CA">全部加拿大 (CA)</option>
+        </select>
+        <select id="rateSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="1.10">1.10x</option>
+          <option value="1.05">1.05x</option>
+          <option value="1.00" selected>1.00x</option>
+          <option value="0.95">0.95x</option>
+          <option value="0.90">0.90x</option>
+          <option value="0.85">0.85x</option>
+        </select>
+        <button id="btnSaveUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 transition" title="匯出全站單一存檔 (toeic_all_save.json)">💾 存檔</button>
+        <button id="btnLoadUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 transition" title="匯入全站單一存檔">📂 還原</button>
+        <input id="fileLoadUnified" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">🔄 重考</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Ch4-4 多益簡單練習｜第 3 回（24 題）</h1>
+          <p class="text-xs text-slate-500">商業運作：B2B與展示｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
+        </div>
+        <div class="flex items-center gap-2 text-right">
+          <div class="bg-indigo-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-indigo-600 font-semibold block">進度</span>
+            <span id="statProgress" class="text-xs font-extrabold text-indigo-900">0 / 0</span>
+          </div>
+          <div class="bg-emerald-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-emerald-600 font-semibold block">正確率</span>
+            <span id="statScore" class="text-xs font-extrabold text-emerald-900">0 (0%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="roundSwitcher" class="hidden flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+      <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-3">
+        <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="partTabs" class="flex flex-wrap gap-1.5"></div>
+        <button id="btnShowSummary" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">成績總結</button>
+      </div>
+    </section>
+
+    <section id="summaryPanel" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="summaryHeading" class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
+          <p id="summarySub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRetakeSummary" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+          <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">關閉 ✕</button>
+        </div>
+      </div>
+      <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
+      <div id="summaryWrongWrap" class="hidden">
+        <h3 class="text-xs font-bold text-rose-700 mb-1.5">錯題跳轉</h3>
+        <div id="summaryWrongList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <div id="questionsContainer" class="space-y-4"></div>
+
+    <section id="bottomCompleteBar" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-sm">
+      <div class="text-2xl mb-1">🎉</div>
+      <h3 class="text-base font-extrabold text-emerald-950">全部題目已作答完成！</h3>
+      <p id="bottomCompleteStats" class="text-xs text-emerald-800 mt-1 mb-3"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnBottomSummary" type="button" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">📊 查看各 Part 成績總結</button>
+        <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MOCK_DATA = {"title": "Ch4-4 多益簡單練習｜第 3 回（24 題）", "subtitle": "商業運作：B2B與展示｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)", "backUrl": "../../index.html", "backLabel": "← 回第 4 章目錄", "storageKey": "toeic_ch4_4_practice_v3", "part1": [{"id": 1, "options": [{"label": "A", "en": "A worker is taping a shipping box on the floor.", "zh": "工人正在地板上用膠帶封紙箱。", "note": "❌ 干擾｜【單字/片語】單字 `ship`（v. 出貨、運送）；單字 `box/package`（n. 紙箱／包裹）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "An attendee is picking up a badge at a registration desk.", "zh": "一名出席者正在報到櫃台領取名牌。", "note": "✅ 正解｜【單字/片語】片語 `pick up`（取貨；領取）；單字 `registration`（n. 註冊；報到）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}, {"label": "C", "en": "Monitors are turned off inside an empty office.", "zh": "空辦公室內的螢幕都已關閉。", "note": "❌ 干擾｜【單字/片語】單字 `empty`（v./adj. 清空；空的）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}, {"label": "D", "en": "A van is parked next to a brick building.", "zh": "一輛貨車停在磚造建築旁。", "note": "❌ 干擾｜【單字/片語】關鍵字 `van`、`parked`｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}], "answer": "B", "tip": "4-4 報到場景：picking up a badge at a registration desk（在報到櫃台領取識別證）。", "img": "../../../assets/part1/p1_expo_booth.jpg"}, {"id": 2, "options": [{"label": "A", "en": "Waiters are clearing plates from a dining table.", "zh": "服務生正在收拾餐桌上的盤子。", "note": "❌ 干擾｜【單字/片語】單字 `table/counter`（n. 桌子／櫃台）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "A clerk is scanning items at a grocery register.", "zh": "店員正在雜貨收銀台掃描商品。", "note": "❌ 干擾｜【單字/片語】單字 `scan`（v. 掃描條碼）；單字 `clerk`（n. 店員；辦事員）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "C", "en": "Exhibitors are standing behind a booth display.", "zh": "參展商正站在攤位展示區後方。", "note": "✅ 正解｜【單字/片語】關鍵字 `Exhibitors`、`standing`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}, {"label": "D", "en": "Pallets are loaded onto a cargo ship.", "zh": "棧板正被裝上貨船。", "note": "❌ 干擾｜【單字/片語】單字 `load`（v. 裝貨上車）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}], "answer": "C", "tip": "4-4 商展場景：standing behind a booth display（站在攤位展示區後方）。", "img": "../../../assets/part1/p1_meeting_table.jpg"}, {"id": 3, "options": [{"label": "A", "en": "Customers are waiting outside a clothing boutique.", "zh": "顧客正在服飾精品店外等候。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Customers`、`waiting`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "A technician is replacing parts inside a printer.", "zh": "技師正在更換印表機內部零件。", "note": "❌ 干擾｜【單字/片語】單字 `printer`（n. 印表機）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "C", "en": "Packages are piled beside a warehouse exit.", "zh": "包裹堆在倉庫出口旁。", "note": "❌ 干擾｜【單字/片語】單字 `warehouse`（n. 倉庫）；單字 `box/package`（n. 紙箱／包裹）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}, {"label": "D", "en": "Visitors are watching a product demonstration at an expo.", "zh": "訪客正在商展觀看產品展示。", "note": "✅ 正解｜【單字/片語】單字 `product demonstration`（n. 產品實機展示）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}], "answer": "D", "tip": "4-4 展示會：watching a product demonstration at an expo（在商展觀看產品示範）。", "img": "../../../assets/part1/p1_expo_registration.jpg"}, {"id": 4, "options": [{"label": "A", "en": "Colleagues are reviewing documents at a conference table.", "zh": "同事們正在會議桌旁檢視文件。", "note": "✅ 正解｜【單字/片語】單字 `conference`（n. 會議；研討會）；單字 `table/counter`（n. 桌子／櫃台）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}, {"label": "B", "en": "A driver is locking the back door of a truck.", "zh": "司機正在鎖上卡車後門。", "note": "❌ 干擾｜【單字/片語】關鍵字 `driver`、`locking`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "C", "en": "Shoppers are carrying bags up an escalator.", "zh": "顧客正提著袋子搭手扶梯。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Shoppers`、`carrying`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "D", "en": "A worker is sweeping dust off a concrete floor.", "zh": "工人正在清掃水泥地上的灰塵。", "note": "❌ 干擾｜【單字/片語】關鍵字 `worker`、`sweeping`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}], "answer": "A", "tip": "4-4 商務洽談：reviewing documents at a conference table（在會議桌檢視文件）。", "img": "../../../assets/part1/p1_product_showcase.jpg"}], "part2": [{"id": 5, "promptEn": "When is the deadline to enroll in the supplier directory?", "promptZh": "報名登錄供應商名錄的截止期限是什麼時候？", "options": [{"label": "A", "en": "In the main hall near the registration desk.", "zh": "在報到櫃台附近的主廳。", "note": "❌ 干擾｜【單字/片語】單字 `registration`（n. 註冊；報到）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}, {"label": "B", "en": "All submissions are required by May 10th.", "zh": "所有申請須於五月十日前提交。", "note": "✅ 正解｜【單字/片語】關鍵字 `submissions`、`required`｜【文法】被動語態 `be + p.p.`（主詞為受詞）（語意與題目精準吻合）"}, {"label": "C", "en": "Yes, we enrolled three new staff members.", "zh": "是的，我們幫三位新員工報名了。", "note": "❌ 干擾｜【單字/片語】關鍵字 `enrolled`、`three`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}], "answer": "B", "tip": "When 問截止期限：deadline ↔ required by May 10th（須於五月十日前，B）。"}, {"id": 6, "promptEn": "Do we pay the full $2,000 booth fee at registration?", "promptZh": "我們報名時就要付清兩千美元的攤位費嗎？", "options": [{"label": "A", "en": "Yes, the booth is twenty square meters.", "zh": "是的，攤位面積二十平方公尺。", "note": "❌ 干擾｜【單字/片語】關鍵字 `booth`、`twenty`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}, {"label": "B", "en": "By express courier next Monday.", "zh": "下週一以快遞寄送。", "note": "❌ 干擾｜【單字/片語】單字 `courier`（n. 快遞員）｜【文法】時間／條件介系詞片語搭配（常見答非所問或同音／重複字陷阱）"}, {"label": "C", "en": "No, just an initial payment of $500 is due now.", "zh": "不用，現在只需先付 500 美元頭期訂金。", "note": "✅ 正解｜【單字/片語】關鍵字 `initial`、`payment`｜【文法】口語轉折／應答副詞開頭（語意與題目精準吻合）"}], "answer": "C", "tip": "4-4 訂金概念：initial payment（= down payment / deposit，頭期訂金，C）。"}, {"id": 7, "promptEn": "Who can help us reserve extra display space for our machinery?", "promptZh": "誰能協助我們為機械設備預訂額外的展示空間？", "options": [{"label": "A", "en": "Our coordinator will handle your stand upgrade.", "zh": "我們的協調員會協助處理您的攤位升級。", "note": "✅ 正解｜【單字/片語】關鍵字 `coordinator`、`handle`｜【文法】情態助動詞 + 原形動詞（語意與題目精準吻合）"}, {"label": "B", "en": "The machines were shipped yesterday.", "zh": "機器昨天已出貨了。", "note": "❌ 干擾｜【單字/片語】單字 `ship`（v. 出貨、運送）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（常見答非所問或同音／重複字陷阱）"}, {"label": "C", "en": "Yes, it's open to the general public.", "zh": "是的，對一般大眾開放。", "note": "❌ 干擾｜【單字/片語】關鍵字 `it's`、`open`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}], "answer": "A", "tip": "4-4 同義詞組：display space ↔ stand（攤位／展示空間，A）。"}, {"id": 8, "promptEn": "How do wholesale buyers qualify for volume-buying discounts?", "promptZh": "批發買家要如何符合大量採購折扣的資格？", "options": [{"label": "A", "en": "At the checkout lane on the ground floor.", "zh": "在一樓的結帳通道。", "note": "❌ 干擾｜【單字/片語】關鍵字 `checkout`、`lane`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}, {"label": "B", "en": "Once verified, orders over 100 units get reduced prices.", "zh": "通過審核後，超過一百件的訂單即可享優惠價。", "note": "✅ 正解｜【單字/片語】單字 `order`（n./v. 訂單；訂購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "C", "en": "Because the vendor pass expired.", "zh": "因為廠商通行證過期了。", "note": "❌ 干擾｜【單字/片語】單字 `pass`（n. 通行證／停車證）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}], "answer": "B", "tip": "4-4 條件轉換：Once verified ↔ when verified（通過審核後，B）。"}], "part3": [{"title": "對話 1：商展早鳥報名與訂金尾款", "lines": [{"speaker": "M", "gender": "male", "text": "We'd like to sign up for a corner stand at the Autumn Tech Expo."}, {"speaker": "W", "gender": "female", "text": "Great! The total fee is $1,600, and a 25% down payment is required by this Friday to hold your spot."}, {"speaker": "M", "gender": "male", "text": "So that's $400 now. When is the remaining $1,200 due?"}, {"speaker": "W", "gender": "female", "text": "The balance must be paid once confirmed, no later than September 1st."}], "zhLines": ["男：我們想報名秋季科技展的轉角攤位。", "女：太好了！總費用是 1,600 美元，本週五前須先付 25% 頭期訂金以保留名額。", "男：所以現在先付 400 美元。那剩下的 1,200 美元何時到期？", "女：尾款須於確認後、最遲九月一日前付清。"], "questions": [{"id": 9, "q": "How much is the initial payment due this Friday?", "qZh": "本週五到期的頭期訂金是多少？", "options": [{"label": "A", "en": "$1,200", "zh": "1,200 美元", "note": "❌ 干擾｜【單字/片語】句型 `$1,200`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "$1,600", "zh": "1,600 美元", "note": "❌ 干擾｜【單字/片語】句型 `$1,600`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "$400", "zh": "400 美元", "note": "✅ 正解｜【單字/片語】句型 `$400`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "D", "en": "$250", "zh": "250 美元", "note": "❌ 干擾｜【單字/片語】句型 `$250`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "C", "tip": "金額計算：$1,600 × 25% = $400（down payment = initial payment，C）。"}, {"id": 10, "q": "What is the final deadline for the remaining balance?", "qZh": "剩餘尾款的最終截止日為何？", "options": [{"label": "A", "en": "This Friday", "zh": "本週五", "note": "❌ 干擾｜【單字/片語】關鍵字 `Friday`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "August 15th", "zh": "八月十五日", "note": "❌ 干擾｜【單字/片語】關鍵字 `August`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "October 1st", "zh": "十月一日", "note": "❌ 干擾｜【單字/片語】關鍵字 `October`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "September 1st", "zh": "九月一日", "note": "✅ 正解｜【單字/片語】關鍵字 `September`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}], "answer": "D", "tip": "句尾時間鎖定：no later than September 1st（D）。"}]}, {"title": "對話 2：供應商名錄與通行證領取", "lines": [{"speaker": "W", "gender": "female", "text": "Hello, I submitted our company documents yesterday, and I'm calling to check if our wholesale order account is active."}, {"speaker": "M", "gender": "male", "text": "Let me check. Yes, your business license was approved, and your company is now listed in our buyer database."}, {"speaker": "W", "gender": "female", "text": "Awesome! Will we also receive parking passes for our two delivery vans?"}, {"speaker": "M", "gender": "male", "text": "Yes, after approval, we email a voucher you can exchange for two parking passes at Gate A."}], "zhLines": ["女：您好，我昨天提交了公司文件，致電確認我們的批發訂購帳戶是否已啟用。", "男：我查一下。是的，貴公司的營業執照已通過審核，目前已登錄在買家資料庫中。", "女：太棒了！我們兩輛送貨車也能領取停車證嗎？", "男：可以，核准後我們會寄出憑證，您可在 A 門兌換兩張停車證。"], "questions": [{"id": 11, "q": "Why did the woman call?", "qZh": "女士為何致電？", "options": [{"label": "A", "en": "To confirm her wholesale account status", "zh": "確認批發帳戶審核狀態", "note": "✅ 正解｜【單字/片語】單字 `wholesale account`（n. 批發帳戶）；單字 `confirm`（v. 確認）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "To cancel a booth reservation", "zh": "取消攤位預訂", "note": "❌ 干擾｜【單字/片語】關鍵字 `cancel`、`booth`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "To report a damaged shipment", "zh": "回報貨物受損", "note": "❌ 干擾｜【單字/片語】單字 `shipment`（n. 出貨貨物）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "To ask for a tax exemption refund", "zh": "申請免稅退款", "note": "❌ 干擾｜【單字/片語】單字 `tax exemption`（n. 免稅資格）；單字 `refund`（n./v. 退款）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "A", "tip": "開頭目的：check if our wholesale order account is active（確認批發帳戶狀態，A）。"}, {"id": 12, "q": "Where can the woman pick up the parking passes?", "qZh": "女士可以在哪裡領取停車證？", "options": [{"label": "A", "en": "At the downtown office", "zh": "在市區辦公室", "note": "❌ 干擾｜【單字/片語】關鍵字 `downtown`、`office`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "At Gate A", "zh": "在 A 門", "note": "✅ 正解｜【單字/片語】關鍵字 `Gate`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "C", "en": "At the loading dock", "zh": "在裝貨碼頭", "note": "❌ 干擾｜【單字/片語】單字 `load`（v. 裝貨上車）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "At the hotel front desk", "zh": "在飯店櫃台", "note": "❌ 干擾｜【單字/片語】關鍵字 `hotel`、`front`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "B", "tip": "句尾地點鎖定：exchange for two parking passes at Gate A（B）。"}]}], "part4": [{"title": "獨白 1：B2B 企業採購研討會廣播", "gender": "male", "text": "Good morning, everyone. Welcome to the B2B Procurement Forum. Today's sessions cover volume buying strategies and how to obtain special rates for wholesale orders. If you haven't enrolled in the afternoon supplier workshop yet, please sign up at the front registration desk before 11:30 a.m.", "zhText": "各位早安，歡迎來到 B2B 採購論壇。今天的議程涵蓋大量採購策略與如何取得批發訂單特惠費率。若您尚未報名下午的供應商工作坊，請於上午十一點半前至前方報到櫃台登記。", "questions": [{"id": 13, "q": "What is one topic of today's forum?", "qZh": "今天論壇的主題之一為何？", "options": [{"label": "A", "en": "Retail store window design", "zh": "零售店櫥窗設計", "note": "❌ 干擾｜【單字/片語】關鍵字 `Retail`、`store`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "Consumer credit card rewards", "zh": "個人信用卡回饋", "note": "❌ 干擾｜【單字/片語】單字 `credit card`（n. 信用卡）；單字 `card`（n. 卡片；信用卡）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Bulk purchasing strategies", "zh": "大宗採購策略", "note": "✅ 正解｜【單字/片語】關鍵字 `Bulk`、`purchasing`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "D", "en": "Customs inspection laws", "zh": "海關檢驗法規", "note": "❌ 干擾｜【單字/片語】關鍵字 `Customs`、`inspection`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "C", "tip": "同義轉換：volume buying strategies ↔ bulk purchasing strategies（C）。"}, {"id": 14, "q": "What must attendees do before 11:30 a.m. to join the workshop?", "qZh": "出席者須於十一點半前做什麼才能參加工作坊？", "options": [{"label": "A", "en": "Submit a tax ID certificate", "zh": "提交統一編號證明", "note": "❌ 干擾｜【單字/片語】單字 `tax ID`（n. 統一／稅籍編號）；單字 `submit`（v. 提交）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "Pay a $50 cash fee", "zh": "支付 50 美元現金費用", "note": "❌ 干擾｜【單字/片語】單字 `price/fee/charge`（n. 價格／費用）；單字 `cash`（n. 現金）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Move their cars from Gate A", "zh": "將車移離 A 門", "note": "❌ 干擾｜【單字/片語】關鍵字 `Move`、`cars`｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "Register at the front desk", "zh": "至前方櫃台報名", "note": "✅ 正解｜【單字/片語】關鍵字 `Register`、`front`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}], "answer": "D", "tip": "同義轉換：sign up at the front registration desk ↔ register at the front desk（D）。"}]}, {"title": "獨白 2：參展商攤位尾款與資料提醒", "gender": "female", "text": "Hello Mr. Sato, this is Claire from the Expo Operations team. We received your initial payment for Booth 305, and your vendor status is now confirmed. As a reminder, the remaining balance and your company logo for the directory listing are due by October 5th. Please upload your files through our exhibitor portal.", "zhText": "佐藤先生您好，我是商展營運團隊的克萊兒。我們已收到您 305 號攤位的頭期訂金，您的廠商資格現已確認。提醒您，剩餘尾款與名錄登錄用的公司標誌須於十月五日前繳交。請透過參展商入口網站上傳您的檔案。", "questions": [{"id": 15, "q": "What has Mr. Sato already completed?", "qZh": "佐藤先生已經完成了哪一項？", "options": [{"label": "A", "en": "Paying the initial booth deposit", "zh": "支付攤位頭期訂金", "note": "✅ 正解｜【單字/片語】單字 `deposit`（n. 訂金）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "Uploading the company logo", "zh": "上傳公司標誌", "note": "❌ 干擾｜【單字/片語】關鍵字 `Uploading`、`company`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Paying the full booth balance", "zh": "付清全部攤位尾款", "note": "❌ 干擾｜【單字/片語】單字 `balance`（n. 剩餘尾款）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "Setting up Booth 305", "zh": "完成 305 號攤位佈置", "note": "❌ 干擾｜【單字/片語】關鍵字 `Setting`、`Booth`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "A", "tip": "開頭明確說明：received your initial payment（已收到頭期訂金，A）。"}, {"id": 16, "q": "How should Mr. Sato submit his company logo?", "qZh": "佐藤先生應如何提交公司標誌？", "options": [{"label": "A", "en": "By mailing a USB drive", "zh": "郵寄隨身碟", "note": "❌ 干擾｜【單字/片語】關鍵字 `mailing`、`USB`｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "Via the online exhibitor portal", "zh": "透過線上參展商入口網站", "note": "✅ 正解｜【單字/片語】單字 `exhibit`（v./n. 展覽；參展商）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "C", "en": "At the Gate A parking booth", "zh": "交給 A 門停車亭", "note": "❌ 干擾｜【單字/片語】關鍵字 `Gate`、`parking`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "By faxing the coordinator", "zh": "傳真給協調員", "note": "❌ 干擾｜【單字/片語】關鍵字 `faxing`、`coordinator`｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "B", "tip": "句尾指令：upload your files through our exhibitor portal（B）。"}]}], "part5": [{"id": 17, "q": "After _______ from the event coordinator, exhibitors receive their official booth numbers.", "qZh": "經活動協調員核准後，參展商就會收到正式的攤位編號。", "options": [{"label": "A", "en": "approve", "zh": "核准（動詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `approve`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "approving", "zh": "核准中（分詞，缺少受詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `approving`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "approval", "zh": "核准（名詞，接在介系詞 After 後）", "note": "✅ 正解｜【單字/片語】關鍵字 `approval`｜【文法】名詞（常接在冠詞／介系詞／所有格後）（語意與題目精準吻合）"}, {"label": "D", "en": "approved", "zh": "已核准的（過去分詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `approved`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}], "answer": "C", "tip": "4-4 固定片語：after approval（核准後），介系詞 after 後接名詞 approval（C）。"}, {"id": 18, "q": "Suppliers must complete online _______ before gaining access to the buyer database.", "qZh": "供應商須完成線上驗證審核，才能取得買家資料庫的存取權限。", "options": [{"label": "A", "en": "verify", "zh": "驗證（動詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `verify`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "verified", "zh": "已驗證的（形容詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `verified`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "verifiable", "zh": "可驗證的（形容詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `verifiable`｜【文法】形容詞字尾（修飾名詞）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "verification", "zh": "驗證；審核（名詞）", "note": "✅ 正解｜【單字/片語】單字 `verification`（n. 驗證、審核）｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（語意與題目精準吻合）"}], "answer": "D", "tip": "動詞 complete + 形容詞 online + 名詞受詞 verification（D）。"}, {"id": 19, "q": "Companies wishing to _______ in the wholesale workshop must register before Friday.", "qZh": "有意參加批發工作坊的公司必須在週五前報名。", "options": [{"label": "A", "en": "enroll", "zh": "報名；登記（enroll in，= sign up for）", "note": "✅ 正解｜【單字/片語】關鍵字 `enroll`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（語意與題目精準吻合）"}, {"label": "B", "en": "enrollment", "zh": "報名人數（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `enrollment`｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "enrolled", "zh": "已報名的（過去分詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `enrolled`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "enrolling", "zh": "報名中（分詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `enrolling`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}], "answer": "A", "tip": "不定詞 to 後接原形動詞 enroll（enroll in = 報名參加，A）。"}, {"id": 20, "q": "An _______ payment of 30% secures your display space at the annual trade show.", "qZh": "支付三成頭期訂金即可保留您在年度商展的展示空間。", "options": [{"label": "A", "en": "initially", "zh": "最初地（副詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `initially`｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "initial", "zh": "最初的；頭期的（initial payment = down payment）", "note": "✅ 正解｜【單字/片語】關鍵字 `initial`｜【文法】形容詞字尾（修飾名詞）（語意與題目精準吻合）"}, {"label": "C", "en": "initiate", "zh": "啟動（動詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `initiate`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "initiative", "zh": "倡議（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `initiative`｜【文法】形容詞字尾（修飾名詞）（詞性或字彙搭配不符空格語意）"}], "answer": "B", "tip": "4-4 固定搭配：an initial payment（頭期訂金），形容詞修飾名詞 payment（B）。"}], "part6": [{"passageId": "443_p6_1", "title": "段落填空：批發商展報名與尾款期限通知", "body": "To All Registered Vendors:\n\nThank you for signing up for our B2B Trade Expo. Please note that your 25% [21] payment secures your stand, while the remaining balance is [22] by November 1st. [23] Remember to bring your vendor pass and two [24] passes when unloading equipment at Gate B.", "zhBody": "致全體已報名參展商：\n\n感謝報名參加 B2B 商展。請注意您支付的 25% 頭期訂金可保留攤位，而剩餘尾款須於十一月一日前繳清。一旦付款通過驗證，我們將寄出您的官方攤位確認函。於 B 門卸載設備時，請記得攜帶廠商通行證與兩張停車證。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格（複合名詞）", "options": [{"label": "A", "en": "late", "zh": "逾期的", "note": "❌ 干擾｜【單字/片語】關鍵字 `late`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "remote", "zh": "偏遠的", "note": "❌ 干擾｜【單字/片語】關鍵字 `remote`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "down", "zh": "頭期（down payment = deposit）", "note": "✅ 正解｜【單字/片語】關鍵字 `down`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（語意與題目精準吻合）"}, {"label": "D", "en": "tax", "zh": "稅金", "note": "❌ 干擾｜【單字/片語】單字 `tax`（n. 稅金）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}], "answer": "C", "tip": "4-4 核心片語：down payment（頭期訂金，C）。"}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格（形容詞搭配）", "options": [{"label": "A", "en": "sold", "zh": "已售出的", "note": "❌ 干擾｜【單字/片語】關鍵字 `sold`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "waived", "zh": "免除的", "note": "❌ 干擾｜【單字/片語】單字 `waive`（v. 免除費用）｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "browsed", "zh": "瀏覽的", "note": "❌ 干擾｜【單字/片語】關鍵字 `browsed`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "due", "zh": "到期的（be due by + 日期）", "note": "✅ 正解｜【單字/片語】關鍵字 `due`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（語意與題目精準吻合）"}], "answer": "D", "tip": "4-4 必考搭配：remaining balance is due by ...（尾款於某日前到期，D）。"}, {"id": 23, "q": "Blank [23]", "qZh": "第 23 格（句子插入題）", "options": [{"label": "A", "en": "Once your payment is verified, we will email your official confirmation.", "zh": "一旦您的付款通過驗證，我們就會寄出正式確認函。", "note": "✅ 正解｜【單字/片語】單字 `confirm`（v. 確認）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（語意與題目精準吻合）"}, {"label": "B", "en": "This laptop is lightweight and ideal for business travel.", "zh": "這台筆電輕巧，非常適合商務旅行。", "note": "❌ 干擾｜【單字/片語】單字 `lightweight`（adj. 輕量的）；單字 `laptop`（n. 筆記型電腦）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "All retail returns require a paper receipt within 14 days.", "zh": "所有零售退貨須於十四天內附紙本收據。", "note": "❌ 干擾｜【單字/片語】單字 `receipt`（n. 收據）｜【文法】時間／條件介系詞片語搭配（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "Express shipping costs a flat twenty-dollar rate.", "zh": "快遞配送為統一二十美元費率。", "note": "❌ 干擾｜【單字/片語】單字 `ship`（v. 出貨、運送）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（詞性或字彙搭配不符空格語意）"}], "answer": "A", "tip": "承接前句「尾款到期」，說明付款驗證後寄出確認函，自然引出後句入場通行證（A）。"}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格（複合名詞）", "options": [{"label": "A", "en": "discount", "zh": "折扣", "note": "❌ 干擾｜【單字/片語】單字 `discount`（n./v. 折扣）；單字 `discount`（n. 折扣）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "parking", "zh": "停車（parking passes）", "note": "✅ 正解｜【單字/片語】關鍵字 `parking`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（語意與題目精準吻合）"}, {"label": "C", "en": "warranty", "zh": "保固", "note": "❌ 干擾｜【單字/片語】單字 `warranty`（n. 保固）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "inventory", "zh": "庫存", "note": "❌ 干擾｜【單字/片語】單字 `inventory`（n. 庫存）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}], "answer": "B", "tip": "4-4 關鍵詞彙：two parking passes（兩張停車證，B）。"}]}]};
+    const STORAGE_KEY = MOCK_DATA.storageKey;
+
+    let answers = {};
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) answers = JSON.parse(s) || {}; } catch (e) {}
+
+    let currentPart = 'all';
+    let currentAccent = 'auto';
+    let currentRate = 1.00;
+    let voices = [];
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = () => {
+          loadVoices();
+          if (document.getElementById('questionsContainer')) renderQuestions();
+        };
+      }
+    }
+
+    const ACCENT_POOL = ['en-US', 'en-GB', 'en-AU', 'en-US', 'en-GB', 'en-CA', 'en-AU', 'en-US'];
+    function getQuestionAccent(seed, offset = 0) {
+      if (currentAccent !== 'auto') return currentAccent;
+      const n = Math.abs(parseInt(seed, 10) || 0) + offset;
+      return ACCENT_POOL[n % ACCENT_POOL.length];
+    }
+
+    const MALE_HINTS = ['male', 'guy', 'ryan', 'christopher', 'eric', 'thomas', 'william', 'liam', 'oliver', 'daniel', 'arthur', 'gordon', 'james', 'aaron', 'david', 'mark', 'george', 'alex', 'fred', 'sean'];
+    const FEMALE_HINTS = ['female', 'aria', 'jenny', 'ava', 'michelle', 'sonia', 'libby', 'maisie', 'natasha', 'annette', 'clara', 'samantha', 'karen', 'victoria', 'kate', 'moira', 'tessa', 'serena', 'susan', 'hazel', 'zira', 'nicky'];
+    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'trinoids', 'whisper', 'zarvox'];
+
+    function scoreVoice(v, gender = 'female') {
+      const name = (v.name || '').toLowerCase();
+      let s = 0;
+      if (/online|natural|neural|wavenet|studio/.test(name)) s += 120;
+      else if (name.includes('google')) s += 90;
+      else if (/enhanced|premium/.test(name)) s += 75;
+      else if (!v.localService) s += 45;
+      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 140;
+      const targetHints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
+      const oppHints = gender === 'male' ? FEMALE_HINTS : MALE_HINTS;
+      if (targetHints.some(h => name.includes(h))) s += 45;
+      else if (oppHints.some(h => name.includes(h))) s -= 45;
+      return s;
+    }
+
+    function normalizeAccent(lang, fallback = 'en-US') {
+      if (!lang) return fallback;
+      const norm = lang.replace('_', '-').toLowerCase();
+      if (norm.startsWith('en-gb')) return 'en-GB';
+      if (norm.startsWith('en-au')) return 'en-AU';
+      if (norm.startsWith('en-ca')) return 'en-CA';
+      if (norm.startsWith('en-us')) return 'en-US';
+      return fallback;
+    }
+
+    function resolveVoice(accent, gender = 'female') {
+      if (!voices.length) loadVoices();
+      const target = (accent || 'en-US').toLowerCase();
+      const enPool = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!enPool.length) return { voice: null, actualAccent: accent || 'en-US' };
+      const exactPool = enPool.filter(v => v.lang.replace('_', '-').toLowerCase() === target);
+      const sortBest = (arr) => [...arr].sort((a, b) => scoreVoice(b, gender) - scoreVoice(a, gender));
+      const bestExact = sortBest(exactPool)[0];
+      const bestAny = sortBest(enPool)[0];
+      let chosen = bestExact;
+      if (!chosen || (scoreVoice(chosen, gender) < 0 && bestAny && scoreVoice(bestAny, gender) >= 30)) {
+        chosen = bestAny;
+      }
+      if (!chosen) chosen = enPool[0];
+      return { voice: chosen, actualAccent: normalizeAccent(chosen.lang, accent) };
+    }
+
+    const ACCENT_ZH = {
+      'en-US': '美式',
+      'en-GB': '英式',
+      'en-CA': '加拿大',
+      'en-AU': '澳洲',
+    };
+    function getVoiceLabel(accent, gender = 'female') {
+      const resolved = resolveVoice(accent, gender);
+      const a = ACCENT_ZH[resolved.actualAccent] || '美式';
+      const g = gender === 'male' ? '男音' : '女音';
+      return `${a} ${g}`;
+    }
+
+    let speechTimer = null;
+    let speechRunId = 0;
+    let activeSpeakRestore = null;
+    function isSpeakingActive() {
+      return Boolean(speechTimer || (window.speechSynthesis && window.speechSynthesis.speaking));
+    }
+    function stopSpeech() {
+      speechRunId += 1;
+      if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
+    }
+
+    function speakSequence(segments, btn) {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      const runId = speechRunId;
+      let idx = 0;
+      if (btn) {
+        const origHtml = btn.innerHTML;
+        const origW = btn.getBoundingClientRect().width;
+        if (origW > 0) {
+          btn.style.width = `${origW}px`;
+          btn.style.justifyContent = 'center';
+        }
+        activeSpeakRestore = () => {
+          btn.innerHTML = origHtml;
+          btn.style.width = '';
+          btn.style.justifyContent = '';
+        };
+        btn.innerHTML = '<span>⏹️</span><span>停止</span>';
+      }
+      function finish() {
+        if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
+      }
+      function next() {
+        speechTimer = null;
+        if (runId !== speechRunId) return;
+        if (idx >= segments.length) { finish(); return; }
+        const seg = segments[idx++];
+        const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
+        const resolved = resolveVoice(targetAccent, seg.gender || 'female');
+        const rateSel = document.getElementById('rateSelect');
+        if (rateSel) currentRate = Number(rateSel.value) || 1.00;
+        const RATE_MAP = { 1.10: 1.26, 1.05: 1.14, 1.00: 1.02, 0.95: 0.94, 0.90: 0.85, 0.85: 0.76 };
+        const effRate = RATE_MAP[Number(currentRate.toFixed(2))] || currentRate;
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.lang = (resolved.voice && resolved.voice.lang) ? resolved.voice.lang : targetAccent;
+        u.rate = effRate;
+        if (resolved.voice) u.voice = resolved.voice;
+        u.onend = () => {
+          if (runId !== speechRunId) return;
+          const wait = seg.pauseAfter ? Math.round(seg.pauseAfter / effRate) : 0;
+          if (wait > 0 && idx < segments.length) {
+            speechTimer = setTimeout(next, wait);
+          } else {
+            next();
+          }
+        };
+        u.onerror = () => { if (runId === speechRunId) finish(); };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    }
+
+    function saveAnswers() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {} }
+
+    function getAllFlatQuestions() {
+      const list = [];
+      (MOCK_DATA.part1 || []).forEach(q => list.push({ part: 'p1', ...q }));
+      (MOCK_DATA.part2 || []).forEach(q => list.push({ part: 'p2', ...q }));
+      (MOCK_DATA.part3 || []).forEach(c => c.questions.forEach(q => list.push({ part: 'p3', ...q })));
+      (MOCK_DATA.part4 || []).forEach(t => t.questions.forEach(q => list.push({ part: 'p4', ...q })));
+      (MOCK_DATA.part5 || []).forEach(q => list.push({ part: 'p5', ...q }));
+      (MOCK_DATA.part6 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p6', ...q })));
+      (MOCK_DATA.part7 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p7', ...q })));
+      return list;
+    }
+
+    function buildTabs() {
+      const tabsEl = document.getElementById('partTabs');
+      const all = getAllFlatQuestions();
+      const defs = [
+        { key: 'all', label: `全部 (${all.length})` },
+        { key: 'p1', label: `P1 照片 (${(MOCK_DATA.part1||[]).length})` },
+        { key: 'p2', label: `P2 應答 (${(MOCK_DATA.part2||[]).length})` },
+        { key: 'p3', label: `P3 對話 (${(MOCK_DATA.part3||[]).reduce((a,c)=>a+c.questions.length,0)})` },
+        { key: 'p4', label: `P4 獨白 (${(MOCK_DATA.part4||[]).reduce((a,t)=>a+t.questions.length,0)})` },
+        { key: 'p5', label: `P5 單句 (${(MOCK_DATA.part5||[]).length})` },
+        { key: 'p6', label: `P6 段落 (${(MOCK_DATA.part6||[]).reduce((a,p)=>a+p.questions.length,0)})` }
+      ];
+      if ((MOCK_DATA.part7 || []).length > 0) {
+        defs.push({ key: 'p7', label: `P7 閱讀 (${MOCK_DATA.part7.reduce((a,p)=>a+p.questions.length,0)})` });
+      }
+      tabsEl.innerHTML = '';
+      defs.forEach(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.part = d.key;
+        b.textContent = d.label;
+        b.className = 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        b.addEventListener('click', () => { stopSpeech(); currentPart = d.key; updatePartTabs(); renderQuestions(); });
+        tabsEl.appendChild(b);
+      });
+      updatePartTabs();
+    }
+
+    function updatePartTabs() {
+      document.querySelectorAll('.part-tab').forEach(b => {
+        b.className = b.dataset.part === currentPart
+          ? 'part-tab px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white'
+          : 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function updateStats() {
+      const all = getAllFlatQuestions();
+      const done = all.filter(q => answers[q.id]).length;
+      const ok = all.filter(q => answers[q.id] === q.answer).length;
+      const pct = done > 0 ? Math.round((ok / done) * 100) : 0;
+      document.getElementById('statProgress').textContent = `${done} / ${all.length}`;
+      document.getElementById('statScore').textContent = `${ok} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${Math.round((done / all.length) * 100)}%`;
+
+      const bottomBar = document.getElementById('bottomCompleteBar');
+      if (all.length > 0 && done === all.length) {
+        bottomBar.classList.remove('hidden');
+        document.getElementById('bottomCompleteStats').textContent = `總共 ${all.length} 題，答對 ${ok} 題（正確率 ${pct}%）`;
+      } else {
+        bottomBar.classList.add('hidden');
+      }
+    }
+
+    function selectAnswer(qid, label) {
+      if (answers[qid]) return;
+      answers[qid] = label;
+      saveAnswers();
+      updateStats();
+      renderQuestions();
+      const all = getAllFlatQuestions();
+      if (all.length > 0 && all.every(q => answers[q.id])) {
+        showSummary(true);
+      }
+    }
+
+    function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female', voiceAccent = null) {
+      const userAns = answers[q.id];
+      const isAnswered = Boolean(userAns);
+      const wrap = document.createElement('div');
+      wrap.className = 'grid grid-cols-1 gap-2 mt-2.5';
+      const qAccent = voiceAccent || getQuestionAccent(q.id);
+      const vLabel = getVoiceLabel(qAccent, voiceGender);
+
+      q.options.forEach(opt => {
+        if (!isAnswered) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
+          const textHtml = hideTextUntilAnswered
+            ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
+            : `<span>${opt.en}</span>`;
+          btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
+          btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
+          wrap.appendChild(btn);
+        } else {
+          const row = document.createElement('div');
+          let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-center justify-between gap-2 ';
+          if (opt.label === q.answer) cls += 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+          else if (opt.label === userAns) cls += 'border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold';
+          else cls += 'border-slate-200 bg-slate-50 text-slate-500';
+          row.className = cls;
+
+          const textHtml = `<span>${opt.en}${opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}${opt.note ? `<span class="block text-[11px] font-normal text-indigo-700 mt-1">📌 ${opt.note}</span>` : ''}</span>`;
+          const left = document.createElement('span');
+          left.className = 'flex items-start gap-2.5 min-w-0';
+          left.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}`;
+
+          const playOpt = document.createElement('button');
+          playOpt.type = 'button';
+          playOpt.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap';
+          playOpt.innerHTML = `<span>🔊</span><span>${vLabel}</span>`;
+          playOpt.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: opt.en, gender: voiceGender, accent: qAccent }], playOpt);
+          });
+
+          row.appendChild(left);
+          row.appendChild(playOpt);
+          wrap.appendChild(row);
+        }
+      });
+
+      if (isAnswered) {
+        const fb = document.createElement('div');
+        const isCorrect = userAns === q.answer;
+        fb.className = `mt-2.5 rounded-xl p-3 text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        const p2Label = getVoiceLabel(qAccent, 'female');
+        fb.innerHTML = `
+          <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
+          ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
+          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button></div>` : ''}
+          <div>💡 解析：${q.tip}</div>
+        `;
+        const p2Btn = fb.querySelector('.play-p2-prompt');
+        if (p2Btn) {
+          p2Btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: q.promptEn, gender: 'female', accent: qAccent }], p2Btn);
+          });
+        }
+        wrap.appendChild(fb);
+      }
+      return wrap;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      const show = (p) => currentPart === 'all' || currentPart === p;
+
+      if (show('p1') && (MOCK_DATA.part1 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 1 照片描述（${MOCK_DATA.part1.length} 題）</h2>`;
+        MOCK_DATA.part1.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          const mediaHtml = q.img ? `<img src="${q.img}" alt="TOEIC Part 1 Photo ${q.id}" class="w-full max-w-lg mx-auto rounded-xl border border-slate-300 shadow-sm aspect-[4/3] object-cover grayscale" loading="lazy" />` : (q.svg || '');
+          const p1Accent = getQuestionAccent(q.id);
+          const p1Voice = getVoiceLabel(p1Accent, 'female');
+          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button></div><div class="mb-3">${mediaHtml}</div>`;
+          const btn = card.querySelector('.play-p1');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [];
+            q.options.forEach(o => {
+              segs.push({ text: `Option ${o.label}`, gender: 'female', accent: p1Accent, pauseAfter: 650 });
+              segs.push({ text: o.en, gender: 'female', accent: p1Accent, pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
+          });
+          card.appendChild(renderOptionButtons(q, true, 'female', p1Accent));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p2') && (MOCK_DATA.part2 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 2 應答問題（${MOCK_DATA.part2.length} 題）</h2>`;
+        MOCK_DATA.part2.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          const p2Accent = getQuestionAccent(q.id);
+          const p2QVoice = getVoiceLabel(p2Accent, 'female');
+          const p2AVoice = getVoiceLabel(p2Accent, 'male');
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button></div>`;
+          const btn = card.querySelector('.play-p2');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            const segs = [{ text: q.promptEn, gender: 'female', accent: p2Accent, pauseAfter: 900 }];
+            q.options.forEach(o => {
+              segs.push({ text: o.label, gender: 'male', accent: p2Accent, pauseAfter: 550 });
+              segs.push({ text: o.en, gender: 'male', accent: p2Accent, pauseAfter: 900 });
+            });
+            speakSequence(segs, btn);
+          });
+          card.appendChild(renderOptionButtons(q, true, 'male', p2Accent));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p3') && (MOCK_DATA.part3 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 3 簡短對話</h2>`;
+        MOCK_DATA.part3.forEach(conv => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = conv.questions.every(q => answers[q.id]);
+          const p3BaseId = conv.questions[0] ? conv.questions[0].id : 1;
+          const spkAccent = (spk, g) => getQuestionAccent(p3BaseId, g === 'male' ? 1 : 0);
+          const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}`))].join(' · ');
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">${conv.lines.map((l,i)=>`<div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div>`).join('')}</div>` : ''}`;
+          const btn = block.querySelector('.play-p3');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence(conv.lines.map(l => ({ text: l.text, gender: l.gender, accent: spkAccent(l.speaker, l.gender), pauseAfter: 450 })), btn);
+          });
+          conv.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p4') && (MOCK_DATA.part4 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 4 簡短獨白</h2>`;
+        MOCK_DATA.part4.forEach(talk => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = talk.questions.every(q => answers[q.id]);
+          const p4BaseId = talk.questions[0] ? talk.questions[0].id : 1;
+          const p4Accent = getQuestionAccent(p4BaseId);
+          const p4Voice = getVoiceLabel(p4Accent, talk.gender);
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div><p>${talk.text}</p><p class="text-slate-500">${talk.zhText}</p></div>` : ''}`;
+          const btn = block.querySelector('.play-p4');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+            speakSequence([{ text: talk.text, gender: talk.gender, accent: p4Accent }], btn);
+          });
+          talk.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p5') && (MOCK_DATA.part5 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">Part 5 句子填空（${MOCK_DATA.part5.length} 題）</h2>`;
+        MOCK_DATA.part5.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          card.innerHTML = `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-block mb-2">Q${q.id} · Part 5</span><p class="text-sm font-bold text-slate-900">${q.q}</p>`;
+          card.appendChild(renderOptionButtons(q, false));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      const renderPassageSection = (key, title, list, badgeCls) => {
+        if (!show(key) || !(list || []).length) return;
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">${title}</h2>`;
+        list.forEach(p => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = p.questions.every(q => answers[q.id]);
+          const bodyHtml = p.body.replace(/\[(\d+)\]/g, `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded ${badgeCls} font-extrabold text-xs">[$1]</span>`).replace(/\n/g, '<br>');
+          block.innerHTML = `<h3 class="text-xs sm:text-sm font-extrabold text-slate-900 pb-2 border-b border-slate-100">${p.title}</h3><div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed">${bodyHtml}</div>${allAns ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"><strong>全文中譯：</strong><br>${p.zhBody.replace(/\n/g, '<br>')}</div>` : ''}`;
+          p.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            qBox.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-emerald-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      };
+
+      renderPassageSection('p6', 'Part 6 段落填空', MOCK_DATA.part6, 'bg-emerald-100 text-emerald-800');
+      renderPassageSection('p7', 'Part 7 閱讀理解', MOCK_DATA.part7, 'bg-amber-100 text-amber-800');
+    }
+
+    function showSummary(isCompleted = false) {
+      const allCheck = getAllFlatQuestions();
+      const doneCheck = allCheck.filter(q => answers[q.id]).length;
+      const okCheck = allCheck.filter(q => answers[q.id] === q.answer).length;
+      const pctCheck = doneCheck > 0 ? Math.round((okCheck / doneCheck) * 100) : 0;
+      const heading = document.getElementById('summaryHeading');
+      const sub = document.getElementById('summarySub');
+      if (isCompleted || (allCheck.length > 0 && doneCheck === allCheck.length)) {
+        heading.textContent = '🎉 全部測驗完成！成績總結';
+        sub.textContent = `總共 ${allCheck.length} 題，答對 ${okCheck} 題（正確率 ${pctCheck}%）— 可點右側「重新測驗（重考）」再練一次`;
+      } else {
+        heading.textContent = '📊 測驗成績總結';
+        sub.textContent = `目前已作答 ${doneCheck} / ${allCheck.length} 題`;
+      }
+      const panel = document.getElementById('summaryPanel');
+      const grid = document.getElementById('summaryGrid');
+      const wrongWrap = document.getElementById('summaryWrongWrap');
+      const wrongList = document.getElementById('summaryWrongList');
+      const all = getAllFlatQuestions();
+      const parts = [
+        { key: 'p1', name: 'P1 照片' }, { key: 'p2', name: 'P2 應答' },
+        { key: 'p3', name: 'P3 對話' }, { key: 'p4', name: 'P4 獨白' },
+        { key: 'p5', name: 'P5 單句' }, { key: 'p6', name: 'P6 段落' }
+      ];
+      if ((MOCK_DATA.part7 || []).length) parts.push({ key: 'p7', name: 'P7 閱讀' });
+      grid.innerHTML = '';
+      parts.forEach(pt => {
+        const sub = all.filter(q => q.part === pt.key);
+        const done = sub.filter(q => answers[q.id]).length;
+        const ok = sub.filter(q => answers[q.id] === q.answer).length;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+        card.innerHTML = `<div class="text-[11px] font-bold text-slate-600">${pt.name}</div><div class="text-sm font-extrabold text-slate-900">${ok} / ${sub.length}</div><div class="text-[10px] text-slate-500">已答 ${done}</div>`;
+        grid.appendChild(card);
+      });
+      const wrongs = all.filter(q => answers[q.id] && answers[q.id] !== q.answer);
+      wrongList.innerHTML = '';
+      if (wrongs.length) {
+        wrongWrap.classList.remove('hidden');
+        wrongs.forEach(q => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold';
+          btn.textContent = `Q${q.id}(${answers[q.id]}/${q.answer})`;
+          btn.addEventListener('click', () => {
+            currentPart = 'all'; updatePartTabs(); renderQuestions();
+            const el = document.getElementById(`q_${q.id}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          wrongList.appendChild(btn);
+        });
+      } else wrongWrap.classList.add('hidden');
+      panel.classList.remove('hidden');
+    }
+
+    function retakeTest() {
+      stopSpeech();
+      answers = {};
+      saveAnswers();
+      currentPart = 'all';
+      updatePartTabs();
+      document.getElementById('summaryPanel').classList.add('hidden');
+      updateStats();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { stopSpeech(); currentRate = Number(e.target.value) || 1.00; });
+    document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
+    document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
+    document.getElementById('btnResetAll').addEventListener('click', retakeTest);
+    document.getElementById('btnSaveUnified').addEventListener('click', () => {
+      if (window.ToeicSave) window.ToeicSave.exportAll(() => alert('已下載全站單一存檔 toeic_all_save.json（含學習進度＋單元練習＋模擬考）！'));
+    });
+    document.getElementById('btnLoadUnified').addEventListener('click', () => document.getElementById('fileLoadUnified').click());
+    document.getElementById('fileLoadUnified').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !window.ToeicSave) return;
+      window.ToeicSave.importFile(f, (res) => {
+        if (res.mode === 'unified') {
+          try { const s = localStorage.getItem(STORAGE_KEY); answers = s ? (JSON.parse(s) || {}) : {}; } catch (err) {}
+          updateStats();
+          renderQuestions();
+          alert(`已成功還原全站存檔（共 ${res.count} 筆紀錄）！`);
+        } else {
+          alert('這是舊版單一單元字卡檔，請在該單元字卡頁面匯入。');
+        }
+      }, () => alert('讀取存檔失敗，請確認為 .json 存檔。'));
+      e.target.value = '';
+    });
+    document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
+
+    (function initRoundSwitcher() {
+      const m = /^toeic_ch4_([1-4])_practice_v([123])$/.exec(STORAGE_KEY || '');
+      const box = document.getElementById('roundSwitcher');
+      if (!m || !box) return;
+      const cur = Number(m[2]);
+      const rounds = [
+        { r: 1, label: '第 1 回（基礎核心）', href: '../practice/index.html' },
+        { r: 2, label: '第 2 回（進階搭配）', href: '../practice-2/index.html' },
+        { r: 3, label: '第 3 回（綜合實戰）', href: '../practice-3/index.html' },
+      ];
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-[11px] font-bold text-slate-500 mr-1">單元回合：</span>' + rounds.map(it => (
+        it.r === cur
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm">${it.label}</span>`
+          : `<a href="${it.href}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition">${it.label}</a>`
+      )).join('');
+    })();
+    buildTabs();
+    updateStats();
+    renderQuestions();
+  </script>
+</body>
+</html>

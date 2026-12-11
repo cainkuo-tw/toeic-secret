@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ch4-3 多益簡單練習（24 題）｜TOEIC 多益解密</title>
-  <script src="__ASSET_PREFIX__toeic-save.js"></script>
+  <script src="../../../assets/toeic-save.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
@@ -29,8 +29,8 @@
         <select id="rateSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
           <option value="1.10">1.10x</option>
           <option value="1.05">1.05x</option>
-          <option value="1.00">1.00x</option>
-          <option value="0.95" selected>0.95x</option>
+          <option value="1.00" selected>1.00x</option>
+          <option value="0.95">0.95x</option>
           <option value="0.90">0.90x</option>
           <option value="0.85">0.85x</option>
         </select>
@@ -61,6 +61,7 @@
         </div>
       </div>
 
+      <div id="roundSwitcher" class="hidden flex flex-wrap items-center gap-1.5 mb-2.5"></div>
       <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-3">
         <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
       </div>
@@ -111,7 +112,7 @@
 
     let currentPart = 'all';
     let currentAccent = 'auto';
-    let currentRate = 0.95;
+    let currentRate = 1.00;
     let voices = [];
 
     function loadVoices() {
@@ -238,7 +239,7 @@
         const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
         const resolved = resolveVoice(targetAccent, seg.gender || 'female');
         const rateSel = document.getElementById('rateSelect');
-        if (rateSel) currentRate = Number(rateSel.value) || 0.95;
+        if (rateSel) currentRate = Number(rateSel.value) || 1.00;
         const RATE_MAP = { 1.10: 1.26, 1.05: 1.14, 1.00: 1.02, 0.95: 0.94, 0.90: 0.85, 0.85: 0.76 };
         const effRate = RATE_MAP[Number(currentRate.toFixed(2))] || currentRate;
         const u = new SpeechSynthesisUtterance(seg.text);
@@ -642,7 +643,7 @@
     }
 
     document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
-    document.getElementById('rateSelect').addEventListener('change', (e) => { stopSpeech(); currentRate = Number(e.target.value) || 0.95; });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { stopSpeech(); currentRate = Number(e.target.value) || 1.00; });
     document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
     document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
@@ -669,6 +670,23 @@
     document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
     document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
 
+    (function initRoundSwitcher() {
+      const m = /^toeic_ch4_([1-4])_practice_v([123])$/.exec(STORAGE_KEY || '');
+      const box = document.getElementById('roundSwitcher');
+      if (!m || !box) return;
+      const cur = Number(m[2]);
+      const rounds = [
+        { r: 1, label: '第 1 回（基礎核心）', href: '../practice/index.html' },
+        { r: 2, label: '第 2 回（進階搭配）', href: '../practice-2/index.html' },
+        { r: 3, label: '第 3 回（綜合實戰）', href: '../practice-3/index.html' },
+      ];
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-[11px] font-bold text-slate-500 mr-1">單元回合：</span>' + rounds.map(it => (
+        it.r === cur
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm">${it.label}</span>`
+          : `<a href="${it.href}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition">${it.label}</a>`
+      )).join('');
+    })();
     buildTabs();
     updateStats();
     renderQuestions();

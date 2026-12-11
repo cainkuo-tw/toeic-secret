@@ -282,21 +282,21 @@
 
       <!-- Navigation & Mastery Controls -->
       <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
-        <button id="btnPrev" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">
-          ← 上一張
+        <button id="btnPrev" type="button" aria-label="上一張" title="上一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-base hover:bg-slate-100 transition">
+          ←
         </button>
 
         <div class="flex items-center gap-2 flex-1 sm:flex-none justify-center">
           <button id="btnMarkReview" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-sm hover:bg-rose-100 transition">
-            ↺ 忘記了
+            ↺ 忘記
           </button>
           <button id="btnMarkMastered" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
-            ✓ 記住了
+            ✓ 記住
           </button>
         </div>
 
-        <button id="btnNext" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
-          下一張 →
+        <button id="btnNext" type="button" aria-label="下一張" title="下一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-base hover:bg-slate-800 transition">
+          →
         </button>
       </div>
     </section>
@@ -480,8 +480,8 @@
           <select id="selectRate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
             <option value="1.10">1.10x</option>
             <option value="1.05">1.05x</option>
-            <option value="1.00">1.00x</option>
-            <option value="0.95" selected>0.95x</option>
+            <option value="1.00" selected>1.00x</option>
+            <option value="0.95">0.95x</option>
             <option value="0.90">0.90x</option>
             <option value="0.85">0.85x</option>
           </select>
@@ -1600,7 +1600,7 @@
       flipped: false,
       accent: savedPrefs.accent || 'en-US',
       gender: savedPrefs.gender || 'female',
-      rate: savedPrefs.rate || 0.95,
+      rate: savedPrefs.rate || '1.00',
       autoPlay: true,
       simOffsetDays: 0,
       loopActive: false,
@@ -2005,7 +2005,7 @@
     }
 
     function updateVoiceStatus() {
-      const rateLbl = `${(parseFloat(state.rate) || 0.95).toFixed(2)}x`;
+      const rateLbl = `${(parseFloat(state.rate) || 1.00).toFixed(2)}x`;
       el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent]} ${state.gender === 'male' ? '男聲' : '女聲'} · ${rateLbl}`;
 
       const targets = [
@@ -2053,8 +2053,8 @@
       const utter = new SpeechSynthesisUtterance(cleaned);
       utter.lang = state.accent;
       const RATE_MAP = { '1.10': 1.26, '1.05': 1.14, '1.00': 1.02, '0.95': 0.94, '0.90': 0.85, '0.85': 0.76 };
-      const rKey = (parseFloat(state.rate) || 0.95).toFixed(2);
-      utter.rate = RATE_MAP[rKey] || parseFloat(state.rate) || 0.95;
+      const rKey = (parseFloat(state.rate) || 1.00).toFixed(2);
+      utter.rate = RATE_MAP[rKey] || parseFloat(state.rate) || 1.00;
       const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
       if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
       if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
@@ -2099,8 +2099,8 @@
 
         const utter = new SpeechSynthesisUtterance(cleaned);
         const RATE_MAP = { '1.10': 1.26, '1.05': 1.14, '1.00': 1.02, '0.95': 0.94, '0.90': 0.85, '0.85': 0.76 };
-      const rKey = (parseFloat(state.rate) || 0.95).toFixed(2);
-      utter.rate = RATE_MAP[rKey] || parseFloat(state.rate) || 0.95;
+      const rKey = (parseFloat(state.rate) || 1.00).toFixed(2);
+      utter.rate = RATE_MAP[rKey] || parseFloat(state.rate) || 1.00;
         if (langType === 'zh') {
           utter.lang = 'zh-TW';
           const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
@@ -2955,8 +2955,14 @@
       if (!card) return;
       const res = advanceCardSrs(card.id);
       showToast(res.mastered ? `👑 「${card.term}」已完成 ${res.daysCount}/4 天複習（共 ${res.reps} 次），達成掌握！` : res.sameDay ? `📅 「${card.term}」第 ${res.reps} 次複習已計入（目前 ${res.daysCount}/4 天，需跨天複習才可進階）` : `📈 「${card.term}」累積第 ${res.daysCount}/4 天（第 ${res.reps} 次），${res.days} 天後提醒`);
-      if (state.category === 'due') applyFilters(true);
-      else goCard(1);
+      if (state.category === 'due') {
+        applyFilters(true);
+        if (state.autoPlay && state.filtered.length > 0 && state.filtered[state.index]) {
+          speakText(state.filtered[state.index].term, el.btnSpeakFront);
+        }
+      } else {
+        goCard(1);
+      }
     });
     el.btnMarkReview.addEventListener('click', () => {
       const card = state.filtered[state.index];
@@ -3036,7 +3042,7 @@
     // Initialize saved UI prefs & smart landing position
     el.selectAccent.value = state.accent;
     el.selectGender.value = state.gender;
-    if (!['1.10','1.05','1.00','0.95','0.90','0.85'].includes(Number(state.rate).toFixed(2))) state.rate = '0.95';
+    if (!['1.10','1.05','1.00','0.95','0.90','0.85'].includes(Number(state.rate).toFixed(2))) state.rate = '1.00';
     el.selectRate.value = Number(state.rate).toFixed(2);
     el.chkUnlearnedOnly.checked = state.unlearnedOnly;
     if (!savedPrefs.category || savedPrefs.category === 'all') {
