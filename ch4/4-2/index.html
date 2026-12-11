@@ -246,13 +246,20 @@
               <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-xs font-semibold text-indigo-300">多益實戰例句</span>
-                  <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-                    <span>🔊</span>
-                    <span>朗讀例句</span>
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="btnToggleExampleAnalysis" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-semibold transition">
+                      <span>🔍</span>
+                      <span>解析例句</span>
+                    </button>
+                    <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                      <span>🔊</span>
+                      <span>朗讀例句</span>
+                    </button>
+                  </div>
                 </div>
                 <p id="backExampleEn" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
                 <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+                <div id="backExampleAnalysis" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 text-xs text-slate-200 space-y-1 leading-relaxed"></div>
               </div>
 
               <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
@@ -2353,6 +2360,7 @@
             "tip": "講義 p.11 同義轉換：選項常以較大分類詞 portable device 替換音檔裡的 tablet 或 laptop。"
       }
 ];
+    const EXAMPLE_ANALYSIS = {"1": {"vocab": "`browse`（核心字：瀏覽；隨意看看）", "grammar": "介系詞片語 `before visiting`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "2": {"vocab": "`looking for`（核心字：尋找；正在找）；`lightweight`（adj. 輕量的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "3": {"vocab": "`lightweight`（核心字：輕量的；輕便的）；`durable / sturdy`（adj. 耐用的、堅固的）", "grammar": "被動語態 `is lightweight`（be + p.p.，主詞為動作承受者）"}, "4": {"vocab": "`durable`（核心字：耐用的；持久的）；`lightweight`（adj. 輕量的）；`durable / sturdy`（adj. 耐用的、堅固的）", "grammar": "被動語態 `is lightweight`（be + p.p.，主詞為動作承受者）；原因副詞子句 `because ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）"}, "5": {"vocab": "`supplies`（核心字：用品；耗材）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "6": {"vocab": "`office supplies`（核心字：辦公用品）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "7": {"vocab": "`good selection`（核心字：豐富的選擇；精選商品）；`portable`（adj. 便攜的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "8": {"vocab": "`in stock`（核心字：有現貨（立即可取））", "grammar": "Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "9": {"vocab": "`inventory`（核心字：庫存；存貨）；`confirm / confirmation`（v./n. 確認）", "grammar": "不定詞片語 `to confirm`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）；祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "10": {"vocab": "`availability`（核心字：可得性；供貨狀況）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "11": {"vocab": "`on backorder`（核心字：缺貨待訂；延期交貨）", "grammar": "情態助動詞結構 `will arrive`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "12": {"vocab": "`rush order`（核心字：急件訂購；加急處理）", "grammar": "情態助動詞結構 `can rush`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before Friday`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "13": {"vocab": "`lightweight`（adj. 輕量的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "14": {"vocab": "`specifications`（核心字：規格；產品參數）", "grammar": "情態助動詞結構 `Could you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "15": {"vocab": "`selection`（核心字：選擇；精選商品系列）；`diversify`（v. 使多樣化）", "grammar": "不定詞片語 `to attract`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}, "16": {"vocab": "`diversify`（核心字：使多樣化）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "17": {"vocab": "`portable`（adj. 便攜的）", "grammar": "情態助動詞結構 `will easily`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "18": {"vocab": "`alternatives`（核心字：其他選項；替代方案）；`availability`（n. 供貨狀況）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "19": {"vocab": "`better availability`（核心字：更好的可得性（更充裕的現貨））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "20": {"vocab": "`browse`（v. 瀏覽選購）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "21": {"vocab": "`laptop`（核心字：筆記型電腦）", "grammar": "Wh- 疑問句（`Which` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "22": {"vocab": "`in stock`（片語：有現貨）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "23": {"vocab": "`portable`（核心字：輕便的；可攜式的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "24": {"vocab": "`available`（核心字：可用的；有貨的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "25": {"vocab": "`available now`（核心字：現在有貨（立即可買））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "26": {"vocab": "`on hand`（核心字：手邊現有（＝有現貨））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "27": {"vocab": "`need to order`（核心字：需要訂購（目前缺貨待補））", "grammar": "情態助動詞結構 `would need`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "28": {"vocab": "`out of stock`（核心字：售完；缺貨）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "29": {"vocab": "`unavailable`（核心字：無貨的；無法取得的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "30": {"vocab": "`sold out`（核心字：已售完）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "31": {"vocab": "`on order`（核心字：已向廠商訂購中（預計下週到））", "grammar": "情態助動詞結構 `should arrive`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "32": {"vocab": "`uncertain`（核心字：不確定的）；`availability`（n. 供貨狀況）；`inventory`（n. 庫存）", "grammar": "條件／時間副詞子句 `If ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `must check`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "33": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "情態助動詞結構 `will browse`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before deciding`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "34": {"vocab": "`place an order`（核心字：下訂單（已決定購買））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "35": {"vocab": "`come back later`（核心字：稍後再來（延遲決定））", "grammar": "情態助動詞結構 `will come`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "36": {"vocab": "`limited stock`（核心字：庫存有限）", "grammar": "原因副詞子句 `Because ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）"}, "37": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "38": {"vocab": "`purchase now`（核心字：立即購買）；`in stock`（片語：有現貨）；`confirm / confirmation`（v./n. 確認）", "grammar": "條件／時間副詞子句 `Once ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "39": {"vocab": "`order for later`（核心字：稍後再訂購（缺貨時預訂））；`out of stock`（片語：缺貨 = unavailable）", "grammar": "被動語態 `is out`（be + p.p.，主詞為動作承受者）；原因副詞子句 `Since ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）"}, "40": {"vocab": "`specific need`（核心字：明確需求（客戶類型一））；`specifications`（n. 規格明細）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "41": {"vocab": "`just browsing`（核心字：只是隨意瀏覽（客戶類型二））；`browse`（v. 瀏覽選購）", "grammar": "被動語態 `was just`（be + p.p.，主詞為動作承受者）"}, "42": {"vocab": "`look around`（核心字：瀏覽；四處看看）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "43": {"vocab": "`long-lasting`（核心字：耐用的；持久的）；`replacement`（n. 替換品、補寄品）", "grammar": "關係子句 `hardware that reduces replacement costs...`（關係代名詞引導形容詞子句，後位修飾先行詞）"}, "44": {"vocab": "`delayed`（核心字：延遲到貨的）；`on backorder`（片語：缺貨待補中）", "grammar": "原因副詞子句 `as ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）；分詞片語後位修飾 `Items marked as delayed...`（V-ing 表主動、p.p. 表被動，相當於簡化關係子句）"}, "45": {"vocab": "`expedite`（核心字：急件處理；加速）", "grammar": "情態助動詞結構 `can expedite`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "46": {"vocab": "`demonstrate`（核心字：示範；展示）；`portable`（adj. 便攜的）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "47": {"vocab": "`show`（核心字：展示；給⋯看）", "grammar": "情態助動詞結構 `Would you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "48": {"vocab": "`alternative`（核心字：其他選擇；替代方案）；`sold out`（片語：已售罄）；`alternative(ly)`（n./adj./adv. 替代方案／作為替代）", "grammar": "情態助動詞結構 `can recommend`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "49": {"vocab": "`another option`（核心字：其他選擇）；`in stock`（片語：有現貨）", "grammar": "關係子句 `option that is currently in...`（關係代名詞引導形容詞子句，後位修飾先行詞）"}, "50": {"vocab": "`continue shopping`（核心字：繼續購物（＝ browse more））；`checkout counter`（n. 結帳櫃台）", "grammar": "介系詞片語 `before heading`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "51": {"vocab": "`immediately`（核心字：立即（代表 in stock 有現貨））；`in stock`（片語：有現貨）", "grammar": "原因副詞子句 `Because ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）；情態助動詞結構 `can take`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "52": {"vocab": "`check inventory`（核心字：查看庫存（代表尚未確定））", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "53": {"vocab": "`alternative products`（核心字：替代產品）；`on backorder`（片語：缺貨待補中）；`alternative(ly)`（n./adj./adv. 替代方案／作為替代）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "54": {"vocab": "`different specifications`（核心字：不同規格）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "55": {"vocab": "`durable / sturdy`（adj. 耐用的、堅固的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "56": {"vocab": "`browse`（v. 瀏覽選購）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "57": {"vocab": "`specifications`（n. 規格明細）", "grammar": "情態助動詞結構 `can I`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "58": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "59": {"vocab": "`Let me check the inventory`（核心字：讓我查看庫存）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "60": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "61": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "情態助動詞結構 `could get`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）；介系詞片語 `before Thursday`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "62": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "條件／時間副詞子句 `If ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `can rush`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "63": {"vocab": "`product demonstration`（n. 產品實機展示）", "grammar": "情態助動詞結構 `Would you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "64": {"vocab": "`browse a bit more`（核心字：再多瀏覽一下）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "65": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "66": {"vocab": "`on backorder`（片語：缺貨待補中）", "grammar": "原因副詞子句 `Since ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）"}, "67": {"vocab": "`I'll think about it`（核心字：我再考慮一下（不會立即購買））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "68": {"vocab": "`That sounds good`（核心字：聽起來不錯（可能會購買））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "69": {"vocab": "`I'll take it`（核心字：我買了／我要這個（確定購買））", "grammar": "條件／時間副詞子句 `If ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "70": {"vocab": "`alternatively`（核心字：或者；作為替代方案）；`alternative(ly)`（n./adj./adv. 替代方案／作為替代）", "grammar": "情態助動詞結構 `can ship`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "71": {"vocab": "`portable device`（核心字：可攜式裝置（平板、筆電等的統稱））", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}};
 
     // Ebbinghaus SRS & Starred Storage
     const SRS_INTERVALS_DAYS = [0, 1, 2, 4, 7];
@@ -2491,6 +2499,8 @@
       backTip: document.getElementById('backTip'),
       btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
       btnSpeakExample: document.getElementById('btnSpeakExample'),
+      btnToggleExampleAnalysis: document.getElementById('btnToggleExampleAnalysis'),
+      backExampleAnalysis: document.getElementById('backExampleAnalysis'),
       btnPrev: document.getElementById('btnPrev'),
       btnNext: document.getElementById('btnNext'),
       btnMarkMastered: document.getElementById('btnMarkMastered'),
@@ -3094,6 +3104,16 @@
       el.backPos.textContent = card.pos;
       el.backExampleEn.textContent = card.exampleEn;
       el.backExampleZh.textContent = card.exampleZh;
+      const exA = EXAMPLE_ANALYSIS[card.id];
+      if (el.backExampleAnalysis) {
+        el.backExampleAnalysis.classList.add('hidden');
+        if (el.btnToggleExampleAnalysis) {
+          el.btnToggleExampleAnalysis.innerHTML = '<span>🔍</span><span>解析例句</span>';
+        }
+        el.backExampleAnalysis.innerHTML = exA
+          ? `<div><span class="font-bold text-amber-300">【單字/片語】</span>${exA.vocab}</div><div><span class="font-bold text-emerald-300">【文法】</span>${exA.grammar}</div>`
+          : '';
+      }
       el.backTip.textContent = card.tip;
 
       el.backSynonymsPdf.innerHTML = '';
@@ -3160,6 +3180,9 @@
                 <button type="button" data-action="advance-srs" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-600 hover:text-white text-emerald-800 text-[11px] font-semibold transition">
                   ✓ 推進曲線
                 </button>
+                <button type="button" data-action="toggle-ex-analysis" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-900 text-[11px] font-semibold transition">
+                  🔍 解析
+                </button>
                 <button type="button" data-action="speak-example" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
                   🔊 例句
                 </button>
@@ -3167,6 +3190,7 @@
             </div>
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
+            <div data-role="ex-analysis-box" class="hidden mt-2 pt-2 border-t border-slate-200 text-[11px] text-slate-700 space-y-1 leading-relaxed">${EXAMPLE_ANALYSIS[card.id] ? `<div><span class="font-bold text-amber-700">【單字/片語】</span>${EXAMPLE_ANALYSIS[card.id].vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${EXAMPLE_ANALYSIS[card.id].grammar}</div>` : ''}</div>
           </div>
           <div class="space-y-1.5">
             ${(card.synonyms || []).some(s => s.fromPdf) ? `
@@ -3193,6 +3217,14 @@
           speakText(card.term, e.currentTarget);
         });
         div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        const exBox = div.querySelector('[data-role="ex-analysis-box"]');
+        const exBtn = div.querySelector('[data-action="toggle-ex-analysis"]');
+        if (exBtn && exBox) {
+          exBtn.addEventListener('click', () => {
+            const hidden = exBox.classList.toggle('hidden');
+            exBtn.textContent = hidden ? '🔍 解析' : '🔼 收起';
+          });
+        }
         div.querySelectorAll('[data-action="speak-syn"]').forEach(btn => {
           btn.addEventListener('click', (e) => {
             const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
@@ -3745,6 +3777,16 @@
     });
     el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
     el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
+    if (el.btnToggleExampleAnalysis) {
+      el.btnToggleExampleAnalysis.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!el.backExampleAnalysis) return;
+        const hidden = el.backExampleAnalysis.classList.toggle('hidden');
+        el.btnToggleExampleAnalysis.innerHTML = hidden
+          ? '<span>🔍</span><span>解析例句</span>'
+          : '<span>🔼</span><span>收起解析</span>';
+      });
+    }
 
     el.btnPrev.addEventListener('click', () => goCard(-1));
     el.btnNext.addEventListener('click', () => goCard(1));

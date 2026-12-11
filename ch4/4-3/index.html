@@ -246,13 +246,20 @@
               <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-xs font-semibold text-indigo-300">多益實戰例句</span>
-                  <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-                    <span>🔊</span>
-                    <span>朗讀例句</span>
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="btnToggleExampleAnalysis" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-semibold transition">
+                      <span>🔍</span>
+                      <span>解析例句</span>
+                    </button>
+                    <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                      <span>🔊</span>
+                      <span>朗讀例句</span>
+                    </button>
+                  </div>
                 </div>
                 <p id="backExampleEn" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
                 <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+                <div id="backExampleAnalysis" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 text-xs text-slate-200 space-y-1 leading-relaxed"></div>
               </div>
 
               <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
@@ -2353,6 +2360,7 @@
             "tip": "講義 p.11 R 階段必考句型。"
       }
 ];
+    const EXAMPLE_ANALYSIS = {"1": {"vocab": "`discount`（核心字：折扣；打折）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "2": {"vocab": "`special offer`（核心字：特價優惠）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "3": {"vocab": "`special`（核心字：特價；特別優惠）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "4": {"vocab": "`promotional event`（核心字：促銷活動）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "5": {"vocab": "`waive charges`（核心字：免除費用）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "6": {"vocab": "`coupon`（核心字：優惠券；折價券）；`subtotal`（n. 小計，未含稅運）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "7": {"vocab": "`unit cost`（核心字：單位成本；單價）；`unit price`（n. 單價）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "8": {"vocab": "`minimum purchase`（核心字：最低消費金額）；`before tax`（片語：稅前 = excluding tax）", "grammar": "介系詞片語 `before tax`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "9": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "被動語態 `are accepted`（be + p.p.，主詞為動作承受者）；Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "10": {"vocab": "`expiration date`（核心字：有效期限；到期日）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "11": {"vocab": "`valid until`（核心字：有效期至⋯⋯）；`promotional`（adj. 促銷的）；`valid / validity`（adj./n. 有效的／效期）", "grammar": "條件／時間副詞子句 `until ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "12": {"vocab": "`validity period`（核心字：有效期間）；`voucher / coupon`（n. 折價券、優惠券）；`valid / validity`（adj./n. 有效的／效期）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "13": {"vocab": "`membership status`（核心字：會員資格）；`complimentary`（adj. 免費贈送的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "14": {"vocab": "`order amount`（核心字：訂單金額）；`waive`（v. 免除費用）", "grammar": "被動語態 `is waived`（be + p.p.，主詞為動作承受者）；條件／時間副詞子句 `If ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "15": {"vocab": "`corporate coupon`（核心字：企業優惠券）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "條件／時間副詞子句 `After ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "16": {"vocab": "`receipt`（核心字：收據）", "grammar": "被動語態 `must be accompanied`（be + p.p.，主詞為動作承受者）；情態助動詞結構 `must be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "17": {"vocab": "`invoice`（核心字：發票；請款單）；`receipt`（n. 收據）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "18": {"vocab": "`bank card`（核心字：銀行卡；金融卡）", "grammar": "情態助動詞結構 `may pay`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "19": {"vocab": "`bank transfer`（核心字：銀行轉帳；匯款）；`invoice`（n. 發票、請款單）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "20": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "條件／時間副詞子句 `after ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will ship`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "21": {"vocab": "`dispatch`（v. 派送、出貨）", "grammar": "被動語態 `is dispatched`（be + p.p.，主詞為動作承受者）；條件／時間副詞子句 `until ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will not charge`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "22": {"vocab": "`original price`（核心字：原價）；`promotional`（adj. 促銷的）", "grammar": "介系詞片語 `before any`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "23": {"vocab": "`original unit price`（核心字：原單價）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "24": {"vocab": "`subtotal`（核心字：小計（稅前折扣後金額））", "grammar": "被動語態 `is added`（be + p.p.，主詞為動作承受者）；情態助動詞結構 `would be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before sales`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "25": {"vocab": "`tax`（核心字：稅金）；`subtotal`（n. 小計，未含稅運）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "26": {"vocab": "`before tax`（核心字：稅前）；`exceed`（v. 超過）", "grammar": "原因副詞子句 `since ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）；情態助動詞結構 `will be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before tax`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "27": {"vocab": "`after tax`（核心字：稅後（含稅總額））", "grammar": "情態助動詞結構 `Could you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "28": {"vocab": "`excluding tax`（核心字：不含稅（＝ before tax））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "29": {"vocab": "`plus tax`（核心字：加上稅金）；`standard shipping`（n. 標準運送）；`complimentary`（adj. 免費贈送的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "30": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`How` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "31": {"vocab": "`free shipping`（核心字：免運費）；`qualify for`（片語：符合⋯⋯資格）；`exceed`（v. 超過）", "grammar": "分詞片語後位修飾 `Orders exceeding $500 automatically...`（V-ing 表主動、p.p. 表被動，相當於簡化關係子句）"}, "32": {"vocab": "`flat rate`（核心字：固定費率；統一運費）；`regardless of`（介系詞片語：不論、不管）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "33": {"vocab": "`total charges`（核心字：總費用（含折扣、稅金、運費））；`after tax`（片語：稅後 = plus tax）", "grammar": "情態助動詞結構 `will be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "34": {"vocab": "`cash`（核心字：現金）", "grammar": "情態助動詞結構 `may pay`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "35": {"vocab": "`credit card`（核心字：信用卡）", "grammar": "情態助動詞結構 `Will you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "36": {"vocab": "`company credit card`（核心字：公司信用卡（公務卡））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "37": {"vocab": "`store gift cards`（核心字：商店禮品卡）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "情態助動詞結構 `Can store`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "38": {"vocab": "`installment plans`（核心字：分期付款方案）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "39": {"vocab": "`late payment fees`（核心字：逾期付款手續費／滯納金）", "grammar": "條件／時間副詞子句 `before ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；不定詞片語 `to avoid`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）；祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "40": {"vocab": "`orders exceeding $500`（核心字：超過 500 美元的訂單）；`standard shipping`（n. 標準運送）；`waive`（v. 免除費用）", "grammar": "被動語態 `is waived`（be + p.p.，主詞為動作承受者）；分詞片語後位修飾 `orders exceeding $500...`（V-ing 表主動、p.p. 表被動，相當於簡化關係子句）"}, "41": {"vocab": "`reduced price`（核心字：折扣後價格；降價價格）", "grammar": "情態助動詞結構 `can purchase`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "42": {"vocab": "`savings`（核心字：省下的錢；折扣優惠）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "43": {"vocab": "`promotion`（核心字：促銷活動；特價方案）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "44": {"vocab": "`voucher`（核心字：抵用券；優惠券）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "45": {"vocab": "`discount code`（核心字：折扣碼）；`discount/promotional code`（n. 折扣／優惠碼）", "grammar": "介系詞片語 `before submitting`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "46": {"vocab": "`waive`（核心字：免除（費用））", "grammar": "情態助動詞結構 `will gladly`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "47": {"vocab": "`free of charge`（核心字：免費的；不收費）", "grammar": "條件／時間副詞子句 `when ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "48": {"vocab": "`no charge`（核心字：不收費；免費）；`standard shipping`（n. 標準運送）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "49": {"vocab": "`price per item`（核心字：每件單價）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "50": {"vocab": "`final amount`（核心字：最終金額）；`after tax`（片語：稅後 = plus tax）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "51": {"vocab": "`total`（核心字：總計；總額）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "52": {"vocab": "`way to pay`（核心字：付款方式）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "53": {"vocab": "`payment option`（核心字：付款選項）", "grammar": "Wh- 疑問句（`Which` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "54": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "情態助動詞結構 `will handle`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "55": {"vocab": "`remaining balance`（n. 剩餘尾款）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "56": {"vocab": "`shipping`（核心字：運送；運費）；`invoice`（n. 發票、請款單）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "57": {"vocab": "`delivery`（核心字：配送；交貨）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "58": {"vocab": "`freight`（核心字：貨運；運費（商業常用））；`shipment`（n. 出貨貨物）", "grammar": "被動語態 `are calculated`（be + p.p.，主詞為動作承受者）"}, "59": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "60": {"vocab": "`This weekend only`（核心字：僅限本週末）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "61": {"vocab": "`Receive $5 off any product`（核心字：任何產品減 5 元）；`voucher / coupon`（n. 折價券、優惠券）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "62": {"vocab": "`Cannot be combined with other promotions`（核心字：不可與其他優惠併用）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "63": {"vocab": "`Must be accompanied by a receipt`（核心字：必須附上收據）", "grammar": "被動語態 `must be accompanied`（be + p.p.，主詞為動作承受者）；情態助動詞結構 `must be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `within 30 days`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "64": {"vocab": "`standard shipping`（n. 標準運送）；`before tax`（片語：稅前 = excluding tax）", "grammar": "情態助動詞結構 `will be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before tax`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "65": {"vocab": "`That's before tax`（核心字：這是稅前價格）；`subtotal`（n. 小計，未含稅運）", "grammar": "介系詞片語 `before tax`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "66": {"vocab": "`After both discounts`（核心字：兩個折扣套用後）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "67": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "情態助動詞結構 `would be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "68": {"vocab": "`Shipping is free of charge`（核心字：免運費）；`exceed`（v. 超過）", "grammar": "原因副詞子句 `Because ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）"}, "69": {"vocab": "`I'll email you the invoice and receipt`（核心字：我會把發票和收據寄給您）", "grammar": "原因副詞子句 `as ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）；條件／時間副詞子句 `as soon as ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）"}, "70": {"vocab": "`Within three business days`（核心字：三個工作天內）；`process`（v. 處理訂單／付款）", "grammar": "被動語態 `are processed`（be + p.p.，主詞為動作承受者）"}, "71": {"vocab": "`Right after we process your payment`（核心字：在我們處理完您的付款後立刻⋯⋯）；`receipt`（n. 收據）", "grammar": "條件／時間副詞子句 `after ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will issue`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}};
 
     // Ebbinghaus SRS & Starred Storage
     const SRS_INTERVALS_DAYS = [0, 1, 2, 4, 7];
@@ -2491,6 +2499,8 @@
       backTip: document.getElementById('backTip'),
       btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
       btnSpeakExample: document.getElementById('btnSpeakExample'),
+      btnToggleExampleAnalysis: document.getElementById('btnToggleExampleAnalysis'),
+      backExampleAnalysis: document.getElementById('backExampleAnalysis'),
       btnPrev: document.getElementById('btnPrev'),
       btnNext: document.getElementById('btnNext'),
       btnMarkMastered: document.getElementById('btnMarkMastered'),
@@ -3094,6 +3104,16 @@
       el.backPos.textContent = card.pos;
       el.backExampleEn.textContent = card.exampleEn;
       el.backExampleZh.textContent = card.exampleZh;
+      const exA = EXAMPLE_ANALYSIS[card.id];
+      if (el.backExampleAnalysis) {
+        el.backExampleAnalysis.classList.add('hidden');
+        if (el.btnToggleExampleAnalysis) {
+          el.btnToggleExampleAnalysis.innerHTML = '<span>🔍</span><span>解析例句</span>';
+        }
+        el.backExampleAnalysis.innerHTML = exA
+          ? `<div><span class="font-bold text-amber-300">【單字/片語】</span>${exA.vocab}</div><div><span class="font-bold text-emerald-300">【文法】</span>${exA.grammar}</div>`
+          : '';
+      }
       el.backTip.textContent = card.tip;
 
       el.backSynonymsPdf.innerHTML = '';
@@ -3160,6 +3180,9 @@
                 <button type="button" data-action="advance-srs" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-600 hover:text-white text-emerald-800 text-[11px] font-semibold transition">
                   ✓ 推進曲線
                 </button>
+                <button type="button" data-action="toggle-ex-analysis" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-900 text-[11px] font-semibold transition">
+                  🔍 解析
+                </button>
                 <button type="button" data-action="speak-example" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
                   🔊 例句
                 </button>
@@ -3167,6 +3190,7 @@
             </div>
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
+            <div data-role="ex-analysis-box" class="hidden mt-2 pt-2 border-t border-slate-200 text-[11px] text-slate-700 space-y-1 leading-relaxed">${EXAMPLE_ANALYSIS[card.id] ? `<div><span class="font-bold text-amber-700">【單字/片語】</span>${EXAMPLE_ANALYSIS[card.id].vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${EXAMPLE_ANALYSIS[card.id].grammar}</div>` : ''}</div>
           </div>
           <div class="space-y-1.5">
             ${(card.synonyms || []).some(s => s.fromPdf) ? `
@@ -3193,6 +3217,14 @@
           speakText(card.term, e.currentTarget);
         });
         div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        const exBox = div.querySelector('[data-role="ex-analysis-box"]');
+        const exBtn = div.querySelector('[data-action="toggle-ex-analysis"]');
+        if (exBtn && exBox) {
+          exBtn.addEventListener('click', () => {
+            const hidden = exBox.classList.toggle('hidden');
+            exBtn.textContent = hidden ? '🔍 解析' : '🔼 收起';
+          });
+        }
         div.querySelectorAll('[data-action="speak-syn"]').forEach(btn => {
           btn.addEventListener('click', (e) => {
             const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
@@ -3745,6 +3777,16 @@
     });
     el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
     el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
+    if (el.btnToggleExampleAnalysis) {
+      el.btnToggleExampleAnalysis.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!el.backExampleAnalysis) return;
+        const hidden = el.backExampleAnalysis.classList.toggle('hidden');
+        el.btnToggleExampleAnalysis.innerHTML = hidden
+          ? '<span>🔍</span><span>解析例句</span>'
+          : '<span>🔼</span><span>收起解析</span>';
+      });
+    }
 
     el.btnPrev.addEventListener('click', () => goCard(-1));
     el.btnNext.addEventListener('click', () => goCard(1));

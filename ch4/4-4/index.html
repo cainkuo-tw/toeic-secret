@@ -246,13 +246,20 @@
               <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-xs font-semibold text-indigo-300">多益實戰例句</span>
-                  <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-                    <span>🔊</span>
-                    <span>朗讀例句</span>
-                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button id="btnToggleExampleAnalysis" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-semibold transition">
+                      <span>🔍</span>
+                      <span>解析例句</span>
+                    </button>
+                    <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                      <span>🔊</span>
+                      <span>朗讀例句</span>
+                    </button>
+                  </div>
                 </div>
                 <p id="backExampleEn" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
                 <p id="backExampleZh" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+                <div id="backExampleAnalysis" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 text-xs text-slate-200 space-y-1 leading-relaxed"></div>
               </div>
 
               <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
@@ -2538,6 +2545,7 @@
             "tip": "講義 p.22 Part 4 留言聯絡資訊必考句型。"
       }
 ];
+    const EXAMPLE_ANALYSIS = {"1": {"vocab": "`booth types`（核心字：攤位類型）", "grammar": "情態助動詞結構 `Could you`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "2": {"vocab": "`price differences`（核心字：價格差異）；`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "3": {"vocab": "`display needs`（核心字：展示需求）；`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "4": {"vocab": "`vendor booth`（核心字：供應商攤位；參展商攤位）", "grammar": "不定詞片語 `to reserve`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}, "5": {"vocab": "`product showcase`（核心字：產品展示（會））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "6": {"vocab": "`corporate orders`（核心字：企業訂單）", "grammar": "介系詞片語 `before shipping`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "7": {"vocab": "`registration process`（核心字：註冊流程；報名步驟）；`register / registration`（v./n. 註冊、報名）", "grammar": "不定詞片語 `to complete`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}, "8": {"vocab": "`payment methods`（核心字：付款方式）；`booth`（n. 展場攤位）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "9": {"vocab": "`document preparation`（核心字：文件準備）；`approval`（n. 核准、批准）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "10": {"vocab": "`deposit`（核心字：訂金；預付定金）", "grammar": "被動語態 `is required`（be + p.p.，主詞為動作承受者）；不定詞片語 `to reserve`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}, "11": {"vocab": "`wholesale account`（核心字：批發帳戶）；`business license`（n. 營業執照）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "12": {"vocab": "`select options`（核心字：選擇方案）；`exhibitor`（n. 參展商）", "grammar": "情態助動詞結構 `can select`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "13": {"vocab": "`submit information`（核心字：提交資料）", "grammar": "情態助動詞結構 `must submit`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "14": {"vocab": "`complete payment`（核心字：完成付款）；`remaining balance`（n. 剩餘尾款）；`exhibitor`（n. 參展商）", "grammar": "條件／時間副詞子句 `before ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `must complete`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before the`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "15": {"vocab": "`register for`（核心字：註冊；報名參加）；`booth`（n. 展場攤位）；`register / registration`（v./n. 註冊、報名）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "16": {"vocab": "`submit`（核心字：提交；遞交）；`credit references`（n. 信用證明文件）", "grammar": "條件／時間副詞子句 `before ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）；介系詞片語 `before the`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "17": {"vocab": "`bulk purchases`（核心字：大量採購）；`bulk order`（n. 大宗／大量訂單）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "18": {"vocab": "`receive confirmation`（核心字：收到確認）；`confirm / confirmation`（v./n. 確認）", "grammar": "情態助動詞結構 `will receive`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `within 24 hours`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "19": {"vocab": "`obtain information`（核心字：取得資訊）", "grammar": "情態助動詞結構 `can obtain`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "20": {"vocab": "`follow-up call`（n. 後續追蹤電話）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "21": {"vocab": "`confirmation`（核心字：確認；確認函）；`register / registration`（v./n. 註冊、報名）；`confirm / confirmation`（v./n. 確認）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "22": {"vocab": "`vendor/parking pass`（n. 廠商／停車通行證）；`exhibitor`（n. 參展商）；`register / registration`（v./n. 註冊、報名）；`complimentary`（adj. 免費贈送的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "23": {"vocab": "`supplier information`（核心字：供應商資訊）", "grammar": "被動語態 `will be published`（be + p.p.，主詞為動作承受者）；情態助動詞結構 `will be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "24": {"vocab": "`standard booth`（核心字：標準攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "25": {"vocab": "`premium booth`（核心字：高級攤位）", "grammar": "被動語態 `is positioned`（be + p.p.，主詞為動作承受者）"}, "26": {"vocab": "`basic`（核心字：基本款（最低階攤位等級））", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "27": {"vocab": "`platinum`（核心字：白金級（最高階攤位等級））；`buyer database`（n. 買家資料庫）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "28": {"vocab": "`balance`（核心字：尾款；餘額）；`remaining balance`（n. 剩餘尾款）", "grammar": "條件／時間副詞子句 `before ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；介系詞片語 `before the`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "29": {"vocab": "`business license`（核心字：營業執照）；`valid / validity`（adj./n. 有效的／效期）", "grammar": "情態助動詞結構 `must upload`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "30": {"vocab": "`tax ID`（核心字：統一編號；稅籍編號）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "31": {"vocab": "`tax exemption`（核心字：免稅；免稅證明）", "grammar": "被動語態 `are not`（be + p.p.，主詞為動作承受者）"}, "32": {"vocab": "`credit references`（核心字：信用證明；往來銀行／商業信用推薦）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "33": {"vocab": "`directory listing`（核心字：名錄登載（供應商權益））；`register / registration`（v./n. 註冊、報名）；`complimentary`（adj. 免費贈送的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "34": {"vocab": "`buyer database`（核心字：買家資料庫（供應商權益））；`verify / verification`（v./n. 核對、驗證）；`exhibitor`（n. 參展商）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "35": {"vocab": "`parking passes`（核心字：停車證（供應商權益））；`vendor/parking pass`（n. 廠商／停車通行證）", "grammar": "被動語態 `will be included`（be + p.p.，主詞為動作承受者）；情態助動詞結構 `will be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "36": {"vocab": "`coordinator`（核心字：協調員；活動統籌人員）；`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "37": {"vocab": "`sign up for`（核心字：報名；註冊參加）；`booth`（n. 展場攤位）", "grammar": "情態助動詞結構 `May receive`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before May`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "38": {"vocab": "`enroll in`（核心字：登記加入；註冊）", "grammar": "情態助動詞結構 `can enroll`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "39": {"vocab": "`verification`（核心字：核實；確認）；`verify / verification`（v./n. 核對、驗證）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "40": {"vocab": "`approval`（核心字：核准；批准）；`vendor/parking pass`（n. 廠商／停車通行證）", "grammar": "條件／時間副詞子句 `Once ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will email`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "41": {"vocab": "`complete`（核心字：完成）；`register / registration`（v./n. 註冊、報名）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "42": {"vocab": "`finish`（核心字：完成；結束）", "grammar": "情態助動詞結構 `must finish`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；介系詞片語 `before 8`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}, "43": {"vocab": "`finalize`（核心字：定案；最終完成）；`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "44": {"vocab": "`down payment`（核心字：預付款；訂金）；`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "45": {"vocab": "`initial payment`（核心字：初期付款；訂金）", "grammar": "情態助動詞結構 `can be`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "46": {"vocab": "`volume buying`（核心字：大量購買）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "47": {"vocab": "`wholesale order`（核心字：批發訂單）；`process`（v. 處理訂單／付款）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "48": {"vocab": "`savings`（核心字：省下金額；折扣優惠）；`register / registration`（v./n. 註冊、報名）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "49": {"vocab": "`discount`（核心字：折扣）；`register / registration`（v./n. 註冊、報名）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "50": {"vocab": "`reduced price`（核心字：降價；優惠價）；`exhibitor`（n. 參展商）", "grammar": "情態助動詞結構 `can book`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "51": {"vocab": "`booth`（核心字：攤位；展位）；`register / registration`（v./n. 註冊、報名）", "grammar": "被動語態 `is located`（be + p.p.，主詞為動作承受者）"}, "52": {"vocab": "`stand`（核心字：展位；展示台）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "53": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "54": {"vocab": "`vendor`（核心字：供應商；攤商）；`valid / validity`（adj./n. 有效的／效期）", "grammar": "情態助動詞結構 `must submit`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "55": {"vocab": "`supplier`（核心字：供應商）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "56": {"vocab": "`exhibitor`（核心字：參展商）", "grammar": "被動語態 `is listed`（be + p.p.，主詞為動作承受者）"}, "57": {"vocab": "`showcase`（核心字：展示；陳列）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "58": {"vocab": "`display`（核心字：展示；陳列）", "grammar": "情態助動詞結構 `will display`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "59": {"vocab": "`demonstrate`（核心字：示範；現場操作展示）", "grammar": "情態助動詞結構 `will demonstrate`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "60": {"vocab": "`due`（核心字：到期的；應繳的）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "61": {"vocab": "`deadline`（核心字：截止期限）；`booth`（n. 展場攤位）；`register / registration`（v./n. 註冊、報名）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "62": {"vocab": "`required by`（核心字：須於⋯⋯前提交／完成）", "grammar": "被動語態 `are required`（be + p.p.，主詞為動作承受者）"}, "63": {"vocab": "`once confirmed`（核心字：一旦確認後）；`booth`（n. 展場攤位）；`confirm / confirmation`（v./n. 確認）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "64": {"vocab": "`after approval`（核心字：核准後）；`buyer database`（n. 買家資料庫）", "grammar": "情態助動詞結構 `will receive`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "65": {"vocab": "`when verified`（核心字：當核實無誤後）；`verify / verification`（v./n. 核對、驗證）", "grammar": "情態助動詞結構 `will immediately reflect`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "66": {"vocab": "`booth`（n. 展場攤位）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "67": {"vocab": "`exhibitor`（n. 參展商）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "68": {"vocab": "`booth`（n. 展場攤位）", "grammar": "Wh- 疑問句（`What's` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "69": {"vocab": "`business license`（n. 營業執照）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "70": {"vocab": "`booth`（n. 展場攤位）；`register / registration`（v./n. 註冊、報名）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定時間、地點、方式或對象，不可用 Yes/No 回答）"}, "71": {"vocab": "`vendor/parking pass`（n. 廠商／停車通行證）；`register / registration`（v./n. 註冊、報名）；`confirm / confirmation`（v./n. 確認）", "grammar": "被動語態 `is confirmed`（be + p.p.，主詞為動作承受者）；條件／時間副詞子句 `Once ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will send`（助動詞後接原形動詞，表達語氣、建議或未來承諾）"}, "72": {"vocab": "`booth`（n. 展場攤位）；`register / registration`（v./n. 註冊、報名）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "73": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "被動語態 `is needed`（be + p.p.，主詞為動作承受者）"}, "74": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "75": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "情態助動詞結構 `can I`（助動詞後接原形動詞，表達語氣、建議或未來承諾）；Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}, "76": {"vocab": "`booth`（n. 展場攤位）；`confirm / confirmation`（v./n. 確認）", "grammar": "不定詞片語 `to confirm`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}, "77": {"vocab": "`vendor/parking pass`（n. 廠商／停車通行證）", "grammar": "祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}, "78": {"vocab": "`exhibitor`（n. 參展商）", "grammar": "主詞＋動詞＋受詞基本直述句構（核對主詞單複數一致與動詞時態）"}, "79": {"vocab": "`exhibitor`（n. 參展商）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；祈使句／禮貌請求句型（`Please + 原形動詞` 或 `Let me + 原形動詞`，商務書信與客服高頻句型）"}};
 
     // Ebbinghaus SRS & Starred Storage
     const SRS_INTERVALS_DAYS = [0, 1, 2, 4, 7];
@@ -2676,6 +2684,8 @@
       backTip: document.getElementById('backTip'),
       btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
       btnSpeakExample: document.getElementById('btnSpeakExample'),
+      btnToggleExampleAnalysis: document.getElementById('btnToggleExampleAnalysis'),
+      backExampleAnalysis: document.getElementById('backExampleAnalysis'),
       btnPrev: document.getElementById('btnPrev'),
       btnNext: document.getElementById('btnNext'),
       btnMarkMastered: document.getElementById('btnMarkMastered'),
@@ -3279,6 +3289,16 @@
       el.backPos.textContent = card.pos;
       el.backExampleEn.textContent = card.exampleEn;
       el.backExampleZh.textContent = card.exampleZh;
+      const exA = EXAMPLE_ANALYSIS[card.id];
+      if (el.backExampleAnalysis) {
+        el.backExampleAnalysis.classList.add('hidden');
+        if (el.btnToggleExampleAnalysis) {
+          el.btnToggleExampleAnalysis.innerHTML = '<span>🔍</span><span>解析例句</span>';
+        }
+        el.backExampleAnalysis.innerHTML = exA
+          ? `<div><span class="font-bold text-amber-300">【單字/片語】</span>${exA.vocab}</div><div><span class="font-bold text-emerald-300">【文法】</span>${exA.grammar}</div>`
+          : '';
+      }
       el.backTip.textContent = card.tip;
 
       el.backSynonymsPdf.innerHTML = '';
@@ -3345,6 +3365,9 @@
                 <button type="button" data-action="advance-srs" class="px-2 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-600 hover:text-white text-emerald-800 text-[11px] font-semibold transition">
                   ✓ 推進曲線
                 </button>
+                <button type="button" data-action="toggle-ex-analysis" class="px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-500 hover:text-white text-amber-900 text-[11px] font-semibold transition">
+                  🔍 解析
+                </button>
                 <button type="button" data-action="speak-example" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
                   🔊 例句
                 </button>
@@ -3352,6 +3375,7 @@
             </div>
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
             <p class="text-[11px] text-slate-500 mt-0.5">${card.exampleZh}</p>
+            <div data-role="ex-analysis-box" class="hidden mt-2 pt-2 border-t border-slate-200 text-[11px] text-slate-700 space-y-1 leading-relaxed">${EXAMPLE_ANALYSIS[card.id] ? `<div><span class="font-bold text-amber-700">【單字/片語】</span>${EXAMPLE_ANALYSIS[card.id].vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${EXAMPLE_ANALYSIS[card.id].grammar}</div>` : ''}</div>
           </div>
           <div class="space-y-1.5">
             ${(card.synonyms || []).some(s => s.fromPdf) ? `
@@ -3378,6 +3402,14 @@
           speakText(card.term, e.currentTarget);
         });
         div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        const exBox = div.querySelector('[data-role="ex-analysis-box"]');
+        const exBtn = div.querySelector('[data-action="toggle-ex-analysis"]');
+        if (exBtn && exBox) {
+          exBtn.addEventListener('click', () => {
+            const hidden = exBox.classList.toggle('hidden');
+            exBtn.textContent = hidden ? '🔍 解析' : '🔼 收起';
+          });
+        }
         div.querySelectorAll('[data-action="speak-syn"]').forEach(btn => {
           btn.addEventListener('click', (e) => {
             const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
@@ -3930,6 +3962,16 @@
     });
     el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
     el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
+    if (el.btnToggleExampleAnalysis) {
+      el.btnToggleExampleAnalysis.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!el.backExampleAnalysis) return;
+        const hidden = el.backExampleAnalysis.classList.toggle('hidden');
+        el.btnToggleExampleAnalysis.innerHTML = hidden
+          ? '<span>🔍</span><span>解析例句</span>'
+          : '<span>🔼</span><span>收起解析</span>';
+      });
+    }
 
     el.btnPrev.addEventListener('click', () => goCard(-1));
     el.btnNext.addEventListener('click', () => goCard(1));
