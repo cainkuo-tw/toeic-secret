@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.18（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.19（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -3160,8 +3160,8 @@
     }
     if (!hasSpeech) el.speechWarning.classList.remove('hidden');
 
-    const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|aaron|evan|nathan|tom|david|mark|george|alex|sean|richard)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
-    const FEMALE_RE = /\b(?:female|woman|aria|jenny|ava|allison|michelle|sara|sonia|libby|maisie|natasha|annette|clara|samantha|karen|catherine|victoria|kathy|kate|moira|tessa|serena|susan|hazel|zira|nicky|fiona|hayley)\b|en-us-x-(?:sfg|tpf|iog|iob)|en-gb-x-(?:gba|gbb|gbc)|en-au-x-(?:aua|auc)|en-ca-x-(?:caa|cab)/i;
+    const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|jamie|lee|malcolm|aaron|evan|nathan|tom|david|mark|george|alex|sean|richard)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
+    const FEMALE_RE = /\b(?:female|woman|aria|jenny|ava|allison|michelle|sara|sonia|libby|maisie|natasha|annette|clara|samantha|karen|catherine|victoria|kathy|kate|martha|stephanie|matilda|noelle|zoe|moira|tessa|serena|susan|hazel|zira|nicky|fiona|hayley)\b|en-us-x-(?:sfg|tpf|iog|iob)|en-gb-x-(?:gba|gbb|gbc)|en-au-x-(?:aua|auc)|en-ca-x-(?:caa|cab)/i;
     const ACCENT_SHORT = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳式' };
     const ACCENT_LABELS = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳式' };
     const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'eddy', 'flo', 'good news', 'grandma', 'grandpa', 'hysterical', 'jester', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'reed', 'rocko', 'sandy', 'shelley', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
@@ -3220,10 +3220,9 @@
       const enPool = voices.filter(v => {
         if (!v.lang || !v.lang.toLowerCase().startsWith('en')) return false;
         if (IS_IOS) {
-          if (v.localService === false) return false;
           const vname = (v.name || '').toLowerCase();
           const vuri = (v.voiceURI || '').toLowerCase();
-          if (/eloquence|novelty|siri/.test(vuri) || ROBOTIC_HINTS.some(h => h !== 'compact' && vname.includes(h))) return false;
+          if (/eloquence|novelty/.test(vuri) || ROBOTIC_HINTS.some(h => h !== 'compact' && vname.includes(h))) return false;
         }
         return true;
       });
@@ -3321,7 +3320,7 @@
         { code: 'en-CA', label: '加拿大 CA' },
         { code: 'en-AU', label: '澳洲 AU' }
       ].map(t => {
-        const count = voices.filter(v => { if (!v.lang || v.lang.replace('_', '-').toLowerCase() !== t.code.toLowerCase()) return false; if (!IS_IOS) return true; if (v.localService === false) return false; const vn = (v.name || '').toLowerCase(); const vu = (v.voiceURI || '').toLowerCase(); return !(/eloquence|novelty|siri/.test(vu) || ROBOTIC_HINTS.some(h => h !== 'compact' && vn.includes(h))); }).length;
+        const count = voices.filter(v => { if (!v.lang || v.lang.replace('_', '-').toLowerCase() !== t.code.toLowerCase()) return false; if (!IS_IOS) return true; const vn = (v.name || '').toLowerCase(); const vu = (v.voiceURI || '').toLowerCase(); return !(/eloquence|novelty/.test(vu) || ROBOTIC_HINTS.some(h => h !== 'compact' && vn.includes(h))); }).length;
         return { ...t, count };
       }).filter(t => t.count > 0);
       if (targets.length > 0) {
