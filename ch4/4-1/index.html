@@ -35,6 +35,14 @@
     .card-face-back { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
     .card-inner:not(.is-flipped) .card-face-back { pointer-events: none; visibility: hidden; }
     .card-inner.is-flipped .card-face-front { pointer-events: none; visibility: hidden; }
+    @supports (-webkit-touch-callout: none) {
+      .perspective-1000 { perspective: none; -webkit-perspective: none; }
+      .card-inner { transform-style: flat; -webkit-transform-style: flat; transition: none; }
+      .card-inner.is-flipped { transform: none; -webkit-transform: none; }
+      .card-face-front, .card-face-back { transform: none; -webkit-transform: none; }
+      .card-inner:not(.is-flipped) .card-face-back { display: none; }
+      .card-inner.is-flipped .card-face-front { display: none; }
+    }
     .speaking-active {
       outline: 3px solid rgba(99, 102, 241, 0.45);
       outline-offset: 2px;
@@ -473,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.12（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.13（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -2078,6 +2086,7 @@
 
     // Speech Engine
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     if (!hasSpeech) el.speechWarning.classList.remove('hidden');
 
     const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|aaron|evan|nathan|tom|david|mark|george|alex|sean|richard)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
@@ -2091,7 +2100,7 @@
       voices = window.speechSynthesis.getVoices() || [];
       updateVoiceStatus();
     }
-    if (hasSpeech) {
+    if (hasSpeech && !IS_IOS) {
       loadVoices();
       if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
         window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -2158,6 +2167,7 @@
       }).join('');
 
       if (!hasSpeech) { el.voiceStatusText.textContent = '⚠️ 瀏覽器不支援 Web Speech 語音引擎'; return; }
+      if (IS_IOS) { el.voiceStatusText.innerHTML = `<span class="text-emerald-700 font-semibold">📱 iOS 安全相容模式：</span>已自動使用 iPhone 系統原生 ${ACCENT_LABELS[state.accent] || '美式'} 語音（避免 iOS Edge/Chrome WebKit 當機）`; return; }
       if (voices.length === 0) { el.voiceStatusText.textContent = '⏳ 正在載入系統語音庫（播放時自動匹配）'; return; }
 
       const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
@@ -2251,8 +2261,10 @@
         const utter = new SpeechSynthesisUtterance(cleaned);
         utter.lang = state.accent;
         utter.rate = effRate;
-        const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
-        if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+        if (!IS_IOS) {
+          const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+          if (voice && exactAccent) { utter.voice = voice; utter.lang = (voice.lang || state.accent).replace('_', '-'); }
+        }
         // Keep natural pitch (avoid mobile TTS pitch distortion)
         utter.onend = () => {
           if (runId !== singleRepeatRunId) return;
@@ -2263,7 +2275,7 @@
           if (runId === singleRepeatRunId) stopSingleRepeat();
         };
         activeUtteranceRef = utter;
-        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
+        if (!IS_IOS && window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       }
 
@@ -2277,7 +2289,7 @@
 
     function speakText(text, triggerBtn) {
       if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
-      if (voices.length === 0) loadVoices();
+      if (!IS_IOS && voices.length === 0) loadVoices();
       const cleaned = cleanSpeechText(text);
       if (!cleaned) return;
 
@@ -2287,12 +2299,16 @@
       document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
 
       const utter = new SpeechSynthesisUtterance(cleaned);
-      utter.lang = state.accent;
+      utter.lang = state.accent || 'en-US';
       utter.rate = parseFloat(state.rate) || 1.0;
-      const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
-      if (voice && exactAccent) {
-        utter.voice = voice;
-        utter.lang = (voice.lang || state.accent).replace('_', '-');
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+      if (!IS_IOS) {
+        const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+        if (voice && exactAccent) {
+          utter.voice = voice;
+          utter.lang = (voice.lang || state.accent).replace('_', '-');
+        }
       }
       activeUtteranceRef = utter;
 
@@ -2303,7 +2319,7 @@
       };
       if (triggerBtn) {
         triggerBtn.classList.add('speaking-active');
-        speakSafetyTimer = setTimeout(clearBtn, 12000);
+        speakSafetyTimer = setTimeout(clearBtn, 10000);
       }
       utter.onend = clearBtn;
       utter.onerror = clearBtn;
@@ -2311,14 +2327,13 @@
       const doSpeak = () => {
         speakDelayTimer = null;
         try {
-          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          if (!IS_IOS && window.speechSynthesis.paused) window.speechSynthesis.resume();
           window.speechSynthesis.speak(utter);
         } catch (e) { clearBtn(); }
       };
 
-      // iOS WebKit fix: never call cancel() when idle, and wait briefly if we did cancel
       if (safeCancelSpeech()) {
-        speakDelayTimer = setTimeout(doSpeak, 80);
+        speakDelayTimer = setTimeout(doSpeak, 100);
       } else {
         doSpeak();
       }
@@ -2358,13 +2373,17 @@
         utter.rate = parseFloat(state.rate) || 1.0;
         if (langType === 'zh') {
           utter.lang = 'zh-TW';
-          const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
-            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
-          if (zhVoice) utter.voice = zhVoice;
+          if (!IS_IOS) {
+            const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
+              || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+            if (zhVoice) utter.voice = zhVoice;
+          }
         } else {
           utter.lang = state.accent;
-          const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
-          if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+          if (!IS_IOS) {
+            const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+            if (voice && exactAccent) { utter.voice = voice; utter.lang = (voice.lang || state.accent).replace('_', '-'); }
+          }
           // Keep natural pitch (avoid mobile TTS pitch distortion)
         }
 
@@ -2378,7 +2397,7 @@
         utter.onerror = done;
         setTimeout(done, 15000);
         activeUtteranceRef = utter;
-        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
+        if (!IS_IOS && window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       });
     }
@@ -3065,7 +3084,7 @@
         utter.onerror = done;
         setTimeout(done, 15000);
         activeUtteranceRef = utter;
-        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
+        if (!IS_IOS && window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       });
     }
