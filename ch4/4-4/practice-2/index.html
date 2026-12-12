@@ -107,7 +107,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.13（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.14（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -121,6 +121,81 @@
     let currentAccent = 'auto';
     let currentRate = 1.0;
     const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+    const IS_IOS_EDGE = IS_IOS && /EdgiOS/i.test(navigator.userAgent);
+    let edgeAudioEl = null;
+    let edgeAudioRunId = 0;
+    function getEdgeAudio() {
+      if (!edgeAudioEl) {
+        edgeAudioEl = new Audio();
+        edgeAudioEl.setAttribute('playsinline', '');
+      }
+      return edgeAudioEl;
+    }
+    function stopEdgeAudio() {
+      edgeAudioRunId += 1;
+      if (edgeAudioEl) {
+        try {
+          edgeAudioEl.onended = null;
+          edgeAudioEl.onerror = null;
+          edgeAudioEl.pause();
+        } catch (e) {}
+      }
+    }
+    function splitTtsChunks(text, maxLen = 150) {
+      const s = String(text || '').trim();
+      if (!s) return [];
+      if (s.length <= maxLen) return [s];
+      const parts = s.match(/[^.!?;,。！？；，]+[.!?;,。！？；，]*/g) || [s];
+      const chunks = [];
+      let cur = '';
+      for (const p of parts) {
+        if ((cur + p).length > maxLen && cur) { chunks.push(cur.trim()); cur = p; }
+        else cur += p;
+      }
+      if (cur.trim()) chunks.push(cur.trim());
+      return chunks;
+    }
+    function buildEdgeTtsUrls(chunk, lang) {
+      const q = encodeURIComponent(chunk);
+      const isZh = String(lang || '').toLowerCase().startsWith('zh');
+      if (isZh) {
+        return [`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-TW&q=${q}`];
+      }
+      const l = String(lang || 'en-US');
+      const isUk = l.toLowerCase().startsWith('en-gb') || l.toLowerCase().startsWith('en-au');
+      return [
+        `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUk ? 1 : 2}`,
+        `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(l)}&q=${q}`
+      ];
+    }
+    function playEdgeAudioText(text, lang, rate, onDone, onErr) {
+      const chunks = splitTtsChunks(text, 150);
+      if (!chunks.length) { if (onDone) onDone(); return; }
+      stopEdgeAudio();
+      const myId = edgeAudioRunId;
+      const audio = getEdgeAudio();
+      let ci = 0;
+      const playChunk = () => {
+        if (myId !== edgeAudioRunId) return;
+        if (ci >= chunks.length) { if (onDone) onDone(); return; }
+        const urls = buildEdgeTtsUrls(chunks[ci++], lang);
+        let ui = 0;
+        const tryUrl = () => {
+          if (myId !== edgeAudioRunId) return;
+          if (ui >= urls.length) { if (onErr) onErr(); return; }
+          audio.onended = () => { if (myId === edgeAudioRunId) playChunk(); };
+          audio.onerror = () => { if (myId === edgeAudioRunId) tryUrl(); };
+          audio.src = urls[ui++];
+          try { audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0)); } catch (e) {}
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { if (myId === edgeAudioRunId) tryUrl(); });
+          }
+        };
+        tryUrl();
+      };
+      playChunk();
+    }
     let voices = [];
 
     function loadVoices() {
@@ -246,7 +321,9 @@
     function stopSpeech(skipCancel = false) {
       speechRunId += 1;
       if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
-      if (!skipCancel && 'speechSynthesis' in window) {
+      if (IS_IOS_EDGE) {
+        stopEdgeAudio();
+      } else if (!skipCancel && 'speechSynthesis' in window) {
         try {
           if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
@@ -316,13 +393,7 @@
         const rateSel = document.getElementById('rateSelect');
         if (rateSel) currentRate = Number(rateSel.value) || 1.0;
         const effRate = Number(currentRate) || 1.0;
-        const u = new SpeechSynthesisUtterance(seg.text);
-        u.lang = (!IS_IOS && resolved.voice && resolved.voice.lang) ? resolved.voice.lang.replace('_', '-') : targetAccent;
-        u.rate = effRate;
-        u.pitch = 1.0;
-        u.volume = 1.0;
-        if (!IS_IOS && resolved.voice) u.voice = resolved.voice;
-        u.onend = () => {
+        const onSegDone = () => {
           if (runId !== speechRunId) return;
           const wait = seg.pauseAfter ? Math.round(seg.pauseAfter / effRate) : 0;
           if (wait > 0 && idx < segments.length) {
@@ -331,9 +402,20 @@
             const lWait = Math.round(loopPauseMs / effRate);
             speechTimer = setTimeout(() => { idx = 0; next(); }, lWait);
           } else {
-            if (wasSpeaking) { speechTimer = setTimeout(next, 40); } else { next(); }
+            if (wasSpeaking && !IS_IOS_EDGE) { speechTimer = setTimeout(next, 40); } else { next(); }
           }
         };
+        if (IS_IOS_EDGE) {
+          playEdgeAudioText(seg.text, targetAccent, effRate, onSegDone, () => { if (runId === speechRunId) finish(); });
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.lang = (!IS_IOS && resolved.voice && resolved.voice.lang) ? resolved.voice.lang.replace('_', '-') : targetAccent;
+        u.rate = effRate;
+        u.pitch = 1.0;
+        u.volume = 1.0;
+        if (!IS_IOS && resolved.voice) u.voice = resolved.voice;
+        u.onend = onSegDone;
         u.onerror = () => { if (runId === speechRunId) finish(); };
         activeUtteranceRef = u;
         try {
