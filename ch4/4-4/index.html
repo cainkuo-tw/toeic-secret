@@ -39,6 +39,8 @@
       background-color: #4338ca !important;
       color: #ffffff !important;
     }
+    @keyframes wavePulse { 0%,100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+    .wave-bar { animation: wavePulse 0.9s ease-in-out infinite; transform-origin: center; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -68,19 +70,13 @@
       </div>
 
       <!-- Mode Switcher -->
-      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl">
-        <button id="btnModeFlashcard" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white">
-          單字卡
-        </button>
-        <button id="btnModeList" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
-          全部列表
-        </button>
-        <button id="btnModeQuiz" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
-          聽力測驗
-        </button>
-        <a href="practice/index.html" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-amber-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
-          多益練習
-        </a>
+      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+        <button id="btnModeFlashcard" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-indigo-600 text-white">單字翻卡</button>
+        <button id="btnModeList" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">全部列表</button>
+        <button id="btnModeBlind" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">聽音盲測</button>
+        <button id="btnModeQuiz" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">聽力測驗</button>
+        <button id="btnModeCloze" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">例句克漏字</button>
+        <button id="btnModeHandsFree" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">免動手循環</button>
       </div>
     </div>
   </header>
@@ -119,7 +115,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btnOpenLoopModal" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          <button id="btnOpenLoopModal" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
             <span>🔁</span><span>循環</span>
           </button>
           <button id="btnStopLoopTop" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
@@ -174,77 +170,137 @@
       </button>
     </div>
 
-    <!-- VIEW 1: FLASHCARD MODE -->
+    <!-- VIEW 1: FOCUSED CARD STAGE (單字翻卡 / 聽音盲測 / 例句克漏字 / 免動手循環) -->
     <section id="viewFlashcard" class="flex flex-col items-center">
-      <div class="w-full max-w-2xl mb-3 flex items-center justify-between gap-2">
+      <!-- Slim Top Row -->
+      <div class="w-full max-w-2xl mb-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span id="cardCounter" class="text-sm font-bold text-slate-700">1 / 50</span>
-          <span id="cardCategoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">STAR 核心詞彙</span>
+          <span id="cardCategoryBadge" class="hidden"></span>
+          <span id="frontSrsBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">⚪ 0/4 未學</span>
+          <span id="frontSrsDots" class="hidden"></span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnToggleStarFront" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition">
-            ☆ 自選
-          </button>
-          <button id="btnShuffle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
-            🔀 洗牌
-          </button>
+          <button id="btnToggleStarFront" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-amber-400 transition">☆ 自選</button>
+          <button id="btnShuffle" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">🔀 洗牌</button>
         </div>
       </div>
 
-      <div class="w-full max-w-2xl h-1.5 bg-slate-200 rounded-full overflow-hidden mb-4">
+      <div class="w-full max-w-2xl h-1.5 bg-slate-200 rounded-full overflow-hidden mb-3">
         <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 2%"></div>
       </div>
 
+      <!-- Hands-Free Loop Control Panel (visible only in handsfree mode) -->
+      <div id="handsFreePanel" class="hidden w-full max-w-2xl mb-3 bg-white border border-indigo-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-indigo-700">🚗 免動手循環設定</span>
+          <span id="hfStepIndicator" class="text-xs font-semibold text-slate-500">選擇播放腳本後按開始</span>
+        </div>
+        <div class="grid grid-cols-1 gap-1.5 text-xs">
+          <label class="flex items-start gap-2 p-2 rounded-xl border border-slate-200 hover:bg-indigo-50/60 cursor-pointer">
+            <input type="radio" name="hfScript" value="blind_term_zh" class="mt-0.5 text-indigo-600" checked />
+            <span class="font-semibold text-slate-800">① 正面 朗讀(無字) → 朗讀(英文字) → 背面 朗讀(中文意思)</span>
+          </label>
+          <label class="flex items-start gap-2 p-2 rounded-xl border border-slate-200 hover:bg-indigo-50/60 cursor-pointer">
+            <input type="radio" name="hfScript" value="back_ex_zh" class="mt-0.5 text-indigo-600" />
+            <span class="font-semibold text-slate-800">② 背面 朗讀例句 → 朗讀中文翻譯</span>
+          </label>
+          <label class="flex items-start gap-2 p-2 rounded-xl border border-slate-200 hover:bg-indigo-50/60 cursor-pointer">
+            <input type="radio" name="hfScript" value="full_flow" class="mt-0.5 text-indigo-600" />
+            <span class="font-semibold text-slate-800">③ 正面 朗讀(無字) → 朗讀(英文字) → 背面 朗讀(中文意思) → 朗讀例句 → 朗讀中文翻譯</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="selHfScope" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">
+              <option value="filtered">目前篩選清單</option>
+              <option value="all">全部單字卡</option>
+              <option value="suggested">🔥 快忘記／待複習</option>
+              <option value="unmastered">尚未掌握</option>
+              <option value="starred">⭐ 自選單字</option>
+            </select>
+            <select id="selHfPause" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-700">
+              <option value="1500">停頓 1.5 秒</option>
+              <option value="2500">停頓 2.5 秒</option>
+              <option value="3500" selected>停頓 3.5 秒</option>
+              <option value="5000">停頓 5.0 秒</option>
+            </select>
+          </div>
+          <button id="btnHfStartStop" type="button" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            ▶ 開始免動手循環
+          </button>
+        </div>
+      </div>
+
       <!-- 3D Flip Card -->
-      <div class="w-full max-w-2xl perspective-1000 mb-5">
+      <div class="w-full max-w-2xl perspective-1000 mb-4">
         <div id="flashcardInner" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="點擊翻轉單字卡">
-          <!-- FRONT -->
+          <!-- FRONT (Minimalist) -->
           <div class="card-face bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span id="frontTag" class="text-xs font-semibold uppercase tracking-wider text-slate-400">WORD UP · TOEIC</span>
-              <div class="flex items-center gap-2">
-                <span id="frontSrsDots" class="text-xs tracking-widest" title="記憶曲線階段 (0~4)">○○○○</span>
-                <span id="frontSrsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">⚪ 0/4 未學</span>
-              </div>
-            </div>
+            <div class="hidden"><span id="frontTag"></span><span id="frontPageRef"></span><p id="frontPhonetic"></p></div>
 
             <div class="my-auto py-6 text-center flex flex-col items-center">
-              <h2 id="frontTerm" class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug mb-2">
-                order number
-              </h2>
-              <p id="frontPhonetic" class="text-sm sm:text-base text-slate-500 font-mono mb-5">KK [ˋɔrdɚ ˋnʌmbɚ]</p>
+              <!-- Mode A: Normal Term Front -->
+              <div id="frontNormalBox" class="w-full flex flex-col items-center">
+                <h2 id="frontTerm" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug mb-6">order number</h2>
+                <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+                  <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                    <span>🔊</span><span>播放單字語音</span>
+                  </button>
+                  <button id="btnRepeatFront" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 font-semibold text-sm shadow-sm transition">
+                    <span>🔁</span><span>重複</span>
+                  </button>
+                </div>
+              </div>
 
-              <div class="inline-flex items-center justify-center gap-2 flex-wrap">
-                <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
-                  <span>🔊</span>
-                  <span>播放單字語音</span>
-                </button>
-                <button id="btnRepeatFront" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 font-semibold text-sm shadow-sm transition">
-                  <span>🔁</span>
-                  <span>重複</span>
-                </button>
+              <!-- Mode B: Blind Audio Wave Front (無字聽音) -->
+              <div id="frontBlindBox" class="hidden w-full flex flex-col items-center">
+                <div class="flex items-center gap-1.5 h-10 mb-3">
+                  <span class="w-1.5 h-4 bg-indigo-400 rounded-full wave-bar"></span>
+                  <span class="w-1.5 h-8 bg-indigo-600 rounded-full wave-bar" style="animation-delay:.15s"></span>
+                  <span class="w-1.5 h-6 bg-indigo-500 rounded-full wave-bar" style="animation-delay:.3s"></span>
+                  <span class="w-1.5 h-9 bg-indigo-600 rounded-full wave-bar" style="animation-delay:.45s"></span>
+                  <span class="w-1.5 h-5 bg-indigo-400 rounded-full wave-bar" style="animation-delay:.6s"></span>
+                </div>
+                <p id="blindPromptText" class="text-sm font-bold text-slate-600 mb-5">先聽語音，在腦中回想意思與拼法</p>
+                <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+                  <button id="btnSpeakBlind" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                    <span>🔊</span><span>再聽一次</span>
+                  </button>
+                  <button id="btnRepeatBlind" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 font-semibold text-sm shadow-sm transition">
+                    <span>🔁</span><span>重複</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mode C: Cloze Example Front (例句克漏字) -->
+              <div id="frontClozeBox" class="hidden w-full flex flex-col items-center">
+                <span class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider mb-2">多益實戰例句填空</span>
+                <p id="clozeSentence" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed mb-3 max-w-xl"></p>
+                <p id="clozeHintLine" class="hidden text-xs font-mono text-indigo-600 mb-1"></p>
+                <p id="clozeZhLine" class="hidden text-xs text-slate-500 mb-2"></p>
+                <div class="mt-3 flex items-center gap-2 flex-wrap justify-center">
+                  <button id="btnClozeHint" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">💡 首字母提示</button>
+                  <button id="btnClozeZh" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">中譯提示</button>
+                </div>
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-100">
-              <span>點擊卡片或按 Space 翻面</span>
-              <span id="frontPageRef">PDF p.4</span>
+            <div class="text-center text-xs text-slate-400 pt-2 border-t border-slate-100">
+              <span id="frontFooterHint">點擊卡片或按 Space 翻面</span>
             </div>
           </div>
 
-          <!-- BACK -->
+          <!-- BACK (KK 音標放單字右邊；同義詞與考點預設收合) -->
           <div class="card-face card-face-back bg-slate-900 text-white border border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-3 mb-4">
-                <div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h3 id="backTerm" class="text-xl sm:text-2xl font-bold text-white">order number</h3>
-                    <button id="btnSpeakBackTerm" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white transition">
-                      🔊 發音
-                    </button>
-                    <button id="btnRepeatBackTerm" type="button" title="重複播放（再按一次停止）" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white border border-slate-700 transition">
-                      🔁
-                    </button>
+                    <span id="backPhonetic" class="text-xs sm:text-sm text-slate-400 font-mono">KK [ˋɔrdɚ ˋnʌmbɚ]</span>
+                    <button id="btnSpeakBackTerm" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white transition">🔊 發音</button>
+                    <button id="btnRepeatBackTerm" type="button" title="重複播放（再按一次停止）" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white border border-slate-700 transition">🔁</button>
                   </div>
                   <p id="backMeaning" class="text-lg sm:text-xl font-bold text-amber-400 mt-1">訂單編號</p>
                 </div>
@@ -252,21 +308,13 @@
               </div>
 
               <!-- Example Sentence -->
-              <div class="bg-slate-800/80 rounded-xl p-4 mb-4 border border-slate-700">
+              <div class="bg-slate-800/80 rounded-xl p-4 mb-3.5 border border-slate-700">
                 <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-xs font-semibold text-indigo-300">多益實戰例句</span>
                   <div class="flex items-center gap-1.5">
-                    <button id="btnToggleExampleAnalysis" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-semibold transition">
-                      <span>🔍</span>
-                      <span>解析例句</span>
-                    </button>
-                    <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
-                      <span>🔊</span>
-                      <span>朗讀例句</span>
-                    </button>
-                    <button id="btnRepeatExample" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs font-semibold transition">
-                      <span>🔁</span>
-                    </button>
+                    <button id="btnToggleExampleAnalysis" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-semibold transition"><span>🔍</span><span>解析例句</span></button>
+                    <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"><span>🔊</span><span>朗讀例句</span></button>
+                    <button id="btnRepeatExample" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs font-semibold transition"><span>🔁</span></button>
                   </div>
                 </div>
                 <p id="backExampleEn" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
@@ -274,20 +322,24 @@
                 <div id="backExampleAnalysis" class="hidden mt-2.5 pt-2.5 border-t border-slate-700/80 text-xs text-slate-200 space-y-1 leading-relaxed"></div>
               </div>
 
-              <!-- Synonyms / Related Words split into PDF (多益解密) vs Supplemental -->
-              <div id="backSynonymsWrap" class="mb-3 space-y-2.5">
+              <!-- Collapsible Extra Toggles -->
+              <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <button id="btnToggleBackSyns" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-slate-700 transition">📘 顯示同義詞</button>
+                <button id="btnToggleBackTip" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition">💡 顯示考點提示</button>
+              </div>
+
+              <div id="backSynonymsWrap" class="hidden mb-2.5 space-y-2">
                 <div id="backSynonymsPdfWrap" class="hidden">
-                  <span class="text-xs font-semibold text-emerald-400 block mb-1.5">📘 講義同義／相關字（多益解密）</span>
+                  <span class="text-xs font-semibold text-emerald-400 block mb-1">📘 講義同義／相關字（多益解密）</span>
                   <div id="backSynonymsPdf" class="flex flex-wrap gap-1.5"></div>
                 </div>
                 <div id="backSynonymsSupWrap" class="hidden">
-                  <span class="text-xs font-semibold text-sky-300 block mb-1.5">💡 補充同義／相關字（延伸詞彙）</span>
+                  <span class="text-xs font-semibold text-sky-300 block mb-1">💡 補充同義／相關字（延伸詞彙）</span>
                   <div id="backSynonymsSup" class="flex flex-wrap gap-1.5"></div>
                 </div>
               </div>
 
-              <!-- TOEIC Tip -->
-              <div id="backTipWrap" class="text-xs text-slate-300 bg-slate-800/50 rounded-lg px-3 py-2 border-l-4 border-amber-400">
+              <div id="backTipWrap" class="hidden text-xs text-slate-300 bg-slate-800/50 rounded-lg px-3 py-2 border-l-4 border-amber-400">
                 <span class="font-bold text-amber-400">考點提示：</span><span id="backTip"></span>
               </div>
             </div>
@@ -300,23 +352,23 @@
       </div>
 
       <!-- Navigation & Mastery Controls -->
-      <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
-        <button id="btnPrev" type="button" aria-label="上一張" title="上一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-base hover:bg-slate-100 transition">
-          ←
-        </button>
-
+      <div id="normalControls" class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnPrev" type="button" aria-label="上一張" title="上一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-base hover:bg-slate-100 transition">←</button>
         <div class="flex items-center gap-2 flex-1 sm:flex-none justify-center">
-          <button id="btnMarkReview" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-sm hover:bg-rose-100 transition">
-            ↺ 忘記
-          </button>
-          <button id="btnMarkMastered" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">
-            ✓ 記住
-          </button>
+          <button id="btnMarkReview" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-sm hover:bg-rose-100 transition">↺ 忘記</button>
+          <button id="btnMarkMastered" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-sm">✓ 記住</button>
         </div>
+        <button id="btnNext" type="button" aria-label="下一張" title="下一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-base hover:bg-slate-800 transition">→</button>
+      </div>
 
-        <button id="btnNext" type="button" aria-label="下一張" title="下一張" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-base hover:bg-slate-800 transition">
-          →
-        </button>
+      <!-- Blind Mode Step Controls (先按記得/忘記 -> 翻面 -> 按下一張) -->
+      <div id="blindControls" class="hidden w-full max-w-2xl flex flex-wrap items-center justify-between gap-2.5">
+        <button id="btnBlindPrev" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition">←</button>
+        <div id="blindRateGroup" class="flex-1 grid grid-cols-2 gap-2">
+          <button id="btnBlindForgot" type="button" class="py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-sm hover:bg-rose-100 transition">↺ 忘記（翻面看答案）</button>
+          <button id="btnBlindRemember" type="button" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition shadow-sm">✓ 記得（翻面核對）</button>
+        </div>
+        <button id="btnBlindNext" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition shadow-sm">下一張 →</button>
       </div>
     </section>
 
@@ -419,7 +471,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.09（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.11（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -489,22 +541,21 @@
         <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div>
-          <label for="selectAccent" class="block font-bold text-slate-700 mb-1">英語口音</label>
-          <select id="selectAccent" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
-            <option value="en-US">美式發音 (US)</option>
-            <option value="en-GB">英式發音 (UK)</option>
-            <option value="en-CA">加拿大發音 (CA)</option>
-            <option value="en-AU">澳洲發音 (AU)</option>
+          <label for="selectVoiceCombo" class="block font-bold text-slate-700 mb-1">英文語音（8 種口音性別）</label>
+          <select id="selectVoiceCombo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+            <option value="en-US:male">美式男音</option>
+            <option value="en-US:female">美式女音</option>
+            <option value="en-GB:male">英式男音</option>
+            <option value="en-GB:female">英式女音</option>
+            <option value="en-CA:male">加拿大男音</option>
+            <option value="en-CA:female">加拿大女音</option>
+            <option value="en-AU:male">澳式男音</option>
+            <option value="en-AU:female">澳式女音</option>
           </select>
-        </div>
-        <div>
-          <label for="selectGender" class="block font-bold text-slate-700 mb-1">語音性別</label>
-          <select id="selectGender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
-            <option value="female">女聲 (Female)</option>
-            <option value="male">男聲 (Male)</option>
-          </select>
+          <select id="selectAccent" class="hidden"><option value="en-US">en-US</option><option value="en-GB">en-GB</option><option value="en-CA">en-CA</option><option value="en-AU">en-AU</option></select>
+          <select id="selectGender" class="hidden"><option value="female">female</option><option value="male">male</option></select>
         </div>
         <div>
           <label for="selectRate" class="block font-bold text-slate-700 mb-1">朗讀語速</label>
@@ -2647,7 +2698,38 @@
     const el = {
       btnModeFlashcard: document.getElementById('btnModeFlashcard'),
       btnModeList: document.getElementById('btnModeList'),
+      btnModeBlind: document.getElementById('btnModeBlind'),
       btnModeQuiz: document.getElementById('btnModeQuiz'),
+      btnModeCloze: document.getElementById('btnModeCloze'),
+      btnModeHandsFree: document.getElementById('btnModeHandsFree'),
+      selectVoiceCombo: document.getElementById('selectVoiceCombo'),
+      backPhonetic: document.getElementById('backPhonetic'),
+      frontNormalBox: document.getElementById('frontNormalBox'),
+      frontBlindBox: document.getElementById('frontBlindBox'),
+      frontClozeBox: document.getElementById('frontClozeBox'),
+      blindPromptText: document.getElementById('blindPromptText'),
+      btnSpeakBlind: document.getElementById('btnSpeakBlind'),
+      btnRepeatBlind: document.getElementById('btnRepeatBlind'),
+      clozeSentence: document.getElementById('clozeSentence'),
+      clozeHintLine: document.getElementById('clozeHintLine'),
+      clozeZhLine: document.getElementById('clozeZhLine'),
+      btnClozeHint: document.getElementById('btnClozeHint'),
+      btnClozeZh: document.getElementById('btnClozeZh'),
+      frontFooterHint: document.getElementById('frontFooterHint'),
+      btnToggleBackSyns: document.getElementById('btnToggleBackSyns'),
+      btnToggleBackTip: document.getElementById('btnToggleBackTip'),
+      normalControls: document.getElementById('normalControls'),
+      blindControls: document.getElementById('blindControls'),
+      blindRateGroup: document.getElementById('blindRateGroup'),
+      btnBlindPrev: document.getElementById('btnBlindPrev'),
+      btnBlindForgot: document.getElementById('btnBlindForgot'),
+      btnBlindRemember: document.getElementById('btnBlindRemember'),
+      btnBlindNext: document.getElementById('btnBlindNext'),
+      handsFreePanel: document.getElementById('handsFreePanel'),
+      hfStepIndicator: document.getElementById('hfStepIndicator'),
+      selHfScope: document.getElementById('selHfScope'),
+      selHfPause: document.getElementById('selHfPause'),
+      btnHfStartStop: document.getElementById('btnHfStartStop'),
       quizTitle: document.getElementById('quizTitle'),
       quizSubtitle: document.getElementById('quizSubtitle'),
       quizAudioPrompt: document.getElementById('quizAudioPrompt'),
@@ -2979,10 +3061,10 @@
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
     if (!hasSpeech) el.speechWarning.classList.remove('hidden');
 
-    const FEMALE_HINTS = ['female', 'woman', 'aria', 'jenny', 'michelle', 'sara', 'sonia', 'libby', 'maisie', 'natasha', 'annette', 'clara', 'zira', 'hazel', 'susan', 'karen', 'catherine', 'samantha', 'victoria', 'kathy', 'kate', 'serena', 'moira', 'tessa', 'fiona', 'ava', 'allison', 'hayley'];
-    const MALE_HINTS = ['male', 'man', 'guy', 'christopher', 'eric', 'ryan', 'thomas', 'william', 'liam', 'george', 'daniel', 'david', 'mark', 'alex', 'fred', 'oliver', 'james', 'arthur', 'richard', 'sean'];
-    const ACCENT_SHORT = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳洲' };
-    const ACCENT_LABELS = { 'en-US': '美式 (US)', 'en-GB': '英式 (UK)', 'en-CA': '加拿大 (CA)', 'en-AU': '澳洲 (AU)' };
+    const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|aaron|evan|nathan|tom|david|mark|george|alex|sean|richard)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
+    const FEMALE_RE = /\b(?:female|woman|aria|jenny|ava|allison|michelle|sara|sonia|libby|maisie|natasha|annette|clara|samantha|karen|catherine|victoria|kathy|kate|moira|tessa|serena|susan|hazel|zira|nicky|fiona|hayley)\b|en-us-x-(?:sfg|tpf|iog|iob)|en-gb-x-(?:gba|gbb|gbc)|en-au-x-(?:aua|auc)|en-ca-x-(?:caa|cab)/i;
+    const ACCENT_SHORT = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳式' };
+    const ACCENT_LABELS = { 'en-US': '美式', 'en-GB': '英式', 'en-CA': '加拿大', 'en-AU': '澳式' };
 
     let voices = [];
     function loadVoices() {
@@ -2997,19 +3079,26 @@
       }
     }
 
-    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'trinoids', 'whisper', 'zarvox'];
+    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'eddy', 'flo', 'good news', 'grandma', 'grandpa', 'hysterical', 'jester', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'reed', 'rocko', 'sandy', 'shelley', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
     function scoreFlashcardVoice(v, gender) {
       const name = (v.name || '').toLowerCase();
+      const uri = (v.voiceURI || '').toLowerCase();
+      const hay = `${name} ${uri}`;
       let s = 0;
       if (/online|natural|neural|wavenet|studio/.test(name)) s += 120;
       else if (name.includes('google')) s += 90;
       else if (/enhanced|premium/.test(name)) s += 75;
       else if (!v.localService) s += 45;
-      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 140;
-      const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
-      const opp = gender === 'male' ? FEMALE_HINTS : MALE_HINTS;
-      if (hints.some(h => name.includes(h))) s += 45;
-      else if (opp.some(h => name.includes(h))) s -= 45;
+      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 160;
+      const isMale = MALE_RE.test(hay);
+      const isFemale = FEMALE_RE.test(hay);
+      if (gender === 'male') {
+        if (isMale && !isFemale) s += 55;
+        else if (isFemale && !isMale) s -= 45;
+      } else {
+        if (isFemale && !isMale) s += 55;
+        else if (isMale && !isFemale) s -= 45;
+      }
       return s;
     }
     function pickBestVoice(accent, gender) {
@@ -3028,14 +3117,14 @@
         usedExact = false;
       }
       if (!chosen) chosen = enPool[0];
-      const hints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
-      const exactGender = hints.some(h => (chosen.name || '').toLowerCase().includes(h));
+      const hay = chosen ? `${chosen.name || ''} ${chosen.voiceURI || ''}` : '';
+      const exactGender = chosen ? (gender === 'male' ? MALE_RE.test(hay) : FEMALE_RE.test(hay)) : false;
       return { voice: chosen, exactAccent: usedExact, exactGender };
     }
 
     function updateVoiceStatus() {
       const _rv = parseFloat(state.rate) || 1.0; const rateLbl = _rv === 1 ? '1.0x' : `${_rv.toFixed(2)}x`;
-      el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent]} ${state.gender === 'male' ? '男聲' : '女聲'} · ${rateLbl}`;
+      el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent]}${state.gender === 'male' ? '男音' : '女音'} · ${rateLbl}`; if (el.selectVoiceCombo) el.selectVoiceCombo.value = `${state.accent}:${state.gender}`;
 
       const targets = [
         { code: 'en-US', label: '美式 US' },
@@ -3131,7 +3220,7 @@
         utter.rate = effRate;
         const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
         if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
-        if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+        // Keep natural pitch (avoid mobile TTS pitch distortion)
         utter.onend = () => {
           if (runId !== singleRepeatRunId) return;
           const wait = Math.round(pauseMs / effRate);
@@ -3167,7 +3256,7 @@
       utter.rate = parseFloat(state.rate) || 1.0;
       const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
       if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
-      if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+      // Keep natural pitch (avoid mobile TTS pitch distortion)
 
       if (triggerBtn) {
         triggerBtn.classList.add('speaking-active');
@@ -3218,7 +3307,7 @@
           utter.lang = state.accent;
           const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
           if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
-          if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+          // Keep natural pitch (avoid mobile TTS pitch distortion)
         }
 
         let settled = false;
@@ -3359,13 +3448,14 @@
       updateVoiceStatus();
 
       const isEmpty = state.filtered.length === 0;
+      const isCardMode = ['flashcard', 'blind', 'cloze', 'handsfree'].includes(state.mode);
       el.emptyState.classList.toggle('hidden', !isEmpty);
-      el.viewFlashcard.classList.toggle('hidden', isEmpty || state.mode !== 'flashcard');
+      el.viewFlashcard.classList.toggle('hidden', isEmpty || !isCardMode);
       el.viewList.classList.toggle('hidden', isEmpty || state.mode !== 'list');
       el.viewQuiz.classList.toggle('hidden', isEmpty || (state.mode !== 'quiz' && state.mode !== 'mcq'));
 
       if (isEmpty) return;
-      if (state.mode === 'flashcard') renderFlashcard();
+      if (isCardMode) renderFlashcard();
       else if (state.mode === 'list') renderList();
       else if (state.mode === 'quiz' || state.mode === 'mcq') {
         updateQuizMeta();
@@ -3398,6 +3488,61 @@
       el.frontTerm.textContent = card.term;
       el.frontPhonetic.textContent = card.phonetic;
       el.frontPageRef.textContent = `PDF ${card.page}`;
+      if (el.backPhonetic) el.backPhonetic.textContent = card.phonetic || '';
+
+      // Mode-specific front view
+      const isBlindView = state.mode === 'blind' || (state.mode === 'handsfree' && state.hfBlindFront);
+      const isClozeView = state.mode === 'cloze';
+      if (el.frontNormalBox) el.frontNormalBox.classList.toggle('hidden', isBlindView || isClozeView);
+      if (el.frontBlindBox) el.frontBlindBox.classList.toggle('hidden', !isBlindView);
+      if (el.frontClozeBox) el.frontClozeBox.classList.toggle('hidden', !isClozeView);
+      if (el.handsFreePanel) el.handsFreePanel.classList.toggle('hidden', state.mode !== 'handsfree');
+      if (el.normalControls) el.normalControls.classList.toggle('hidden', state.mode === 'blind');
+      if (el.blindControls) el.blindControls.classList.toggle('hidden', state.mode !== 'blind');
+
+      if (state.mode === 'blind') {
+        const rated = Boolean(state.blindRated);
+        if (el.blindRateGroup) el.blindRateGroup.classList.toggle('hidden', rated);
+        if (el.btnBlindNext) el.btnBlindNext.classList.toggle('hidden', !rated);
+        if (el.blindPromptText) el.blindPromptText.textContent = rated ? '已自評！請查看背面核對，再按下一張' : '先聽語音，在腦中回想意思與拼法';
+        if (el.frontFooterHint) el.frontFooterHint.textContent = rated ? '點擊卡片可翻看正反面' : '先在下方選擇「忘記」或「記得」，再自動翻面核對';
+      } else if (state.mode === 'cloze') {
+        const maskRe = new RegExp(`\\b${card.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es|ed|ing)?\\b`, 'i');
+        let masked = card.exampleEn;
+        if (maskRe.test(masked)) masked = masked.replace(maskRe, '<span class="inline-block min-w-[80px] border-b-2 border-indigo-500 text-indigo-600 font-extrabold px-1">_______</span>');
+        else {
+          const fw = card.term.split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          masked = masked.replace(new RegExp(`\\b${fw}[a-z]*\\b`, 'i'), '<span class="inline-block min-w-[80px] border-b-2 border-indigo-500 text-indigo-600 font-extrabold px-1">_______</span>');
+        }
+        if (el.clozeSentence) el.clozeSentence.innerHTML = masked;
+        if (el.clozeHintLine) {
+          el.clozeHintLine.textContent = `提示：${card.term[0]}${'·'.repeat(Math.max(2, card.term.length - 1))}（${card.pos}）`;
+          el.clozeHintLine.classList.toggle('hidden', !state.clozeShowHint);
+        }
+        if (el.clozeZhLine) {
+          el.clozeZhLine.textContent = card.exampleZh;
+          el.clozeZhLine.classList.toggle('hidden', !state.clozeShowZh);
+        }
+        if (el.frontFooterHint) el.frontFooterHint.textContent = '從上下文猜出空格單字，點擊卡片翻面核對';
+      } else if (state.mode === 'handsfree') {
+        if (el.blindPromptText) el.blindPromptText.textContent = '🎧 無字聽音中… 請在腦中回想';
+        if (el.frontFooterHint) el.frontFooterHint.textContent = '免動手循環模式（可隨時按上方停止或點擊翻面）';
+      } else {
+        if (el.frontFooterHint) el.frontFooterHint.textContent = '點擊卡片或按 Space 翻面';
+      }
+
+      // Reset collapsible back sections on render
+      if (el.backSynonymsWrap) el.backSynonymsWrap.classList.add('hidden');
+      if (el.backTipWrap) el.backTipWrap.classList.add('hidden');
+      const synCount = (card.synonyms || []).length;
+      if (el.btnToggleBackSyns) {
+        el.btnToggleBackSyns.textContent = `📘 同義詞 (${synCount})`;
+        el.btnToggleBackSyns.classList.toggle('hidden', synCount === 0);
+      }
+      if (el.btnToggleBackTip) {
+        el.btnToggleBackTip.textContent = '💡 考點提示';
+        el.btnToggleBackTip.classList.toggle('hidden', !card.tip);
+      }
 
       el.backTerm.textContent = card.term;
       el.backMeaning.textContent = card.meaning;
@@ -3421,7 +3566,7 @@
       const synsAll = card.synonyms || [];
       const pdfSyns = synsAll.filter(s => s.fromPdf);
       const supSyns = synsAll.filter(s => !s.fromPdf);
-      el.backSynonymsWrap.classList.toggle('hidden', synsAll.length === 0);
+      // Keep backSynonymsWrap collapsed by default (toggled via btnToggleBackSyns)
       el.backSynonymsPdfWrap.classList.toggle('hidden', pdfSyns.length === 0);
       el.backSynonymsSupWrap.classList.toggle('hidden', supSyns.length === 0);
 
@@ -3485,7 +3630,10 @@
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badge.cls}" title="曲線階段 ${formatSrsDots(card.id)}">${formatSrsDots(card.id)} ${badge.text}</span>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2">
-              <h3 class="text-base font-bold text-slate-900">${card.term}</h3>
+              <div class="flex items-baseline gap-2 flex-wrap min-w-0">
+                <h3 class="text-base font-bold text-slate-900">${card.term}</h3>
+                <span class="text-xs text-slate-500 font-mono">${card.phonetic}</span>
+              </div>
               <span class="shrink-0 inline-flex items-center gap-1">
                 <button type="button" data-action="speak-term" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
                   🔊 單字
@@ -3495,7 +3643,6 @@
                 </button>
               </span>
             </div>
-            <p class="text-xs text-slate-500 font-mono">${card.phonetic}</p>
             <p class="text-sm font-bold text-amber-700 mt-1">${card.meaning}</p>
           </div>
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
@@ -3820,10 +3967,147 @@
       if (btnExRep) btnExRep.addEventListener('click', () => toggleRepeatText(cur.exampleEn, btnExRep, 1700));
     }
 
+    let hfRunId = 0;
+    let hfTimer = null;
+    function stopHandsFreeLoop(silent = false) {
+      hfRunId += 1;
+      if (hfTimer) { clearTimeout(hfTimer); hfTimer = null; }
+      state.hfActive = false;
+      state.hfBlindFront = false;
+      if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (el.btnHfStartStop) {
+        el.btnHfStartStop.textContent = '▶ 開始免動手循環';
+        el.btnHfStartStop.className = 'px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition';
+      }
+      if (el.hfStepIndicator) el.hfStepIndicator.textContent = silent ? '選擇播放腳本後按開始' : '已停止循環';
+    }
+
+    function hfSpeak(text, langType, rid) {
+      return new Promise(resolve => {
+        if (!hasSpeech || rid !== hfRunId || !state.hfActive) return resolve(false);
+        const cleaned = langType === 'zh' ? String(text || '').replace(/⋯⋯/g, '').trim() : cleanSpeechText(text);
+        if (!cleaned) return resolve(true);
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.rate = parseFloat(state.rate) || 1.0;
+        if (langType === 'zh') {
+          utter.lang = 'zh-TW';
+          const zv = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
+            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+          if (zv) utter.voice = zv;
+        } else {
+          utter.lang = state.accent;
+          const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+          if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+        }
+        let settled = false;
+        const done = () => { if (!settled) { settled = true; resolve(rid === hfRunId && state.hfActive); } };
+        utter.onend = done;
+        utter.onerror = done;
+        setTimeout(done, 15000);
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function hfWait(ms, rid) {
+      return new Promise(resolve => {
+        hfTimer = setTimeout(() => resolve(rid === hfRunId && state.hfActive), ms);
+      });
+    }
+
+    async function startHandsFreeLoop() {
+      if (state.hfActive) { stopHandsFreeLoop(); return; }
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      stopSingleRepeat();
+      if (state.loopActive) stopLoopPlay(true);
+      const scope = el.selHfScope ? el.selHfScope.value : 'filtered';
+      const deck = getLoopDeck(scope);
+      if (!deck.length) { showToast('此範圍沒有單字卡'); return; }
+      const scriptRadio = document.querySelector('input[name="hfScript"]:checked');
+      const script = scriptRadio ? scriptRadio.value : 'blind_term_zh';
+      const pauseMs = parseInt(el.selHfPause ? el.selHfPause.value : '3500', 10) || 3500;
+
+      state.hfActive = true;
+      const rid = ++hfRunId;
+      if (el.btnHfStartStop) {
+        el.btnHfStartStop.textContent = '⏹ 停止循環';
+        el.btnHfStartStop.className = 'px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition';
+      }
+
+      let pos = 0;
+      while (state.hfActive && rid === hfRunId) {
+        const card = deck[pos];
+        const fIdx = state.filtered.findIndex(c => c.id === card.id);
+        if (fIdx >= 0) state.index = fIdx;
+        else {
+          state.filtered = [...deck];
+          state.index = pos;
+        }
+
+        if (script === 'blind_term_zh') {
+          // ① 正面 朗讀(無字) > 朗讀(英文字) > 背面 朗讀(中文意思)
+          state.flipped = false; state.hfBlindFront = true; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ① 正面無字朗讀 → 腦中回想`;
+          if (!(await hfSpeak(card.term, 'en', rid))) break;
+          if (!(await hfWait(pauseMs, rid))) break;
+
+          state.hfBlindFront = false; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ② 顯示英文並朗讀：${card.term}`;
+          if (!(await hfSpeak(card.term, 'en', rid))) break;
+          if (!(await hfWait(900, rid))) break;
+
+          state.flipped = true; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ③ 翻面朗讀中文：${card.meaning}`;
+          if (!(await hfSpeak(card.meaning, 'zh', rid))) break;
+          if (!(await hfWait(1400, rid))) break;
+        } else if (script === 'back_ex_zh') {
+          // ② 背面 朗讀例句 > 朗讀中文翻譯
+          state.flipped = true; state.hfBlindFront = false; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ① 背面朗讀例句`;
+          if (!(await hfSpeak(card.exampleEn, 'en', rid))) break;
+          if (!(await hfWait(1000, rid))) break;
+
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ② 朗讀中文翻譯`;
+          if (!(await hfSpeak(card.exampleZh, 'zh', rid))) break;
+          if (!(await hfWait(1500, rid))) break;
+        } else {
+          // ③ 正面朗讀(無字) > 朗讀(英文字) > 背面 朗讀(中文意思) > 朗讀例句 > 朗讀中文翻譯
+          state.flipped = false; state.hfBlindFront = true; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ① 正面無字朗讀 → 腦中回想`;
+          if (!(await hfSpeak(card.term, 'en', rid))) break;
+          if (!(await hfWait(pauseMs, rid))) break;
+
+          state.hfBlindFront = false; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ② 顯示英文並朗讀：${card.term}`;
+          if (!(await hfSpeak(card.term, 'en', rid))) break;
+          if (!(await hfWait(900, rid))) break;
+
+          state.flipped = true; renderFlashcard();
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ③ 背面朗讀中文意思`;
+          if (!(await hfSpeak(card.meaning, 'zh', rid))) break;
+          if (!(await hfWait(900, rid))) break;
+
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ④ 朗讀英文例句`;
+          if (!(await hfSpeak(card.exampleEn, 'en', rid))) break;
+          if (!(await hfWait(1000, rid))) break;
+
+          if (el.hfStepIndicator) el.hfStepIndicator.textContent = `(${pos + 1}/${deck.length}) ⑤ 朗讀中文翻譯`;
+          if (!(await hfSpeak(card.exampleZh, 'zh', rid))) break;
+          if (!(await hfWait(1600, rid))) break;
+        }
+
+        pos = (pos + 1) % deck.length;
+      }
+    }
+
     function setMode(mode) {
       stopSingleRepeat();
+      stopHandsFreeLoop(true);
       const prevMode = state.mode;
       state.mode = mode;
+      state.flipped = false;
+      state.blindRated = false;
+      state.clozeShowHint = false;
+      state.clozeShowZh = false;
       if (mode === 'quiz' || mode === 'mcq') {
         const nextType = mode === 'mcq' ? 'mcq' : 'audio';
         if (state.quiz.type !== nextType) {
@@ -3832,25 +4116,41 @@
           state.quiz.pos = 0;
         }
       }
-      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white';
-      const idleCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white';
+      const activeCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-indigo-600 text-white';
+      const idleCls = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white';
       el.btnModeFlashcard.className = mode === 'flashcard' ? activeCls : idleCls;
       el.btnModeList.className = mode === 'list' ? activeCls : idleCls;
+      if (el.btnModeBlind) el.btnModeBlind.className = mode === 'blind' ? activeCls : idleCls;
       el.btnModeQuiz.className = mode === 'quiz' ? activeCls : idleCls;
+      if (el.btnModeCloze) el.btnModeCloze.className = mode === 'cloze' ? activeCls : idleCls;
+      if (el.btnModeHandsFree) el.btnModeHandsFree.className = mode === 'handsfree' ? activeCls : idleCls;
       renderAll();
+      if (mode === 'blind' && state.filtered[state.index]) {
+        speakText(state.filtered[state.index].term, el.btnSpeakBlind);
+      }
     }
 
     function goCard(delta) {
       if (state.filtered.length === 0) return;
       if (state.loopActive) stopLoopPlay(true);
+      stopHandsFreeLoop(true);
+      stopSingleRepeat();
       state.index = (state.index + delta + state.filtered.length) % state.filtered.length;
       state.flipped = false;
+      state.blindRated = false;
+      state.clozeShowHint = false;
+      state.clozeShowZh = false;
       savePrefs();
       renderFlashcard();
-      if (state.autoPlay) speakText(state.filtered[state.index].term, el.btnSpeakFront);
+      if (state.mode === 'blind') {
+        speakText(state.filtered[state.index].term, el.btnSpeakBlind);
+      } else if (state.mode === 'flashcard' && state.autoPlay) {
+        speakText(state.filtered[state.index].term, el.btnSpeakFront);
+      }
     }
 
     function flipCard() {
+      if (state.mode === 'blind' && !state.blindRated) return;
       state.flipped = !state.flipped;
       el.flashcardInner.classList.toggle('is-flipped', state.flipped);
       const card = state.filtered[state.index];
@@ -3953,7 +4253,50 @@
     // Event Listeners
     el.btnModeFlashcard.addEventListener('click', () => setMode('flashcard'));
     el.btnModeList.addEventListener('click', () => setMode('list'));
+    el.btnModeBlind.addEventListener('click', () => setMode('blind'));
     el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
+    el.btnModeCloze.addEventListener('click', () => setMode('cloze'));
+    el.btnModeHandsFree.addEventListener('click', () => setMode('handsfree'));
+    if (el.selectVoiceCombo) {
+      el.selectVoiceCombo.addEventListener('change', (e) => {
+        const [acc, gen] = (e.target.value || 'en-US:female').split(':');
+        state.accent = acc || 'en-US';
+        state.gender = gen || 'female';
+        if (el.selectAccent) el.selectAccent.value = state.accent;
+        if (el.selectGender) el.selectGender.value = state.gender;
+        savePrefs();
+        updateVoiceStatus();
+      });
+    }
+    if (el.btnSpeakBlind) el.btnSpeakBlind.addEventListener('click', (e) => { e.stopPropagation(); const c = state.filtered[state.index]; if (c) speakText(c.term, el.btnSpeakBlind); });
+    if (el.btnRepeatBlind) el.btnRepeatBlind.addEventListener('click', (e) => { e.stopPropagation(); const c = state.filtered[state.index]; if (c) toggleRepeatText(c.term, el.btnRepeatBlind, 1200); });
+    if (el.btnClozeHint) el.btnClozeHint.addEventListener('click', (e) => { e.stopPropagation(); state.clozeShowHint = !state.clozeShowHint; renderFlashcard(); });
+    if (el.btnClozeZh) el.btnClozeZh.addEventListener('click', (e) => { e.stopPropagation(); state.clozeShowZh = !state.clozeShowZh; renderFlashcard(); });
+    if (el.btnToggleBackSyns) el.btnToggleBackSyns.addEventListener('click', (e) => { e.stopPropagation(); el.backSynonymsWrap.classList.toggle('hidden'); });
+    if (el.btnToggleBackTip) el.btnToggleBackTip.addEventListener('click', (e) => { e.stopPropagation(); el.backTipWrap.classList.toggle('hidden'); });
+    if (el.btnBlindPrev) el.btnBlindPrev.addEventListener('click', () => goCard(-1));
+    if (el.btnBlindNext) el.btnBlindNext.addEventListener('click', () => goCard(1));
+    if (el.btnBlindForgot) el.btnBlindForgot.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      resetCardSrs(card.id);
+      state.blindRated = true;
+      state.flipped = true;
+      renderFlashcard();
+      updateSrsStats();
+      showToast(`↺ 「${card.term}」已標記為忘記，請看背面核對`);
+    });
+    if (el.btnBlindRemember) el.btnBlindRemember.addEventListener('click', () => {
+      const card = state.filtered[state.index];
+      if (!card) return;
+      advanceCardSrs(card.id);
+      state.blindRated = true;
+      state.flipped = true;
+      renderFlashcard();
+      updateSrsStats();
+      showToast(`✓ 「${card.term}」已標記為記得，請看背面核對`);
+    });
+    if (el.btnHfStartStop) el.btnHfStartStop.addEventListener('click', () => startHandsFreeLoop());
     el.btnQuizMcqSpeak.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizMcqSpeak); });
     el.btnQuizMcqRepeat.addEventListener('click', () => { if (state.quiz.current) toggleRepeatText(state.quiz.current.term, el.btnQuizMcqRepeat, 1200); });
 

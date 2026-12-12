@@ -20,11 +20,15 @@
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <select id="accentSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
-          <option value="auto" selected>多益混合 (美/英/澳/加)</option>
-          <option value="en-US">全部美式 (US)</option>
-          <option value="en-GB">全部英式 (UK)</option>
-          <option value="en-AU">全部澳洲 (AU)</option>
-          <option value="en-CA">全部加拿大 (CA)</option>
+          <option value="auto" selected>多益混合（美加互配 / 英澳互配）</option>
+          <option value="en-US:male">美式男音</option>
+          <option value="en-US:female">美式女音</option>
+          <option value="en-GB:male">英式男音</option>
+          <option value="en-GB:female">英式女音</option>
+          <option value="en-CA:male">加拿大男音</option>
+          <option value="en-CA:female">加拿大女音</option>
+          <option value="en-AU:male">澳式男音</option>
+          <option value="en-AU:female">澳式女音</option>
         </select>
         <select id="rateSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
           <option value="1.27">1.27x</option>
@@ -102,7 +106,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.09（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.11（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -132,29 +136,57 @@
       }
     }
 
-    const ACCENT_POOL = ['en-US', 'en-GB', 'en-AU', 'en-US', 'en-GB', 'en-CA', 'en-AU', 'en-US'];
+    const ACCENT_POOL = ['en-US', 'en-GB', 'en-CA', 'en-AU'];
+    const PAIRED_ACCENT = {
+      'en-US': 'en-CA',
+      'en-CA': 'en-US',
+      'en-GB': 'en-AU',
+      'en-AU': 'en-GB',
+    };
+    function parseSelectedVoice() {
+      if (!currentAccent || currentAccent === 'auto') return { accent: null, gender: null };
+      const parts = currentAccent.split(':');
+      return { accent: parts[0] || 'en-US', gender: parts[1] || null };
+    }
     function getQuestionAccent(seed, offset = 0) {
-      if (currentAccent !== 'auto') return currentAccent;
+      const sel = parseSelectedVoice();
+      if (sel.accent) return sel.accent;
       const n = Math.abs(parseInt(seed, 10) || 0) + offset;
       return ACCENT_POOL[n % ACCENT_POOL.length];
     }
+    function getPairedAccent(baseAccent) {
+      const sel = parseSelectedVoice();
+      if (sel.accent) return sel.accent;
+      return PAIRED_ACCENT[baseAccent] || baseAccent;
+    }
+    function getEffectiveGender(defaultGender = 'female') {
+      const sel = parseSelectedVoice();
+      return sel.gender || defaultGender;
+    }
 
-    const MALE_HINTS = ['male', 'guy', 'ryan', 'christopher', 'eric', 'thomas', 'william', 'liam', 'oliver', 'daniel', 'arthur', 'gordon', 'james', 'aaron', 'david', 'mark', 'george', 'alex', 'fred', 'sean'];
-    const FEMALE_HINTS = ['female', 'aria', 'jenny', 'ava', 'michelle', 'sonia', 'libby', 'maisie', 'natasha', 'annette', 'clara', 'samantha', 'karen', 'victoria', 'kate', 'moira', 'tessa', 'serena', 'susan', 'hazel', 'zira', 'nicky'];
-    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'trinoids', 'whisper', 'zarvox'];
+    const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|aaron|evan|nathan|tom|david|mark|george|alex|sean)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
+    const FEMALE_RE = /\b(?:female|woman|aria|jenny|ava|allison|michelle|sonia|libby|maisie|natasha|annette|clara|samantha|karen|victoria|kate|moira|tessa|serena|susan|hazel|zira|nicky|fiona)\b|en-us-x-(?:sfg|tpf|iog|iob)|en-gb-x-(?:gba|gbb|gbc)|en-au-x-(?:aua|auc)|en-ca-x-(?:caa|cab)/i;
+    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'eddy', 'flo', 'good news', 'grandma', 'grandpa', 'hysterical', 'jester', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'reed', 'rocko', 'sandy', 'shelley', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
 
     function scoreVoice(v, gender = 'female') {
       const name = (v.name || '').toLowerCase();
+      const uri = (v.voiceURI || '').toLowerCase();
+      const hay = `${name} ${uri}`;
       let s = 0;
       if (/online|natural|neural|wavenet|studio/.test(name)) s += 120;
       else if (name.includes('google')) s += 90;
       else if (/enhanced|premium/.test(name)) s += 75;
       else if (!v.localService) s += 45;
-      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 140;
-      const targetHints = gender === 'male' ? MALE_HINTS : FEMALE_HINTS;
-      const oppHints = gender === 'male' ? FEMALE_HINTS : MALE_HINTS;
-      if (targetHints.some(h => name.includes(h))) s += 45;
-      else if (oppHints.some(h => name.includes(h))) s -= 45;
+      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 160;
+      const isMale = MALE_RE.test(hay);
+      const isFemale = FEMALE_RE.test(hay);
+      if (gender === 'male') {
+        if (isMale && !isFemale) s += 55;
+        else if (isFemale && !isMale) s -= 45;
+      } else {
+        if (isFemale && !isMale) s += 55;
+        else if (isMale && !isFemale) s -= 45;
+      }
       return s;
     }
 
@@ -189,13 +221,14 @@
       'en-US': '美式',
       'en-GB': '英式',
       'en-CA': '加拿大',
-      'en-AU': '澳洲',
+      'en-AU': '澳式',
     };
     function getVoiceLabel(accent, gender = 'female') {
-      const resolved = resolveVoice(accent, gender);
+      const effGender = getEffectiveGender(gender);
+      const resolved = resolveVoice(accent, effGender);
       const a = ACCENT_ZH[resolved.actualAccent] || '美式';
-      const g = gender === 'male' ? '男音' : '女音';
-      return `${a} ${g}`;
+      const g = effGender === 'male' ? '男音' : '女音';
+      return `${a}${g}`;
     }
 
     let speechTimer = null;
@@ -266,8 +299,10 @@
           return;
         }
         const seg = segments[idx++];
-        const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
-        const resolved = resolveVoice(targetAccent, seg.gender || 'female');
+        const selVoice = parseSelectedVoice();
+        const targetAccent = selVoice.accent || seg.accent || 'en-US';
+        const targetGender = selVoice.gender || seg.gender || 'female';
+        const resolved = resolveVoice(targetAccent, targetGender);
         const rateSel = document.getElementById('rateSelect');
         if (rateSel) currentRate = Number(rateSel.value) || 1.0;
         const effRate = Number(currentRate) || 1.0;
@@ -559,8 +594,9 @@
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
           const p2Accent = getQuestionAccent(q.id);
+          const p2OptAccent = getPairedAccent(p2Accent);
           const p2QVoice = getVoiceLabel(p2Accent, 'female');
-          const p2AVoice = getVoiceLabel(p2Accent, 'male');
+          const p2AVoice = getVoiceLabel(p2OptAccent, 'male');
           card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>`;
           const getP2Segs = () => {
             const segs = [
@@ -568,8 +604,8 @@
               { text: q.promptEn, gender: 'female', accent: p2Accent, pauseAfter: 900 },
             ];
             q.options.forEach(o => {
-              segs.push({ text: o.label, gender: 'male', accent: p2Accent, pauseAfter: 550 });
-              segs.push({ text: o.en, gender: 'male', accent: p2Accent, pauseAfter: 900 });
+              segs.push({ text: o.label, gender: 'male', accent: p2OptAccent, pauseAfter: 550 });
+              segs.push({ text: o.en, gender: 'male', accent: p2OptAccent, pauseAfter: 900 });
             });
             return segs;
           };
@@ -602,7 +638,7 @@
           }
           const p2Sa = renderStemAnalysisBox(q);
           if (p2Sa) card.appendChild(p2Sa);
-          card.appendChild(renderOptionButtons(q, true, 'male', p2Accent));
+          card.appendChild(renderOptionButtons(q, true, 'male', p2OptAccent));
           sec.appendChild(card);
         });
         container.appendChild(sec);
@@ -617,7 +653,9 @@
           block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
           const allAns = conv.questions.every(q => answers[q.id]);
           const p3BaseId = conv.questions[0] ? conv.questions[0].id : 1;
-          const spkAccent = (spk, g) => getQuestionAccent(p3BaseId, g === 'male' ? 1 : 0);
+          const p3BaseAccent = getQuestionAccent(p3BaseId);
+          const p3SpeakerOrder = [...new Set(conv.lines.map(l => l.speaker))];
+          const spkAccent = (spk, g) => (p3SpeakerOrder.indexOf(spk) % 2 === 1 ? getPairedAccent(p3BaseAccent) : p3BaseAccent);
           const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}`))].join(' · ');
           block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2">${conv.lines.map((l,i)=>`<div class="flex items-start justify-between gap-2"><div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p3-line="${i}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p3-line-repeat="${i}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}</div>` : ''}${allAns && conv.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 對話重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${conv.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${conv.analysis.grammar}</div></div>` : ''}`;
           block.querySelectorAll('[data-p3-line]').forEach(lb => {
