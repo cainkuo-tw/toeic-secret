@@ -102,7 +102,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.05（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.08（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -413,6 +413,14 @@
       return box;
     }
 
+    function renderStemAnalysisBox(q) {
+      if (!answers[q.id] || !q.stemAnalysis) return null;
+      const box = document.createElement('div');
+      box.className = 'mt-1.5 mb-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-700 space-y-0.5 leading-relaxed';
+      box.innerHTML = `<div><strong class="text-indigo-700">📘 題目單字/片語：</strong>${q.stemAnalysis.vocab}</div><div><strong class="text-emerald-700">📐 題目文法解析：</strong>${q.stemAnalysis.grammar}</div>`;
+      return box;
+    }
+
     function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female', voiceAccent = null) {
       const userAns = answers[q.id];
       const isAnswered = Boolean(userAns);
@@ -479,7 +487,7 @@
           ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
           ${!q.promptEn && q.q && q.q.includes('_______') ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>完整句：${q.q.replace('_______', (q.options.find(o=>o.label===q.answer)||{}).en || '')}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀完整句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
           <div>💡 解析：${q.tip}</div>
-          ${q.stemAnalysis ? `<div class="mt-2 pt-2 border-t border-slate-200/80 space-y-0.5 text-[11px] text-slate-700"><div><strong class="text-indigo-700">📘 題目單字/片語：</strong>${q.stemAnalysis.vocab}</div><div><strong class="text-emerald-700">📐 題目文法解析：</strong>${q.stemAnalysis.grammar}</div></div>` : ''}
+
         `;
         const p2Btn = fb.querySelector('.play-p2-prompt');
         if (p2Btn) {
@@ -590,6 +598,8 @@
             if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
             speakSequence(getP2Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
           });
+          const p2Sa = renderStemAnalysisBox(q);
+          if (p2Sa) card.appendChild(p2Sa);
           card.appendChild(renderOptionButtons(q, true, 'male', p2Accent));
           sec.appendChild(card);
         });
@@ -651,6 +661,8 @@
             qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
             qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
             qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
             qBox.appendChild(renderOptionButtons(q, false));
             block.appendChild(qBox);
           });
@@ -715,6 +727,8 @@
             qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
             qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
             qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
             qBox.appendChild(renderOptionButtons(q, false));
             block.appendChild(qBox);
           });
@@ -732,6 +746,8 @@
           card.id = `q_${q.id}`;
           card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
           card.innerHTML = `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-block mb-2">Q${q.id} · Part 5</span><p class="text-sm font-bold text-slate-900">${q.q}</p>`;
+          const p5Sa = renderStemAnalysisBox(q);
+          if (p5Sa) card.appendChild(p5Sa);
           card.appendChild(renderOptionButtons(q, false));
           sec.appendChild(card);
         });
@@ -796,6 +812,8 @@
             qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-emerald-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
             if (key === 'p7') qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
             qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
             qBox.appendChild(renderOptionButtons(q, false));
             block.appendChild(qBox);
           });
