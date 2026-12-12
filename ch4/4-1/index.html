@@ -214,10 +214,16 @@
               </h2>
               <p id="frontPhonetic" class="text-sm sm:text-base text-slate-500 font-mono mb-5">KK [ˋɔrdɚ ˋnʌmbɚ]</p>
 
-              <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
-                <span>🔊</span>
-                <span>播放單字語音</span>
-              </button>
+              <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+                <button id="btnSpeakFront" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                  <span>🔊</span>
+                  <span>播放單字語音</span>
+                </button>
+                <button id="btnRepeatFront" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 font-semibold text-sm shadow-sm transition">
+                  <span>🔁</span>
+                  <span>重複</span>
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between text-xs text-slate-400 pt-3 border-t border-slate-100">
@@ -235,6 +241,9 @@
                     <h3 id="backTerm" class="text-xl sm:text-2xl font-bold text-white">order number</h3>
                     <button id="btnSpeakBackTerm" type="button" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white transition">
                       🔊 發音
+                    </button>
+                    <button id="btnRepeatBackTerm" type="button" title="重複播放（再按一次停止）" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-xs font-semibold text-indigo-300 hover:text-white border border-slate-700 transition">
+                      🔁
                     </button>
                   </div>
                   <p id="backMeaning" class="text-lg sm:text-xl font-bold text-amber-400 mt-1">訂單編號</p>
@@ -254,6 +263,9 @@
                     <button id="btnSpeakExample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
                       <span>🔊</span>
                       <span>朗讀例句</span>
+                    </button>
+                    <button id="btnRepeatExample" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-700 hover:bg-indigo-500 text-indigo-200 hover:text-white text-xs font-semibold transition">
+                      <span>🔁</span>
                     </button>
                   </div>
                 </div>
@@ -346,10 +358,16 @@
         <!-- Active Question Body -->
         <div id="quizBody">
           <div id="quizAudioPrompt" class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
-            <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
-              <span>🔊</span>
-              <span>播放題目語音</span>
-            </button>
+            <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+              <button id="btnQuizPlay" type="button" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md transition">
+                <span>🔊</span>
+                <span>播放題目語音</span>
+              </button>
+              <button id="btnQuizRepeat" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 font-bold text-base shadow-md transition">
+                <span>🔁</span>
+                <span>重複</span>
+              </button>
+            </div>
             <div class="mt-3">
               <button id="btnQuizToggleHint" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline">
                 顯示 / 隱藏英文原文提示
@@ -361,10 +379,15 @@
             <p id="quizMcqMeta" class="text-xs font-semibold text-indigo-600 mb-2"></p>
             <h3 id="quizMcqTerm" class="text-2xl sm:text-3xl font-extrabold text-slate-900 break-words"></h3>
             <div class="mt-3">
-              <button id="btnQuizMcqSpeak" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition">
-                <span>🔊</span>
-                <span>朗讀單字</span>
-              </button>
+              <div class="inline-flex items-center justify-center gap-1.5">
+                <button id="btnQuizMcqSpeak" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition">
+                  <span>🔊</span>
+                  <span>朗讀單字</span>
+                </button>
+                <button id="btnQuizMcqRepeat" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-semibold text-slate-700 transition">
+                  <span>🔁</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -501,9 +524,14 @@
           <input id="chkAutoPlay" type="checkbox" class="rounded text-indigo-600" checked />
           <span>切換單字卡時自動朗讀英文</span>
         </label>
-        <button id="btnTestVoice" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
-          🔊 試聽目前語音
-        </button>
+        <div class="inline-flex items-center gap-1.5">
+          <button id="btnTestVoice" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            🔊 試聽目前語音
+          </button>
+          <button id="btnTestVoiceRepeat" type="button" title="重複試聽（再按一次停止）" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">
+            🔁 重複
+          </button>
+        </div>
       </div>
 
       <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
@@ -1643,6 +1671,7 @@
       quizMcqMeta: document.getElementById('quizMcqMeta'),
       quizMcqTerm: document.getElementById('quizMcqTerm'),
       btnQuizMcqSpeak: document.getElementById('btnQuizMcqSpeak'),
+      btnQuizMcqRepeat: document.getElementById('btnQuizMcqRepeat'),
       viewFlashcard: document.getElementById('viewFlashcard'),
       viewList: document.getElementById('viewList'),
       viewQuiz: document.getElementById('viewQuiz'),
@@ -1689,6 +1718,7 @@
       frontPhonetic: document.getElementById('frontPhonetic'),
       frontPageRef: document.getElementById('frontPageRef'),
       btnSpeakFront: document.getElementById('btnSpeakFront'),
+      btnRepeatFront: document.getElementById('btnRepeatFront'),
       backTerm: document.getElementById('backTerm'),
       backMeaning: document.getElementById('backMeaning'),
       backPos: document.getElementById('backPos'),
@@ -1701,7 +1731,9 @@
       backSynonymsWrap: document.getElementById('backSynonymsWrap'),
       backTip: document.getElementById('backTip'),
       btnSpeakBackTerm: document.getElementById('btnSpeakBackTerm'),
+      btnRepeatBackTerm: document.getElementById('btnRepeatBackTerm'),
       btnSpeakExample: document.getElementById('btnSpeakExample'),
+      btnRepeatExample: document.getElementById('btnRepeatExample'),
       btnToggleExampleAnalysis: document.getElementById('btnToggleExampleAnalysis'),
       backExampleAnalysis: document.getElementById('backExampleAnalysis'),
       btnPrev: document.getElementById('btnPrev'),
@@ -1725,6 +1757,7 @@
       btnQuizRetryUnanswered: document.getElementById('btnQuizRetryUnanswered'),
       btnQuizRetryAll: document.getElementById('btnQuizRetryAll'),
       btnQuizPlay: document.getElementById('btnQuizPlay'),
+      btnQuizRepeat: document.getElementById('btnQuizRepeat'),
       btnQuizToggleHint: document.getElementById('btnQuizToggleHint'),
       quizHintText: document.getElementById('quizHintText'),
       quizOptions: document.getElementById('quizOptions'),
@@ -1745,6 +1778,7 @@
       selectRate: document.getElementById('selectRate'),
       chkAutoPlay: document.getElementById('chkAutoPlay'),
       btnTestVoice: document.getElementById('btnTestVoice'),
+      btnTestVoiceRepeat: document.getElementById('btnTestVoiceRepeat'),
       voiceStatusText: document.getElementById('voiceStatusText'),
       voiceInventorySummary: document.getElementById('voiceInventorySummary'),
       toolsModal: document.getElementById('toolsModal'),
@@ -2051,6 +2085,88 @@
       return String(text || '').replace(/\.\.\./g, '').replace(/\s+/g, ' ').trim();
     }
 
+    let singleRepeatRunId = 0;
+    let singleRepeatTimer = null;
+    let activeRepeatBtn = null;
+    let activeRepeatRestore = null;
+
+    function stopSingleRepeat() {
+      singleRepeatRunId += 1;
+      if (singleRepeatTimer) { clearTimeout(singleRepeatTimer); singleRepeatTimer = null; }
+      if (activeRepeatRestore) {
+        const fn = activeRepeatRestore;
+        activeRepeatRestore = null;
+        fn();
+      }
+      activeRepeatBtn = null;
+      if (hasSpeech && !state.loopActive) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function toggleRepeatText(text, triggerBtn, pauseMs = 1300) {
+      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      if (activeRepeatBtn && activeRepeatBtn === triggerBtn) {
+        stopSingleRepeat();
+        return;
+      }
+      if (state.loopActive) stopLoopPlay(true);
+      const wasSpeaking = Boolean(window.speechSynthesis.speaking || singleRepeatTimer);
+      stopSingleRepeat();
+      if (voices.length === 0) loadVoices();
+      const cleaned = cleanSpeechText(text);
+      if (!cleaned) return;
+
+      const runId = singleRepeatRunId;
+      if (triggerBtn) {
+        activeRepeatBtn = triggerBtn;
+        const origHtml = triggerBtn.innerHTML;
+        const origClass = triggerBtn.className;
+        const origW = triggerBtn.getBoundingClientRect().width;
+        if (origW > 0) {
+          triggerBtn.style.width = `${origW}px`;
+          triggerBtn.style.justifyContent = 'center';
+        }
+        activeRepeatRestore = () => {
+          triggerBtn.innerHTML = origHtml;
+          triggerBtn.className = origClass;
+          triggerBtn.style.width = '';
+          triggerBtn.style.justifyContent = '';
+          triggerBtn.classList.remove('speaking-active');
+        };
+        triggerBtn.classList.add('!bg-rose-600', '!text-white', '!border-rose-600', 'speaking-active');
+        triggerBtn.innerHTML = (origW > 0 && origW < 52) ? '<span>⏹️</span>' : '<span>⏹️</span><span>停止</span>';
+      }
+
+      function playOnce() {
+        singleRepeatTimer = null;
+        if (runId !== singleRepeatRunId) return;
+        const effRate = parseFloat(state.rate) || 1.0;
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = state.accent;
+        utter.rate = effRate;
+        const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
+        if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
+        if (!exactGender) utter.pitch = state.gender === 'male' ? 0.85 : 1.08;
+        utter.onend = () => {
+          if (runId !== singleRepeatRunId) return;
+          const wait = Math.round(pauseMs / effRate);
+          singleRepeatTimer = setTimeout(playOnce, wait);
+        };
+        utter.onerror = () => {
+          if (runId === singleRepeatRunId) stopSingleRepeat();
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      if (wasSpeaking) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        singleRepeatTimer = setTimeout(playOnce, 40);
+      } else {
+        playOnce();
+      }
+    }
+
     function speakText(text, triggerBtn) {
       if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
       if (voices.length === 0) loadVoices();
@@ -2058,6 +2174,7 @@
       if (!cleaned) return;
 
       if (state.loopActive) stopLoopPlay(true);
+      stopSingleRepeat();
       try { window.speechSynthesis.cancel(); } catch (e) {}
       document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
 
@@ -2325,20 +2442,40 @@
       el.backSynonymsSupWrap.classList.toggle('hidden', supSyns.length === 0);
 
       pdfSyns.forEach(syn => {
+        const grp = document.createElement('span');
+        grp.className = 'inline-flex items-center gap-1';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-emerald-500/40 text-xs font-medium text-emerald-300 hover:text-white transition';
         btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
         btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
-        el.backSynonymsPdf.appendChild(btn);
+        const rep = document.createElement('button');
+        rep.type = 'button';
+        rep.title = '重複播放（再按一次停止）';
+        rep.className = 'inline-flex items-center px-2 py-1 rounded-full bg-slate-800 hover:bg-emerald-600 border border-emerald-500/40 text-xs font-medium text-emerald-300 hover:text-white transition';
+        rep.textContent = '🔁';
+        rep.addEventListener('click', (e) => { e.stopPropagation(); toggleRepeatText(syn.en, rep, 1200); });
+        grp.appendChild(btn);
+        grp.appendChild(rep);
+        el.backSynonymsPdf.appendChild(grp);
       });
       supSyns.forEach(syn => {
+        const grp = document.createElement('span');
+        grp.className = 'inline-flex items-center gap-1';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-sky-600 border border-slate-600 text-xs font-medium text-sky-300 hover:text-white transition';
         btn.innerHTML = `<span>🔊</span><span>${syn.en}</span><span class="text-slate-300 text-[11px]">(${syn.zh})</span>`;
         btn.addEventListener('click', (e) => { e.stopPropagation(); speakText(syn.en, btn); });
-        el.backSynonymsSup.appendChild(btn);
+        const rep = document.createElement('button');
+        rep.type = 'button';
+        rep.title = '重複播放（再按一次停止）';
+        rep.className = 'inline-flex items-center px-2 py-1 rounded-full bg-slate-800 hover:bg-sky-600 border border-slate-600 text-xs font-medium text-sky-300 hover:text-white transition';
+        rep.textContent = '🔁';
+        rep.addEventListener('click', (e) => { e.stopPropagation(); toggleRepeatText(syn.en, rep, 1200); });
+        grp.appendChild(btn);
+        grp.appendChild(rep);
+        el.backSynonymsSup.appendChild(grp);
       });
     }
 
@@ -2365,9 +2502,14 @@
             </div>
             <div class="flex items-center justify-between gap-2 mt-2">
               <h3 class="text-base font-bold text-slate-900">${card.term}</h3>
-              <button type="button" data-action="speak-term" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-                🔊 單字
-              </button>
+              <span class="shrink-0 inline-flex items-center gap-1">
+                <button type="button" data-action="speak-term" class="shrink-0 px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                  🔊 單字
+                </button>
+                <button type="button" data-action="repeat-term" title="重複播放（再按一次停止）" class="shrink-0 px-2 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-semibold transition">
+                  🔁
+                </button>
+              </span>
             </div>
             <p class="text-xs text-slate-500 font-mono">${card.phonetic}</p>
             <p class="text-sm font-bold text-amber-700 mt-1">${card.meaning}</p>
@@ -2385,6 +2527,9 @@
                 <button type="button" data-action="speak-example" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
                   🔊 例句
                 </button>
+                <button type="button" data-action="repeat-example" title="重複播放（再按一次停止）" class="px-2 py-0.5 rounded-full bg-slate-200 hover:bg-indigo-600 hover:text-white text-slate-700 text-[11px] font-semibold transition">
+                  🔁
+                </button>
               </div>
             </div>
             <p class="text-xs text-slate-800 leading-relaxed">${card.exampleEn}</p>
@@ -2395,12 +2540,12 @@
             ${(card.synonyms || []).some(s => s.fromPdf) ? `
               <div class="flex flex-wrap items-center gap-1">
                 <span class="text-[10px] font-bold text-emerald-700 mr-0.5">📘 多益解密：</span>
-                ${(card.synonyms || []).map((s, idx) => s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+                ${(card.synonyms || []).map((s, idx) => s.fromPdf ? `<span class="inline-flex items-center gap-0.5"><button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button><button type="button" data-action="repeat-syn" data-syn-idx="${idx}" title="重複播放（再按一次停止）" class="inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 transition">🔁</button></span>` : '').join('')}
               </div>` : ''}
             ${(card.synonyms || []).some(s => !s.fromPdf) ? `
               <div class="flex flex-wrap items-center gap-1">
                 <span class="text-[10px] font-bold text-sky-700 mr-0.5">💡 補充：</span>
-                ${(card.synonyms || []).map((s, idx) => !s.fromPdf ? `<button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button>` : '').join('')}
+                ${(card.synonyms || []).map((s, idx) => !s.fromPdf ? `<span class="inline-flex items-center gap-0.5"><button type="button" data-action="speak-syn" data-syn-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-200 transition"><span>🔊</span><span>${s.en}</span><span class="opacity-75">(${s.zh})</span></button><button type="button" data-action="repeat-syn" data-syn-idx="${idx}" title="重複播放（再按一次停止）" class="inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-800 hover:text-white border border-sky-200 transition">🔁</button></span>` : '').join('')}
               </div>` : ''}
           </div>
         `;
@@ -2415,7 +2560,12 @@
           startLearningIfNew(card.id);
           speakText(card.term, e.currentTarget);
         });
+        div.querySelector('[data-action="repeat-term"]').addEventListener('click', (e) => {
+          startLearningIfNew(card.id);
+          toggleRepeatText(card.term, e.currentTarget, 1200);
+        });
         div.querySelector('[data-action="speak-example"]').addEventListener('click', (e) => speakText(card.exampleEn, e.currentTarget));
+        div.querySelector('[data-action="repeat-example"]').addEventListener('click', (e) => toggleRepeatText(card.exampleEn, e.currentTarget, 1700));
         const exBox = div.querySelector('[data-role="ex-analysis-box"]');
         const exBtn = div.querySelector('[data-action="toggle-ex-analysis"]');
         if (exBtn && exBox) {
@@ -2428,6 +2578,12 @@
           btn.addEventListener('click', (e) => {
             const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
             if (syn) speakText(syn.en, e.currentTarget);
+          });
+        });
+        div.querySelectorAll('[data-action="repeat-syn"]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const syn = (card.synonyms || [])[Number(btn.dataset.synIdx)];
+            if (syn) toggleRepeatText(syn.en, e.currentTarget, 1200);
           });
         });
         div.querySelector('[data-action="advance-srs"]').addEventListener('click', () => {
@@ -2556,12 +2712,22 @@
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-rose-200 text-xs';
           row.innerHTML = `<div><strong class="text-slate-900">${item.term}</strong> <span class="text-slate-500">${item.meaning}</span></div>`;
+          const btns = document.createElement('span');
+          btns.className = 'inline-flex items-center gap-1 shrink-0';
           const spk = document.createElement('button');
           spk.type = 'button';
-          spk.className = 'px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold shrink-0';
+          spk.className = 'px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold';
           spk.textContent = '🔊';
           spk.addEventListener('click', () => speakText(item.term, spk));
-          row.appendChild(spk);
+          const rpt = document.createElement('button');
+          rpt.type = 'button';
+          rpt.title = '重複播放（再按一次停止）';
+          rpt.className = 'px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold';
+          rpt.textContent = '🔁';
+          rpt.addEventListener('click', () => toggleRepeatText(item.term, rpt, 1200));
+          btns.appendChild(spk);
+          btns.appendChild(rpt);
+          row.appendChild(btns);
           el.quizWrongList.appendChild(row);
         });
       } else {
@@ -2652,18 +2818,26 @@
       el.quizFeedback.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <p class="font-bold">${statusMsg}</p>
-          <button id="btnQuizSpeakExample" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
-            <span>🔊</span><span>朗讀例句</span>
-          </button>
+          <span class="inline-flex items-center gap-1">
+            <button id="btnQuizSpeakExample" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
+              <span>🔊</span><span>朗讀例句</span>
+            </button>
+            <button id="btnQuizRepeatExample" type="button" title="重複播放（再按一次停止）" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/90 hover:bg-indigo-600 hover:text-white border border-current/20 text-xs font-bold shadow-sm transition">
+              <span>🔁</span>
+            </button>
+          </span>
         </div>
         <p class="text-xs opacity-95"><strong>${cur.term}</strong> ${sourceNote} — ${cur.exampleEn}</p>
         <p class="text-xs opacity-75 mt-0.5">${cur.exampleZh}</p>
       `;
       const btnEx = document.getElementById('btnQuizSpeakExample');
       if (btnEx) btnEx.addEventListener('click', () => speakText(cur.exampleEn, btnEx));
+      const btnExRep = document.getElementById('btnQuizRepeatExample');
+      if (btnExRep) btnExRep.addEventListener('click', () => toggleRepeatText(cur.exampleEn, btnExRep, 1700));
     }
 
     function setMode(mode) {
+      stopSingleRepeat();
       const prevMode = state.mode;
       state.mode = mode;
       if (mode === 'quiz' || mode === 'mcq') {
@@ -2797,6 +2971,7 @@
     el.btnModeList.addEventListener('click', () => setMode('list'));
     el.btnModeQuiz.addEventListener('click', () => setMode('quiz'));
     el.btnQuizMcqSpeak.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizMcqSpeak); });
+    el.btnQuizMcqRepeat.addEventListener('click', () => { if (state.quiz.current) toggleRepeatText(state.quiz.current.term, el.btnQuizMcqRepeat, 1200); });
 
     // Modals open/close
     el.btnOpenLoopModal.addEventListener('click', () => el.loopModal.classList.remove('hidden'));
@@ -2831,6 +3006,10 @@
     el.btnTestVoice.addEventListener('click', () => {
       const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
       speakText(sample, el.btnTestVoice);
+    });
+    el.btnTestVoiceRepeat.addEventListener('click', () => {
+      const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
+      toggleRepeatText(sample, el.btnTestVoiceRepeat, 1400);
     });
 
     // Global Live Search Dropdown (searches all 50 cards regardless of active filter)
@@ -2974,8 +3153,15 @@
       const card = state.filtered[state.index];
       if (card) { startLearningIfNew(card.id); renderFlashcard(); speakText(card.term, el.btnSpeakFront); }
     });
+    el.btnRepeatFront.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = state.filtered[state.index];
+      if (card) { startLearningIfNew(card.id); toggleRepeatText(card.term, el.btnRepeatFront, 1200); }
+    });
     el.btnSpeakBackTerm.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].term, el.btnSpeakBackTerm); });
+    el.btnRepeatBackTerm.addEventListener('click', (e) => { e.stopPropagation(); toggleRepeatText(state.filtered[state.index].term, el.btnRepeatBackTerm, 1200); });
     el.btnSpeakExample.addEventListener('click', (e) => { e.stopPropagation(); speakText(state.filtered[state.index].exampleEn, el.btnSpeakExample); });
+    el.btnRepeatExample.addEventListener('click', (e) => { e.stopPropagation(); toggleRepeatText(state.filtered[state.index].exampleEn, el.btnRepeatExample, 1700); });
     if (el.btnToggleExampleAnalysis) {
       el.btnToggleExampleAnalysis.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3060,6 +3246,7 @@
 
     // Quiz
     el.btnQuizPlay.addEventListener('click', () => { if (state.quiz.current) speakText(state.quiz.current.term, el.btnQuizPlay); });
+    el.btnQuizRepeat.addEventListener('click', () => { if (state.quiz.current) toggleRepeatText(state.quiz.current.term, el.btnQuizRepeat, 1300); });
     el.btnQuizToggleHint.addEventListener('click', () => { state.quiz.showHint = !state.quiz.showHint; el.quizHintText.classList.toggle('hidden', !state.quiz.showHint); });
     el.btnQuizNext.addEventListener('click', () => { state.quiz.pos += 1; setupQuizQuestion(); });
     el.btnQuizScopeUnanswered.addEventListener('click', () => startQuizSession('unanswered'));

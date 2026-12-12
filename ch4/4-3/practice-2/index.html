@@ -214,15 +214,18 @@
       if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
     }
 
-    function speakSequence(segments, btn) {
+    function speakSequence(segments, btn, opts = {}) {
       if (!('speechSynthesis' in window)) return;
       const wasSpeaking = Boolean(window.speechSynthesis.speaking || speechTimer);
+      const isLoop = Boolean(opts && opts.loop);
+      const loopPauseMs = (opts && opts.loopPauseMs) || (segments.length > 1 ? 1800 : 1300);
       stopSpeech();
       const runId = speechRunId;
       let idx = 0;
       if (btn) {
         activeSpeakBtn = btn;
         const origHtml = btn.innerHTML;
+        const origClass = btn.className;
         const origW = btn.getBoundingClientRect().width;
         if (origW > 0) {
           btn.style.width = `${origW}px`;
@@ -231,10 +234,16 @@
         activeSpeakRestore = () => {
           activeSpeakBtn = null;
           btn.innerHTML = origHtml;
+          btn.className = origClass;
           btn.style.width = '';
           btn.style.justifyContent = '';
         };
-        btn.innerHTML = '<span>⏹️</span><span>停止</span>';
+        if (isLoop) {
+          btn.classList.add('!bg-rose-600', '!text-white', '!border-rose-600');
+          btn.innerHTML = (origW > 0 && origW < 52) ? '<span>⏹️</span>' : '<span>⏹️</span><span>停止</span>';
+        } else {
+          btn.innerHTML = (origW > 0 && origW < 52) ? '<span>⏹️</span>' : '<span>⏹️</span><span>停止</span>';
+        }
       }
       function finish() {
         activeSpeakBtn = null;
@@ -243,7 +252,18 @@
       function next() {
         speechTimer = null;
         if (runId !== speechRunId) return;
-        if (idx >= segments.length) { finish(); return; }
+        if (idx >= segments.length) {
+          if (isLoop) {
+            const rateSel = document.getElementById('rateSelect');
+            if (rateSel) currentRate = Number(rateSel.value) || 1.0;
+            const effRate = Number(currentRate) || 1.0;
+            const wait = Math.round(loopPauseMs / effRate);
+            speechTimer = setTimeout(() => { idx = 0; next(); }, wait);
+            return;
+          }
+          finish();
+          return;
+        }
         const seg = segments[idx++];
         const targetAccent = seg.accent || (currentAccent === 'auto' ? 'en-US' : currentAccent);
         const resolved = resolveVoice(targetAccent, seg.gender || 'female');
@@ -259,6 +279,9 @@
           const wait = seg.pauseAfter ? Math.round(seg.pauseAfter / effRate) : 0;
           if (wait > 0 && idx < segments.length) {
             speechTimer = setTimeout(next, wait);
+          } else if (idx >= segments.length && isLoop) {
+            const lWait = Math.round(loopPauseMs / effRate);
+            speechTimer = setTimeout(() => { idx = 0; next(); }, lWait);
           } else {
             if (wasSpeaking) { speechTimer = setTimeout(next, 40); } else { next(); }
           }
@@ -266,7 +289,11 @@
         u.onerror = () => { if (runId === speechRunId) finish(); };
         window.speechSynthesis.speak(u);
       }
-      next();
+      if (wasSpeaking) {
+        speechTimer = setTimeout(next, 40);
+      } else {
+        next();
+      }
     }
 
     function saveAnswers() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {} }
@@ -353,17 +380,36 @@
       return String(text || '').replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text || '')];
     }
 
+    function createRepeatBtn(getSegs, cls = 'px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap', label = '🔁', loopPauseMs = null) {
+      const r = document.createElement('button');
+      r.type = 'button';
+      r.title = '重複播放（再按一次停止）';
+      r.className = `shrink-0 inline-flex items-center gap-1 ${cls}`;
+      r.innerHTML = label;
+      r.addEventListener('click', () => {
+        if (isSpeakingActive(r)) { stopSpeech(); return; }
+        const segs = getSegs();
+        if (segs && segs.length) speakSequence(segs, r, { loop: true, loopPauseMs });
+      });
+      return r;
+    }
+
     function createMiniSpeakBtn(text, gender = 'female', accent = null, label = '🔊 朗讀') {
+      const box = document.createElement('span');
+      box.className = 'shrink-0 inline-flex items-center gap-1';
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap';
       b.innerHTML = label;
       b.addEventListener('click', () => {
-        if (isSpeakingActive(b)) { stopSpeech(); renderQuestions(); return; }
+        if (isSpeakingActive(b)) { stopSpeech(); return; }
         const acc = accent || getQuestionAccent(1);
         speakSequence([{ text, gender, accent: acc }], b);
       });
-      return b;
+      const rb = createRepeatBtn(() => [{ text, gender, accent: accent || getQuestionAccent(1) }]);
+      box.appendChild(b);
+      box.appendChild(rb);
+      return box;
     }
 
     function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female', voiceAccent = null) {
@@ -398,17 +444,25 @@
           left.className = 'flex items-start gap-2.5 min-w-0';
           left.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}`;
 
+          const optBtns = document.createElement('span');
+          optBtns.className = 'shrink-0 inline-flex items-center gap-1';
           const playOpt = document.createElement('button');
           playOpt.type = 'button';
           playOpt.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap';
           playOpt.innerHTML = `<span>🔊</span><span>${vLabel}</span>`;
           playOpt.addEventListener('click', () => {
-            if (isSpeakingActive(playOpt)) { stopSpeech(); renderQuestions(); return; }
+            if (isSpeakingActive(playOpt)) { stopSpeech(); return; }
             speakSequence([{ text: opt.en, gender: voiceGender, accent: qAccent }], playOpt);
           });
+          const repeatOpt = createRepeatBtn(
+            () => [{ text: opt.en, gender: voiceGender, accent: qAccent }],
+            'px-2 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap'
+          );
+          optBtns.appendChild(playOpt);
+          optBtns.appendChild(repeatOpt);
 
           row.appendChild(left);
-          row.appendChild(playOpt);
+          row.appendChild(optBtns);
           wrap.appendChild(row);
         }
       });
@@ -421,24 +475,39 @@
         fb.innerHTML = `
           <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
           ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
-          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button></div>` : ''}
-          ${!q.promptEn && q.q && q.q.includes('_______') ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>完整句：${q.q.replace('_______', (q.options.find(o=>o.label===q.answer)||{}).en || '')}</span><button type="button" class="play-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀完整句（${p2Label}）</button></div>` : ''}
+          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
+          ${!q.promptEn && q.q && q.q.includes('_______') ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>完整句：${q.q.replace('_______', (q.options.find(o=>o.label===q.answer)||{}).en || '')}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀完整句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
           <div>💡 解析：${q.tip}</div>
           ${q.stemAnalysis ? `<div class="mt-2 pt-2 border-t border-slate-200/80 space-y-0.5 text-[11px] text-slate-700"><div><strong class="text-indigo-700">📘 題目單字/片語：</strong>${q.stemAnalysis.vocab}</div><div><strong class="text-emerald-700">📐 題目文法解析：</strong>${q.stemAnalysis.grammar}</div></div>` : ''}
         `;
         const p2Btn = fb.querySelector('.play-p2-prompt');
         if (p2Btn) {
           p2Btn.addEventListener('click', () => {
-            if (isSpeakingActive(p2Btn)) { stopSpeech(); renderQuestions(); return; }
+            if (isSpeakingActive(p2Btn)) { stopSpeech(); return; }
             speakSequence([{ text: q.promptEn, gender: 'female', accent: qAccent }], p2Btn);
+          });
+        }
+        const p2RepBtn = fb.querySelector('.repeat-p2-prompt');
+        if (p2RepBtn) {
+          p2RepBtn.addEventListener('click', () => {
+            if (isSpeakingActive(p2RepBtn)) { stopSpeech(); return; }
+            speakSequence([{ text: q.promptEn, gender: 'female', accent: qAccent }], p2RepBtn, { loop: true });
           });
         }
         const p5Btn = fb.querySelector('.play-p5-full');
         if (p5Btn) {
           const fullSent = q.q.replace('_______', (q.options.find(o => o.label === q.answer) || {}).en || '');
           p5Btn.addEventListener('click', () => {
-            if (isSpeakingActive(p5Btn)) { stopSpeech(); renderQuestions(); return; }
+            if (isSpeakingActive(p5Btn)) { stopSpeech(); return; }
             speakSequence([{ text: fullSent, gender: 'female', accent: qAccent }], p5Btn);
+          });
+        }
+        const p5RepBtn = fb.querySelector('.repeat-p5-full');
+        if (p5RepBtn) {
+          const fullSent = q.q.replace('_______', (q.options.find(o => o.label === q.answer) || {}).en || '');
+          p5RepBtn.addEventListener('click', () => {
+            if (isSpeakingActive(p5RepBtn)) { stopSpeech(); return; }
+            speakSequence([{ text: fullSent, gender: 'female', accent: qAccent }], p5RepBtn, { loop: true });
           });
         }
         wrap.appendChild(fb);
@@ -462,16 +531,24 @@
           const mediaHtml = q.img ? `<img src="${q.img}" alt="TOEIC Part 1 Photo ${q.id}" class="w-full max-w-lg mx-auto rounded-xl border border-slate-300 shadow-sm aspect-[4/3] object-cover grayscale" loading="lazy" />` : (q.svg || '');
           const p1Accent = getQuestionAccent(q.id);
           const p1Voice = getVoiceLabel(p1Accent, 'female');
-          card.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><button type="button" class="play-p1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button></div><div class="mb-3">${mediaHtml}</div>`;
-          const btn = card.querySelector('.play-p1');
-          btn.addEventListener('click', () => {
-            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p1 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div><div class="mb-3">${mediaHtml}</div>`;
+          const getP1Segs = () => {
             const segs = [{ text: `Question ${q.id}.`, gender: 'female', accent: p1Accent, pauseAfter: 700 }];
             q.options.forEach(o => {
               segs.push({ text: `Option ${o.label}`, gender: 'female', accent: p1Accent, pauseAfter: 650 });
               segs.push({ text: o.en, gender: 'female', accent: p1Accent, pauseAfter: 900 });
             });
-            speakSequence(segs, btn);
+            return segs;
+          };
+          const btn = card.querySelector('.play-p1');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP1Segs(), btn);
+          });
+          const repBtn = card.querySelector('.repeat-p1');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP1Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
           });
           card.appendChild(renderOptionButtons(q, true, 'female', p1Accent));
           sec.appendChild(card);
@@ -490,10 +567,8 @@
           const p2Accent = getQuestionAccent(q.id);
           const p2QVoice = getVoiceLabel(p2Accent, 'female');
           const p2AVoice = getVoiceLabel(p2Accent, 'male');
-          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><button type="button" class="play-p2 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button></div>`;
-          const btn = card.querySelector('.play-p2');
-          btn.addEventListener('click', () => {
-            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>`;
+          const getP2Segs = () => {
             const segs = [
               { text: `Question ${q.id}.`, gender: 'female', accent: p2Accent, pauseAfter: 700 },
               { text: q.promptEn, gender: 'female', accent: p2Accent, pauseAfter: 900 },
@@ -502,7 +577,17 @@
               segs.push({ text: o.label, gender: 'male', accent: p2Accent, pauseAfter: 550 });
               segs.push({ text: o.en, gender: 'male', accent: p2Accent, pauseAfter: 900 });
             });
-            speakSequence(segs, btn);
+            return segs;
+          };
+          const btn = card.querySelector('.play-p2');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP2Segs(), btn);
+          });
+          const repBtn = card.querySelector('.repeat-p2');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP2Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
           });
           card.appendChild(renderOptionButtons(q, true, 'male', p2Accent));
           sec.appendChild(card);
@@ -521,26 +606,40 @@
           const p3BaseId = conv.questions[0] ? conv.questions[0].id : 1;
           const spkAccent = (spk, g) => getQuestionAccent(p3BaseId, g === 'male' ? 1 : 0);
           const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}`))].join(' · ');
-          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><button type="button" class="play-p3 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2">${conv.lines.map((l,i)=>`<div class="flex items-start justify-between gap-2"><div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div><button type="button" data-p3-line="${i}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button></div>`).join('')}</div>` : ''}${allAns && conv.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 對話重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${conv.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${conv.analysis.grammar}</div></div>` : ''}`;
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2">${conv.lines.map((l,i)=>`<div class="flex items-start justify-between gap-2"><div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p3-line="${i}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p3-line-repeat="${i}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}</div>` : ''}${allAns && conv.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 對話重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${conv.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${conv.analysis.grammar}</div></div>` : ''}`;
           block.querySelectorAll('[data-p3-line]').forEach(lb => {
             lb.addEventListener('click', () => {
-              if (isSpeakingActive(lb)) { stopSpeech(); renderQuestions(); return; }
+              if (isSpeakingActive(lb)) { stopSpeech(); return; }
               const line = conv.lines[Number(lb.dataset.p3Line)];
               if (line) speakSequence([{ text: line.text, gender: line.gender, accent: spkAccent(line.speaker, line.gender) }], lb);
             });
           });
-          const btn = block.querySelector('.play-p3');
-          btn.addEventListener('click', () => {
-            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+          block.querySelectorAll('[data-p3-line-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const line = conv.lines[Number(rb.dataset.p3LineRepeat)];
+              if (line) speakSequence([{ text: line.text, gender: line.gender, accent: spkAccent(line.speaker, line.gender) }], rb, { loop: true });
+            });
+          });
+          const getP3Segs = () => {
             const p3Ids = conv.questions.map(q => q.id);
             const p3Intro = p3Ids.length > 1
               ? `Questions ${p3Ids[0]} through ${p3Ids[p3Ids.length - 1]} refer to the following conversation.`
               : `Question ${p3Ids[0]} refers to the following conversation.`;
-            const p3Segs = [
+            return [
               { text: p3Intro, gender: 'female', accent: getQuestionAccent(p3BaseId), pauseAfter: 900 },
               ...conv.lines.map(l => ({ text: l.text, gender: l.gender, accent: spkAccent(l.speaker, l.gender), pauseAfter: 450 })),
             ];
-            speakSequence(p3Segs, btn);
+          };
+          const btn = block.querySelector('.play-p3');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP3Segs(), btn);
+          });
+          const repBtn = block.querySelector('.repeat-p3');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP3Segs(), repBtn, { loop: true, loopPauseMs: 2000 });
           });
           conv.questions.forEach(q => {
             const qBox = document.createElement('div');
@@ -570,26 +669,41 @@
           const p4BaseId = talk.questions[0] ? talk.questions[0].id : 1;
           const p4Accent = getQuestionAccent(p4BaseId);
           const p4Voice = getVoiceLabel(p4Accent, talk.gender);
-          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><button type="button" class="play-p4 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div>${splitSentences(talk.text).map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><button type="button" data-p4-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button></div>`).join('')}<p class="text-slate-500 pt-1 border-t border-slate-200">${talk.zhText}</p></div>` : ''}${allAns && talk.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 獨白重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${talk.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${talk.analysis.grammar}</div></div>` : ''}`;
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p4 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p4 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div>${splitSentences(talk.text).map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p4-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p4-sent-repeat="${si}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}<p class="text-slate-500 pt-1 border-t border-slate-200">${talk.zhText}</p></div>` : ''}${allAns && talk.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 獨白重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${talk.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${talk.analysis.grammar}</div></div>` : ''}`;
           const p4Sents = splitSentences(talk.text);
           block.querySelectorAll('[data-p4-sent]').forEach(sb => {
             sb.addEventListener('click', () => {
-              if (isSpeakingActive(sb)) { stopSpeech(); renderQuestions(); return; }
+              if (isSpeakingActive(sb)) { stopSpeech(); return; }
               const sTxt = (p4Sents[Number(sb.dataset.p4Sent)] || '').trim();
               if (sTxt) speakSequence([{ text: sTxt, gender: talk.gender, accent: p4Accent }], sb);
             });
           });
-          const btn = block.querySelector('.play-p4');
-          btn.addEventListener('click', () => {
-            if (isSpeakingActive()) { stopSpeech(); renderQuestions(); return; }
+          block.querySelectorAll('[data-p4-sent-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const sTxt = (p4Sents[Number(rb.dataset.p4SentRepeat)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: talk.gender, accent: p4Accent }], rb, { loop: true });
+            });
+          });
+          const getP4Segs = () => {
             const p4Ids = talk.questions.map(q => q.id);
             const p4Intro = p4Ids.length > 1
               ? `Questions ${p4Ids[0]} through ${p4Ids[p4Ids.length - 1]} refer to the following talk.`
               : `Question ${p4Ids[0]} refers to the following talk.`;
-            speakSequence([
+            return [
               { text: p4Intro, gender: 'female', accent: p4Accent, pauseAfter: 900 },
               { text: talk.text, gender: talk.gender, accent: p4Accent },
-            ], btn);
+            ];
+          };
+          const btn = block.querySelector('.play-p4');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP4Segs(), btn);
+          });
+          const repBtn = block.querySelector('.repeat-p4');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP4Segs(), repBtn, { loop: true, loopPauseMs: 2000 });
           });
           talk.questions.forEach(q => {
             const qBox = document.createElement('div');
@@ -643,19 +757,33 @@
           const pAccent = getQuestionAccent(p.questions[0] ? p.questions[0].id : 1);
           const pVoice = getVoiceLabel(pAccent, 'female');
           const pSents = allAns ? splitSentences(completedBody) : [];
-          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${p.title}</h3>${allAns ? `<button type="button" class="play-p67 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🔊 朗讀全文（${pVoice}）</button>` : ''}</div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed">${bodyHtml}</div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-emerald-700">🔊 逐句朗讀練習</div>${pSents.map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><button type="button" data-p67-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button></div>`).join('')}</div>` : ''}${allAns ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"><strong>全文中譯：</strong><br>${p.zhBody.replace(/\n/g, '<br>')}</div>` : ''}${allAns && p.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 文章重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${p.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${p.analysis.grammar}</div></div>` : ''}`;
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${p.title}</h3>${allAns ? `<div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p67 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🔊 朗讀全文（${pVoice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p67 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 text-emerald-700 text-xs font-bold transition">🔁 重複</button></div>` : ''}</div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed">${bodyHtml}</div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-emerald-700">🔊 逐句朗讀練習</div>${pSents.map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p67-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p67-sent-repeat="${si}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}</div>` : ''}${allAns ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"><strong>全文中譯：</strong><br>${p.zhBody.replace(/\n/g, '<br>')}</div>` : ''}${allAns && p.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 文章重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${p.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${p.analysis.grammar}</div></div>` : ''}`;
           const p67Btn = block.querySelector('.play-p67');
           if (p67Btn) {
             p67Btn.addEventListener('click', () => {
-              if (isSpeakingActive(p67Btn)) { stopSpeech(); renderQuestions(); return; }
+              if (isSpeakingActive(p67Btn)) { stopSpeech(); return; }
               speakSequence([{ text: completedBody, gender: 'female', accent: pAccent }], p67Btn);
+            });
+          }
+          const p67RepBtn = block.querySelector('.repeat-p67');
+          if (p67RepBtn) {
+            p67RepBtn.addEventListener('click', () => {
+              if (isSpeakingActive(p67RepBtn)) { stopSpeech(); return; }
+              speakSequence([{ text: completedBody, gender: 'female', accent: pAccent }], p67RepBtn, { loop: true, loopPauseMs: 2000 });
             });
           }
           block.querySelectorAll('[data-p67-sent]').forEach(sb => {
             sb.addEventListener('click', () => {
-              if (isSpeakingActive(sb)) { stopSpeech(); renderQuestions(); return; }
+              if (isSpeakingActive(sb)) { stopSpeech(); return; }
               const sTxt = (pSents[Number(sb.dataset.p67Sent)] || '').trim();
               if (sTxt) speakSequence([{ text: sTxt, gender: 'female', accent: pAccent }], sb);
+            });
+          });
+          block.querySelectorAll('[data-p67-sent-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const sTxt = (pSents[Number(rb.dataset.p67SentRepeat)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: 'female', accent: pAccent }], rb, { loop: true });
             });
           });
           p.questions.forEach(q => {
