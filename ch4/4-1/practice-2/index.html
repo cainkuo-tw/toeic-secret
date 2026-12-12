@@ -102,7 +102,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.08（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.09（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -484,25 +484,10 @@
         fb.innerHTML = `
           <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
           ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
-          ${q.promptEn ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
           ${!q.promptEn && q.q && q.q.includes('_______') ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>完整句：${q.q.replace('_______', (q.options.find(o=>o.label===q.answer)||{}).en || '')}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀完整句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
           <div>💡 解析：${q.tip}</div>
 
         `;
-        const p2Btn = fb.querySelector('.play-p2-prompt');
-        if (p2Btn) {
-          p2Btn.addEventListener('click', () => {
-            if (isSpeakingActive(p2Btn)) { stopSpeech(); return; }
-            speakSequence([{ text: q.promptEn, gender: 'female', accent: qAccent }], p2Btn);
-          });
-        }
-        const p2RepBtn = fb.querySelector('.repeat-p2-prompt');
-        if (p2RepBtn) {
-          p2RepBtn.addEventListener('click', () => {
-            if (isSpeakingActive(p2RepBtn)) { stopSpeech(); return; }
-            speakSequence([{ text: q.promptEn, gender: 'female', accent: qAccent }], p2RepBtn, { loop: true });
-          });
-        }
         const p5Btn = fb.querySelector('.play-p5-full');
         if (p5Btn) {
           const fullSent = q.q.replace('_______', (q.options.find(o => o.label === q.answer) || {}).en || '');
@@ -598,6 +583,23 @@
             if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
             speakSequence(getP2Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
           });
+          if (answers[q.id] && q.promptEn) {
+            const p2Label = getVoiceLabel(p2Accent, 'female');
+            const p2PromptBox = document.createElement('div');
+            p2PromptBox.className = 'mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 text-xs text-slate-800 font-semibold';
+            p2PromptBox.innerHTML = `<span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span>`;
+            const p2Btn = p2PromptBox.querySelector('.play-p2-prompt');
+            p2Btn.addEventListener('click', () => {
+              if (isSpeakingActive(p2Btn)) { stopSpeech(); return; }
+              speakSequence([{ text: q.promptEn, gender: 'female', accent: p2Accent }], p2Btn);
+            });
+            const p2RepBtn = p2PromptBox.querySelector('.repeat-p2-prompt');
+            p2RepBtn.addEventListener('click', () => {
+              if (isSpeakingActive(p2RepBtn)) { stopSpeech(); return; }
+              speakSequence([{ text: q.promptEn, gender: 'female', accent: p2Accent }], p2RepBtn, { loop: true });
+            });
+            card.appendChild(p2PromptBox);
+          }
           const p2Sa = renderStemAnalysisBox(q);
           if (p2Sa) card.appendChild(p2Sa);
           card.appendChild(renderOptionButtons(q, true, 'male', p2Accent));
