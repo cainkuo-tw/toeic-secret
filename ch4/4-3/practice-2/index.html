@@ -8,6 +8,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
+    button, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
   </style>
 </head>
@@ -106,7 +107,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.11（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.12（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -235,25 +236,33 @@
     let speechRunId = 0;
     let activeSpeakRestore = null;
     let activeSpeakBtn = null;
+    let activeUtteranceRef = null;
     function isSpeakingActive(btn = null) {
       const active = Boolean(speechTimer || activeSpeakBtn || (window.speechSynthesis && window.speechSynthesis.speaking));
       if (!btn) return active;
       return active && activeSpeakBtn === btn;
     }
-    function stopSpeech() {
+    function stopSpeech(skipCancel = false) {
       speechRunId += 1;
       if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (!skipCancel && 'speechSynthesis' in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
       activeSpeakBtn = null;
+      activeUtteranceRef = null;
       if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
     }
 
     function speakSequence(segments, btn, opts = {}) {
       if (!('speechSynthesis' in window)) return;
-      const wasSpeaking = Boolean(window.speechSynthesis.speaking || speechTimer);
+      const wasSpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending || speechTimer);
       const isLoop = Boolean(opts && opts.loop);
       const loopPauseMs = (opts && opts.loopPauseMs) || (segments.length > 1 ? 1800 : 1300);
-      stopSpeech();
+      stopSpeech(!wasSpeaking);
       const runId = speechRunId;
       let idx = 0;
       if (btn) {
@@ -323,10 +332,14 @@
           }
         };
         u.onerror = () => { if (runId === speechRunId) finish(); };
-        window.speechSynthesis.speak(u);
+        activeUtteranceRef = u;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch (e) { if (runId === speechRunId) finish(); }
       }
       if (wasSpeaking) {
-        speechTimer = setTimeout(next, 40);
+        speechTimer = setTimeout(next, 80);
       } else {
         next();
       }

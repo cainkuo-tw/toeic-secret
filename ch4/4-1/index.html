@@ -12,15 +12,18 @@
       background: #f8fafc;
       color: #0f172a;
     }
-    .perspective-1000 { perspective: 1200px; }
+    button, select, a, .card-inner { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    header.site-header { transform: translateZ(0); -webkit-transform: translateZ(0); isolation: isolate; }
+    .perspective-1000 { perspective: 1200px; -webkit-perspective: 1200px; isolation: isolate; position: relative; z-index: 1; }
     .card-inner {
       display: grid;
       width: 100%;
       min-height: 380px;
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
-    .card-inner.is-flipped { transform: rotateY(180deg); }
+    .card-inner.is-flipped { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
     .card-face {
       grid-area: 1 / 1;
       width: 100%;
@@ -28,14 +31,13 @@
       -webkit-backface-visibility: hidden;
       border-radius: 1.25rem;
     }
-    .card-face-back { transform: rotateY(180deg); }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
-      70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
-    }
+    .card-face-front { transform: rotateY(0deg); -webkit-transform: rotateY(0deg); }
+    .card-face-back { transform: rotateY(180deg); -webkit-transform: rotateY(180deg); }
+    .card-inner:not(.is-flipped) .card-face-back { pointer-events: none; visibility: hidden; }
+    .card-inner.is-flipped .card-face-front { pointer-events: none; visibility: hidden; }
     .speaking-active {
-      animation: pulseRing 1.2s infinite;
+      outline: 3px solid rgba(99, 102, 241, 0.45);
+      outline-offset: 2px;
       background-color: #4338ca !important;
       color: #ffffff !important;
     }
@@ -48,7 +50,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+  <header class="site-header bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
     <div class="bg-slate-950/70 border-b border-slate-800/80">
       <div class="max-w-5xl mx-auto px-4 py-1.5 text-[11px] font-semibold text-slate-400 flex items-center gap-1.5">
         <a href="../../index.html" class="hover:text-white transition">TOEIC</a>
@@ -70,7 +72,7 @@
       </div>
 
       <!-- Mode Switcher -->
-      <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
+      <div class="grid grid-cols-3 sm:flex sm:items-center gap-1 bg-slate-800 p-1 rounded-xl w-full sm:w-auto">
         <button id="btnModeFlashcard" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-indigo-600 text-white">單字翻卡</button>
         <button id="btnModeList" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">全部列表</button>
         <button id="btnModeBlind" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap text-slate-300 hover:text-white">聽音盲測</button>
@@ -236,7 +238,7 @@
       <div class="w-full max-w-2xl perspective-1000 mb-4">
         <div id="flashcardInner" class="card-inner cursor-pointer" role="button" tabindex="0" aria-label="點擊翻轉單字卡">
           <!-- FRONT (Minimalist) -->
-          <div class="card-face bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+          <div class="card-face card-face-front bg-white border border-slate-200 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
             <div class="hidden"><span id="frontTag"></span><span id="frontPageRef"></span><p id="frontPhonetic"></p></div>
 
             <div class="my-auto py-6 text-center flex flex-col items-center">
@@ -471,7 +473,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.11（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.12（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -2180,17 +2182,31 @@
     let activeRepeatBtn = null;
     let activeRepeatRestore = null;
 
-    function stopSingleRepeat() {
+    let activeUtteranceRef = null;
+    let speakSafetyTimer = null;
+    let speakDelayTimer = null;
+    function safeCancelSpeech() {
+      if (!hasSpeech) return false;
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function stopSingleRepeat(skipCancel = false) {
       singleRepeatRunId += 1;
       if (singleRepeatTimer) { clearTimeout(singleRepeatTimer); singleRepeatTimer = null; }
+      if (speakDelayTimer) { clearTimeout(speakDelayTimer); speakDelayTimer = null; }
       if (activeRepeatRestore) {
         const fn = activeRepeatRestore;
         activeRepeatRestore = null;
         fn();
       }
       activeRepeatBtn = null;
-      if (hasSpeech && !state.loopActive) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+      if (!skipCancel && hasSpeech && !state.loopActive) {
+        safeCancelSpeech();
       }
     }
 
@@ -2246,12 +2262,14 @@
         utter.onerror = () => {
           if (runId === singleRepeatRunId) stopSingleRepeat();
         };
+        activeUtteranceRef = utter;
+        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       }
 
       if (wasSpeaking) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        singleRepeatTimer = setTimeout(playOnce, 40);
+        safeCancelSpeech();
+        singleRepeatTimer = setTimeout(playOnce, 80);
       } else {
         playOnce();
       }
@@ -2264,23 +2282,46 @@
       if (!cleaned) return;
 
       if (state.loopActive) stopLoopPlay(true);
-      stopSingleRepeat();
-      try { window.speechSynthesis.cancel(); } catch (e) {}
+      stopSingleRepeat(true);
+      if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
       document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
 
       const utter = new SpeechSynthesisUtterance(cleaned);
       utter.lang = state.accent;
       utter.rate = parseFloat(state.rate) || 1.0;
-      const { voice, exactAccent, exactGender } = pickBestVoice(state.accent, state.gender);
-      if (voice && exactAccent) { utter.voice = voice; utter.lang = voice.lang; }
-      // Keep natural pitch (avoid mobile TTS pitch distortion)
+      const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+      if (voice && exactAccent) {
+        utter.voice = voice;
+        utter.lang = (voice.lang || state.accent).replace('_', '-');
+      }
+      activeUtteranceRef = utter;
 
+      const clearBtn = () => {
+        if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
+        if (triggerBtn) triggerBtn.classList.remove('speaking-active');
+        if (activeUtteranceRef === utter) activeUtteranceRef = null;
+      };
       if (triggerBtn) {
         triggerBtn.classList.add('speaking-active');
-        utter.onend = () => triggerBtn.classList.remove('speaking-active');
-        utter.onerror = () => triggerBtn.classList.remove('speaking-active');
+        speakSafetyTimer = setTimeout(clearBtn, 12000);
       }
-      window.speechSynthesis.speak(utter);
+      utter.onend = clearBtn;
+      utter.onerror = clearBtn;
+
+      const doSpeak = () => {
+        speakDelayTimer = null;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utter);
+        } catch (e) { clearBtn(); }
+      };
+
+      // iOS WebKit fix: never call cancel() when idle, and wait briefly if we did cancel
+      if (safeCancelSpeech()) {
+        speakDelayTimer = setTimeout(doSpeak, 80);
+      } else {
+        doSpeak();
+      }
     }
 
     // Loop Playback Engine
@@ -2336,6 +2377,8 @@
         utter.onend = done;
         utter.onerror = done;
         setTimeout(done, 15000);
+        activeUtteranceRef = utter;
+        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       });
     }
@@ -3021,6 +3064,8 @@
         utter.onend = done;
         utter.onerror = done;
         setTimeout(done, 15000);
+        activeUtteranceRef = utter;
+        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
         window.speechSynthesis.speak(utter);
       });
     }
@@ -3167,7 +3212,7 @@
     }
 
     function flipCard() {
-      if (state.mode === 'blind' && !state.blindRated) return;
+      if (state.mode === 'blind' && !state.blindRated) { showToast('請先按下方「忘記」或「記得」，再翻面核對'); return; }
       state.flipped = !state.flipped;
       el.flashcardInner.classList.toggle('is-flipped', state.flipped);
       const card = state.filtered[state.index];
@@ -3495,7 +3540,13 @@
     el.btnSpeakFront.addEventListener('click', (e) => {
       e.stopPropagation();
       const card = state.filtered[state.index];
-      if (card) { startLearningIfNew(card.id); renderFlashcard(); speakText(card.term, el.btnSpeakFront); }
+      if (!card) return;
+      if (startLearningIfNew(card.id)) {
+        const badge = formatSrsBadge(card.id);
+        el.frontSrsBadge.textContent = badge.text;
+        el.frontSrsBadge.className = `text-xs font-bold px-2.5 py-1 rounded-full ${badge.cls}`;
+      }
+      speakText(card.term, el.btnSpeakFront);
     });
     el.btnRepeatFront.addEventListener('click', (e) => {
       e.stopPropagation();
