@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.21（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.22（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -2113,6 +2113,11 @@
       }
       return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
     }
+    let spriteWatchTimer = null;
+    let localAudioManifest = null;
+    function clearSpriteWatcher() {
+      if (spriteWatchTimer) { clearInterval(spriteWatchTimer); spriteWatchTimer = null; }
+    }
     function getLocalAudioUrl(text, accent, gender) {
       const key = VOICE_KEY_MAP[`${accent}:${gender}`];
       if (!key || !localAudioVoices.has(key)) return null;
@@ -2121,11 +2126,92 @@
       return `${AUDIO_BASE}/${key}/${audioTextHash(cleaned)}.mp3`;
     }
     function playLocalAudioFile(text, accent, gender, rate, onDone, onMiss) {
+      const key = VOICE_KEY_MAP[`${accent}:${gender}`];
+      const hasSprite = localAudioManifest && localAudioManifest.mode === 'sprite' && localAudioManifest.sprites && localAudioManifest.sprites[key];
+      if (!key || (!hasSprite && !localAudioVoices.has(key))) { if (onMiss) onMiss(); return false; }
+      const cleaned = normAudioText(text);
+      if (!cleaned) { if (onMiss) onMiss(); return false; }
+      const hash = audioTextHash(cleaned);
+      const effRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+
+      // Mode 1: Audio Sprite (1 MP3 per voice, <= 9 files total!)
+      if (localAudioManifest && localAudioManifest.mode === 'sprite') {
+        const sp = localAudioManifest.sprites && localAudioManifest.sprites[key];
+        const clip = sp && sp.clips && sp.clips[hash];
+        if (!clip || !sp.file) { if (onMiss) onMiss(); return false; }
+        const startSec = Number(clip[0]) || 0;
+        const durSec = Number(clip[1]) || 0.5;
+        const endSec = startSec + durSec + 0.08;
+        const spriteUrl = `${AUDIO_BASE}/${sp.file}`;
+        stopEdgeAudio();
+        const myId = edgeAudioRunId;
+        const audio = getEdgeAudio();
+        let settled = false;
+        const done = (ok) => {
+          if (settled || myId !== edgeAudioRunId) return;
+          settled = true;
+          clearSpriteWatcher();
+          audio.onended = null;
+          audio.onerror = null;
+          audio.onloadedmetadata = null;
+          audio.oncanplay = null;
+          audio.muted = false;
+          try { audio.pause(); } catch (e) {}
+          if (ok) { if (onDone) onDone(); }
+          else { if (onMiss) onMiss(); }
+        };
+        const startWatcher = () => {
+          clearSpriteWatcher();
+          const maxMs = Math.max(3000, Math.round((durSec / effRate) * 1000) + 4500);
+          const startedAt = Date.now();
+          spriteWatchTimer = setInterval(() => {
+            if (myId !== edgeAudioRunId) { clearSpriteWatcher(); return; }
+            if (audio.currentTime >= endSec || (Date.now() - startedAt) > maxMs) {
+              done(true);
+            }
+          }, 25);
+        };
+        audio.onended = () => done(true);
+        audio.onerror = () => done(false);
+
+        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+          audio.muted = false;
+          try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => done(false));
+          startWatcher();
+        } else {
+          let readyHandled = false;
+          const onReady = () => {
+            if (readyHandled || myId !== edgeAudioRunId) return;
+            readyHandled = true;
+            audio.onloadedmetadata = null;
+            audio.oncanplay = null;
+            try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
+            audio.muted = false;
+            const p2 = audio.play();
+            if (p2 && typeof p2.catch === 'function') p2.catch(() => done(false));
+            startWatcher();
+          };
+          audio.dataset.spriteUrl = spriteUrl;
+          audio.onloadedmetadata = onReady;
+          audio.oncanplay = onReady;
+          audio.muted = true;
+          audio.src = spriteUrl;
+          const p0 = audio.play();
+          if (p0 && typeof p0.catch === 'function') p0.catch(() => {});
+        }
+        return true;
+      }
+
+      // Mode 2: Legacy per-file MP3 fallback
       const url = getLocalAudioUrl(text, accent, gender);
       if (!url) { if (onMiss) onMiss(); return false; }
       stopEdgeAudio();
       const myId = edgeAudioRunId;
       const audio = getEdgeAudio();
+      delete audio.dataset.spriteUrl;
+      audio.muted = false;
       let settled = false;
       const done = (ok) => {
         if (settled || myId !== edgeAudioRunId) return;
@@ -2138,7 +2224,7 @@
       audio.onended = () => done(true);
       audio.onerror = () => done(false);
       audio.src = url;
-      try { audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0)); } catch (e) {}
+      try { audio.playbackRate = effRate; } catch (e) {}
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => done(false));
@@ -2151,6 +2237,7 @@
         .then(r => (r && r.ok ? r.json() : null))
         .then(data => {
           if (data && Array.isArray(data.voices) && data.voices.length > 0) {
+            localAudioManifest = data;
             localAudioVoices.clear();
             data.voices.forEach(v => localAudioVoices.add(String(v)));
             updateVoiceStatus();
@@ -2171,10 +2258,14 @@
     }
     function stopEdgeAudio() {
       edgeAudioRunId += 1;
+      clearSpriteWatcher();
       if (edgeAudioEl) {
         try {
           edgeAudioEl.onended = null;
           edgeAudioEl.onerror = null;
+          edgeAudioEl.onloadedmetadata = null;
+          edgeAudioEl.oncanplay = null;
+          edgeAudioEl.muted = false;
           edgeAudioEl.pause();
         } catch (e) {}
       }
@@ -2223,7 +2314,7 @@
           if (ui >= urls.length) { if (onErr) onErr(); return; }
           audio.onended = () => { if (myId === edgeAudioRunId) playChunk(); };
           audio.onerror = () => { if (myId === edgeAudioRunId) tryUrl(); };
-          audio.src = urls[ui++];
+          delete audio.dataset.spriteUrl; audio.muted = false; audio.src = urls[ui++];
           try { audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0)); } catch (e) {}
           const p = audio.play();
           if (p && typeof p.catch === 'function') {
