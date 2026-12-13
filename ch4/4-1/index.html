@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.19（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.21（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -579,15 +579,6 @@
             <option value="0.73">0.73x</option>
           </select>
         </div>
-      </div>
-
-      <div class="text-xs">
-        <label for="selectAudioEngine" class="block font-bold text-slate-700 mb-1">播放引擎（iPhone Edge 當機時請選「線上音檔模式」）</label>
-        <select id="selectAudioEngine" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
-          <option value="auto">自動偵測（iPhone Edge 自動改用音檔）</option>
-          <option value="online">🎧 線上音檔模式（iPhone Edge 防當機專用）</option>
-          <option value="synth">🔊 瀏覽器內建語音（Safari／Chrome／電腦）</option>
-        </select>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -1739,7 +1730,6 @@
       btnModeCloze: document.getElementById('btnModeCloze'),
       btnModeHandsFree: document.getElementById('btnModeHandsFree'),
       selectVoiceCombo: document.getElementById('selectVoiceCombo'),
-      selectAudioEngine: document.getElementById('selectAudioEngine'),
       backPhonetic: document.getElementById('backPhonetic'),
       frontNormalBox: document.getElementById('frontNormalBox'),
       frontBlindBox: document.getElementById('frontBlindBox'),
@@ -2098,9 +2088,78 @@
     const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
     const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     const IS_IOS_EDGE = IS_IOS && /EdgiOS|Edg\/|Edge/i.test(navigator.userAgent);
-    const AUDIO_ENGINE_KEY = 'toeic_audio_engine';
-    function getAudioEnginePref() { try { return localStorage.getItem(AUDIO_ENGINE_KEY) || 'auto'; } catch (e) { return 'auto'; } }
-    function useOnlineAudio() { const m = getAudioEnginePref(); return m === 'online' || (m === 'auto' && IS_IOS_EDGE); }
+    const AUDIO_BASE = '../../assets/audio';
+    const VOICE_KEY_MAP = {
+      'en-US:male': 'us_m', 'en-US:female': 'us_f',
+      'en-GB:male': 'uk_m', 'en-GB:female': 'uk_f',
+      'en-CA:male': 'ca_m', 'en-CA:female': 'ca_f',
+      'en-AU:male': 'au_m', 'en-AU:female': 'au_f'
+    };
+    const localAudioVoices = new Set();
+    function hasLocalAudio() { return localAudioVoices.size > 0; }
+    function normAudioText(text) {
+      return String(text || '').replace(/\.\.\./g, '').replace(/\s+/g, ' ').trim();
+    }
+    function audioTextHash(text) {
+      const s = normAudioText(text);
+      let h1 = 0x811c9dc5 >>> 0;
+      let h2 = 0x9e3779b9 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= c;
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    }
+    function getLocalAudioUrl(text, accent, gender) {
+      const key = VOICE_KEY_MAP[`${accent}:${gender}`];
+      if (!key || !localAudioVoices.has(key)) return null;
+      const cleaned = normAudioText(text);
+      if (!cleaned) return null;
+      return `${AUDIO_BASE}/${key}/${audioTextHash(cleaned)}.mp3`;
+    }
+    function playLocalAudioFile(text, accent, gender, rate, onDone, onMiss) {
+      const url = getLocalAudioUrl(text, accent, gender);
+      if (!url) { if (onMiss) onMiss(); return false; }
+      stopEdgeAudio();
+      const myId = edgeAudioRunId;
+      const audio = getEdgeAudio();
+      let settled = false;
+      const done = (ok) => {
+        if (settled || myId !== edgeAudioRunId) return;
+        settled = true;
+        audio.onended = null;
+        audio.onerror = null;
+        if (ok) { if (onDone) onDone(); }
+        else { if (onMiss) onMiss(); }
+      };
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.src = url;
+      try { audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0)); } catch (e) {}
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => done(false));
+      }
+      return true;
+    }
+    function loadLocalAudioManifest() {
+      if (typeof fetch !== 'function') return;
+      fetch(`${AUDIO_BASE}/manifest.json`, { cache: 'no-cache' })
+        .then(r => (r && r.ok ? r.json() : null))
+        .then(data => {
+          if (data && Array.isArray(data.voices) && data.voices.length > 0) {
+            localAudioVoices.clear();
+            data.voices.forEach(v => localAudioVoices.add(String(v)));
+            updateVoiceStatus();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function useOnlineAudio() { return IS_IOS_EDGE; }
     let edgeAudioEl = null;
     let edgeAudioRunId = 0;
     function getEdgeAudio() {
@@ -2199,6 +2258,7 @@
       voices = window.speechSynthesis.getVoices() || [];
       updateVoiceStatus();
     }
+    loadLocalAudioManifest();
     if (hasSpeech && !useOnlineAudio()) {
       loadVoices();
       if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
@@ -2264,7 +2324,16 @@
       if (!el.selectVoiceCombo) return;
       const curVal = `${state.accent}:${state.gender}`;
       let opts = [];
-      if (useOnlineAudio()) {
+      if (hasLocalAudio()) {
+        opts = FULL_VOICE_COMBOS
+          .filter(x => localAudioVoices.has(VOICE_KEY_MAP[x.value]))
+          .map(x => ({ value: x.value, label: x.label }));
+        if (!opts.length) opts = FULL_VOICE_COMBOS.map(x => ({ value: x.value, label: x.label }));
+        if (!opts.some(o => o.value === curVal)) {
+          const [a, g] = opts[0].value.split(':');
+          state.accent = a; state.gender = g;
+        }
+      } else if (useOnlineAudio()) {
         opts = [
           { value: 'en-US:female', label: '美式音檔（US）' },
           { value: 'en-GB:female', label: '英式音檔（UK）' }
@@ -2317,13 +2386,30 @@
     function updateVoiceStatus() {
       syncVoiceComboOptions();
       const _rv = parseFloat(state.rate) || 1.0; const rateLbl = _rv === 1 ? '1.0x' : `${_rv.toFixed(2)}x`;
-      if (useOnlineAudio()) {
+      if (hasLocalAudio()) {
+        el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent] || '美式'}${state.gender === 'male' ? '男音' : '女音'} · ${rateLbl}`;
+      } else if (useOnlineAudio()) {
         const onlineLbl = (state.accent === 'en-GB' || state.accent === 'en-AU') ? '英式音檔' : '美式音檔';
         el.voiceSummaryLabel.textContent = `${onlineLbl} · ${rateLbl}`;
       } else {
         el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent] || '美式'}${state.gender === 'male' ? '男音' : '女音'} · ${rateLbl}`;
       }
-      if (el.selectAudioEngine) el.selectAudioEngine.value = getAudioEnginePref();
+
+      if (hasLocalAudio()) {
+        const localTargets = [
+          { code: 'en-US', label: '美式 US', keys: ['us_m', 'us_f'] },
+          { code: 'en-GB', label: '英式 UK', keys: ['uk_m', 'uk_f'] },
+          { code: 'en-CA', label: '加拿大 CA', keys: ['ca_m', 'ca_f'] },
+          { code: 'en-AU', label: '澳洲 AU', keys: ['au_m', 'au_f'] }
+        ].map(t => ({ ...t, count: t.keys.filter(k => localAudioVoices.has(k)).length })).filter(t => t.count > 0);
+        if (el.voiceInventorySummary && localTargets.length > 0) {
+          el.voiceInventorySummary.className = `grid gap-1.5 text-[11px] ${localTargets.length === 1 ? 'grid-cols-1' : localTargets.length === 2 ? 'grid-cols-2' : localTargets.length === 3 ? 'grid-cols-3' : 'grid-cols-4'}`;
+          el.voiceInventorySummary.innerHTML = localTargets.map(t => `<div class="p-1.5 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold text-center">${t.label}<br><span class="font-normal">內建 ${t.count} 音</span></div>`).join('');
+          el.voiceInventorySummary.classList.remove('hidden');
+        }
+        el.voiceStatusText.innerHTML = `<span class="text-emerald-700 font-semibold">🎧 已啟用內建多益真人 MP3：</span>${ACCENT_LABELS[state.accent] || '美式'}${state.gender === 'male' ? '男聲' : '女聲'}（共 ${localAudioVoices.size} 種口音）`;
+        return;
+      }
 
       if (useOnlineAudio()) {
         if (el.voiceInventorySummary) el.voiceInventorySummary.classList.add('hidden');
@@ -2377,7 +2463,8 @@
     let speakSafetyTimer = null;
     let speakDelayTimer = null;
     function safeCancelSpeech() {
-      if (useOnlineAudio()) { stopEdgeAudio(); return false; }
+      stopEdgeAudio();
+      if (useOnlineAudio()) { return false; }
       if (!hasSpeech) return false;
       try {
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -2403,7 +2490,7 @@
     }
 
     function toggleRepeatText(text, triggerBtn, pauseMs = 1300) {
-      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      if (!hasLocalAudio() && !useOnlineAudio() && !hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
       if (activeRepeatBtn && activeRepeatBtn === triggerBtn) {
         stopSingleRepeat();
         return;
@@ -2440,7 +2527,47 @@
         singleRepeatTimer = null;
         if (runId !== singleRepeatRunId) return;
         const effRate = parseFloat(state.rate) || 1.0;
-        if (useOnlineAudio()) {
+        const playFallback = () => {
+          if (runId !== singleRepeatRunId) return;
+          if (useOnlineAudio()) {
+            playEdgeAudioText(cleaned, state.accent || 'en-US', effRate, () => {
+              if (runId !== singleRepeatRunId) return;
+              const wait = Math.round(pauseMs / effRate);
+              singleRepeatTimer = setTimeout(playOnce, wait);
+            }, () => { if (runId === singleRepeatRunId) stopSingleRepeat(); });
+            return;
+          }
+          if (!hasSpeech) { stopSingleRepeat(); return; }
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          utter.lang = state.accent;
+          utter.rate = effRate;
+          {
+            const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+            if (voice && exactAccent) { utter.voice = voice; utter.lang = (voice.lang || state.accent).replace('_', '-'); }
+          }
+          utter.onend = () => {
+            if (runId !== singleRepeatRunId) return;
+            const wait = Math.round(pauseMs / effRate);
+            singleRepeatTimer = setTimeout(playOnce, wait);
+          };
+          utter.onerror = () => {
+            if (runId === singleRepeatRunId) stopSingleRepeat();
+          };
+          activeUtteranceRef = utter;
+          if (!IS_IOS && window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
+          window.speechSynthesis.speak(utter);
+        };
+        if (hasLocalAudio()) {
+          const ok = playLocalAudioFile(cleaned, state.accent || 'en-US', state.gender || 'female', effRate, () => {
+            if (runId !== singleRepeatRunId) return;
+            const wait = Math.round(pauseMs / effRate);
+            singleRepeatTimer = setTimeout(playOnce, wait);
+          }, playFallback);
+          if (ok) return;
+        }
+        playFallback();
+        return;
+        if (false && useOnlineAudio()) {
           playEdgeAudioText(cleaned, state.accent || 'en-US', effRate, () => {
             if (runId !== singleRepeatRunId) return;
             const wait = Math.round(pauseMs / effRate);
@@ -2478,7 +2605,7 @@
     }
 
     function speakText(text, triggerBtn) {
-      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      if (!hasLocalAudio() && !useOnlineAudio() && !hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
       if (!useOnlineAudio() && voices.length === 0) loadVoices();
       const cleaned = cleanSpeechText(text);
       if (!cleaned) return;
@@ -2488,7 +2615,73 @@
       if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
       document.querySelectorAll('.speaking-active').forEach(b => b.classList.remove('speaking-active'));
 
-      if (useOnlineAudio()) {
+      const clearBtnLocal = () => {
+        if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
+        if (triggerBtn) triggerBtn.classList.remove('speaking-active');
+      };
+      const runSystemOrOnline = () => {
+        if (useOnlineAudio()) {
+          if (triggerBtn) {
+            triggerBtn.classList.add('speaking-active');
+            speakSafetyTimer = setTimeout(clearBtnLocal, 15000);
+          }
+          playEdgeAudioText(cleaned, state.accent || 'en-US', parseFloat(state.rate) || 1.0, clearBtnLocal, () => {
+            clearBtnLocal();
+            showToast('⚠️ 音檔載入失敗，請確認網路連線或改用 Safari／Chrome');
+          });
+          return;
+        }
+        if (!hasSpeech) { clearBtnLocal(); return; }
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        utter.lang = state.accent || 'en-US';
+        utter.rate = parseFloat(state.rate) || 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        {
+          const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+          if (voice && exactAccent) {
+            utter.voice = voice;
+            utter.lang = (voice.lang || state.accent).replace('_', '-');
+          }
+        }
+        activeUtteranceRef = utter;
+        const clearBtn = () => {
+          clearBtnLocal();
+          if (activeUtteranceRef === utter) activeUtteranceRef = null;
+        };
+        if (triggerBtn) {
+          triggerBtn.classList.add('speaking-active');
+          speakSafetyTimer = setTimeout(clearBtn, 10000);
+        }
+        utter.onend = clearBtn;
+        utter.onerror = clearBtn;
+        const doSpeak = () => {
+          speakDelayTimer = null;
+          try {
+            if (!IS_IOS && window.speechSynthesis.paused) window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utter);
+          } catch (e) { clearBtn(); }
+        };
+        if (safeCancelSpeech()) {
+          speakDelayTimer = setTimeout(doSpeak, 100);
+        } else {
+          doSpeak();
+        }
+      };
+
+      if (hasLocalAudio()) {
+        if (triggerBtn) {
+          triggerBtn.classList.add('speaking-active');
+          speakSafetyTimer = setTimeout(clearBtnLocal, 15000);
+        }
+        const ok = playLocalAudioFile(cleaned, state.accent || 'en-US', state.gender || 'female', parseFloat(state.rate) || 1.0, clearBtnLocal, runSystemOrOnline);
+        if (ok) return;
+        clearBtnLocal();
+      }
+      runSystemOrOnline();
+      return;
+
+      if (false && useOnlineAudio()) {
         const clearBtnEdge = () => {
           if (speakSafetyTimer) { clearTimeout(speakSafetyTimer); speakSafetyTimer = null; }
           if (triggerBtn) triggerBtn.classList.remove('speaking-active');
@@ -2561,7 +2754,7 @@
       loopRunId += 1;
       clearTimeout(loopTimer);
       state.loopActive = false;
-      if (useOnlineAudio()) stopEdgeAudio(); else if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      stopEdgeAudio(); if (hasSpeech) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       el.btnStopLoopTop.classList.add('hidden');
       el.loopStatusBar.classList.add('hidden');
       if (!silent) showToast('已停止循環朗讀');
@@ -2569,13 +2762,62 @@
 
     function speakAsync(text, langType, runId) {
       return new Promise(resolve => {
-        if (!hasSpeech || runId !== loopRunId || !state.loopActive) return resolve(false);
+        if ((!hasLocalAudio() && !useOnlineAudio() && !hasSpeech) || runId !== loopRunId || !state.loopActive) return resolve(false);
         const cleaned = langType === 'zh'
           ? String(text || '').replace(/⋯⋯/g, '').trim()
           : cleanSpeechText(text);
         if (!cleaned) return resolve(true);
 
-        if (useOnlineAudio()) {
+        const fallbackAsync = () => {
+          if (runId !== loopRunId || !state.loopActive) return resolve(false);
+          if (useOnlineAudio()) {
+            const langCode = langType === 'zh' ? 'zh-TW' : (state.accent || 'en-US');
+            playEdgeAudioText(cleaned, langCode, parseFloat(state.rate) || 1.0,
+              () => resolve(runId === loopRunId && state.loopActive),
+              () => resolve(runId === loopRunId && state.loopActive));
+            return;
+          }
+          if (!hasSpeech) return resolve(runId === loopRunId && state.loopActive);
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          utter.rate = parseFloat(state.rate) || 1.0;
+          if (langType === 'zh') {
+            utter.lang = 'zh-TW';
+            if (!IS_IOS) {
+              const zhVoice = voices.find(v => v.lang && v.lang.replace('_', '-').toLowerCase() === 'zh-tw')
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+              if (zhVoice) utter.voice = zhVoice;
+            }
+          } else {
+            utter.lang = state.accent;
+            const { voice, exactAccent } = pickBestVoice(state.accent, state.gender);
+            if (voice && exactAccent) { utter.voice = voice; utter.lang = (voice.lang || state.accent).replace('_', '-'); }
+          }
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            resolve(runId === loopRunId && state.loopActive);
+          };
+          utter.onend = done;
+          utter.onerror = done;
+          setTimeout(done, 15000);
+          activeUtteranceRef = utter;
+          if (!IS_IOS && window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch (e) {} }
+          window.speechSynthesis.speak(utter);
+        };
+
+        if (langType !== 'zh' && hasLocalAudio()) {
+          const ok = playLocalAudioFile(
+            cleaned, state.accent || 'en-US', state.gender || 'female', parseFloat(state.rate) || 1.0,
+            () => resolve(runId === loopRunId && state.loopActive),
+            fallbackAsync
+          );
+          if (ok) return;
+        }
+        fallbackAsync();
+        return;
+
+        if (false && useOnlineAudio()) {
           const langCode = langType === 'zh' ? 'zh-TW' : (state.accent || 'en-US');
           playEdgeAudioText(cleaned, langCode, parseFloat(state.rate) || 1.0,
             () => resolve(runId === loopRunId && state.loopActive),
@@ -2622,7 +2864,7 @@
     }
 
     async function runLoopPlayback() {
-      if (!hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
+      if (!hasLocalAudio() && !useOnlineAudio() && !hasSpeech) { showToast('瀏覽器不支援語音合成'); return; }
       const deck = getLoopDeck(state.loopScope);
       if (deck.length === 0) {
         const msg = state.loopScope === 'starred' ? '您尚未自選任何單字卡（請先點卡片上的 ☆ 自選）'
@@ -3630,7 +3872,6 @@
     el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; savePrefs(); updateVoiceStatus(); });
     el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; savePrefs(); updateVoiceStatus(); });
     el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; savePrefs(); updateVoiceStatus(); });
-    if (el.selectAudioEngine) el.selectAudioEngine.addEventListener('change', (e) => { try { localStorage.setItem(AUDIO_ENGINE_KEY, e.target.value); } catch (err) {} if (!useOnlineAudio() && voices.length === 0) loadVoices(); updateVoiceStatus(); showToast(useOnlineAudio() ? '🎧 已切換為線上音檔模式（全站套用）' : '🔊 已切換為瀏覽器語音模式'); });
     el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
     el.btnTestVoice.addEventListener('click', () => {
       const sample = state.filtered[state.index] ? state.filtered[state.index].term : 'order number';
