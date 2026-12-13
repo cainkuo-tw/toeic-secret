@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.22（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.23（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -3117,15 +3117,25 @@
       const hash = audioTextHash(cleaned);
       const effRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
 
-      // Mode 1: Audio Sprite (1 MP3 per voice, <= 9 files total!)
+      // Mode 1: Audio Sprite (chunked <= 18 MB per MP3 for GitHub Web UI upload!)
       if (localAudioManifest && localAudioManifest.mode === 'sprite') {
         const sp = localAudioManifest.sprites && localAudioManifest.sprites[key];
         const clip = sp && sp.clips && sp.clips[hash];
-        if (!clip || !sp.file) { if (onMiss) onMiss(); return false; }
-        const startSec = Number(clip[0]) || 0;
-        const durSec = Number(clip[1]) || 0.5;
+        if (!clip) { if (onMiss) onMiss(); return false; }
+        let fileName = sp.file || '';
+        let startSec = 0;
+        let durSec = 0.5;
+        if (clip.length >= 3 && Array.isArray(sp.files)) {
+          fileName = sp.files[Number(clip[0]) || 0] || '';
+          startSec = Number(clip[1]) || 0;
+          durSec = Number(clip[2]) || 0.5;
+        } else {
+          startSec = Number(clip[0]) || 0;
+          durSec = Number(clip[1]) || 0.5;
+        }
+        if (!fileName) { if (onMiss) onMiss(); return false; }
         const endSec = startSec + durSec + 0.08;
-        const spriteUrl = `${AUDIO_BASE}/${sp.file}`;
+        const spriteUrl = `${AUDIO_BASE}/${fileName}`;
         stopEdgeAudio();
         const myId = edgeAudioRunId;
         const audio = getEdgeAudio();
