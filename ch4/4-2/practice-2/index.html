@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch4-2 多益簡單練習｜第 2 回（24 題）｜TOEIC 多益解密</title>
+  <script src="../../../assets/toeic-save.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap');
+    button, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="../../index.html" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition whitespace-nowrap">← 回第 4 章目錄</a>
+        <span class="text-xs sm:text-sm font-extrabold text-white truncate">Ch4-2 多益簡單練習｜第 2 回（24 題）</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <select id="accentSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="auto" selected>多益混合（美加互配 / 英澳互配）</option>
+          <option value="en-US:male">美式男音</option>
+          <option value="en-US:female">美式女音</option>
+          <option value="en-GB:male">英式男音</option>
+          <option value="en-GB:female">英式女音</option>
+          <option value="en-CA:male">加拿大男音</option>
+          <option value="en-CA:female">加拿大女音</option>
+          <option value="en-AU:male">澳式男音</option>
+          <option value="en-AU:female">澳式女音</option>
+        </select>
+        <select id="rateSelect" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2 py-1 rounded-lg border border-slate-700">
+          <option value="1.27">1.27x</option>
+          <option value="1.18">1.18x</option>
+          <option value="1.09">1.09x</option>
+          <option value="1.0" selected>1.0x</option>
+          <option value="0.91">0.91x</option>
+          <option value="0.82">0.82x</option>
+          <option value="0.73">0.73x</option>
+        </select>
+        <button id="btnSaveUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 transition" title="匯出全站單一存檔 (toeic_all_save.json)">💾 存檔</button>
+        <button id="btnLoadUnified" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600 text-slate-200 transition" title="匯入全站單一存檔">📂 還原</button>
+        <input id="fileLoadUnified" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnResetAll" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-slate-200 transition">🔄 重考</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-4">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Ch4-2 多益簡單練習｜第 2 回（24 題）</h1>
+          <p class="text-xs text-slate-500">購物前期：選擇與詢問｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)（作答前不顯示中文，作答後顯示完整翻譯與解析）</p>
+        </div>
+        <div class="flex items-center gap-2 text-right">
+          <div class="bg-indigo-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-indigo-600 font-semibold block">進度</span>
+            <span id="statProgress" class="text-xs font-extrabold text-indigo-900">0 / 0</span>
+          </div>
+          <div class="bg-emerald-50 px-2.5 py-1 rounded-lg">
+            <span class="text-[10px] text-emerald-600 font-semibold block">正確率</span>
+            <span id="statScore" class="text-xs font-extrabold text-emerald-900">0 (0%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="roundSwitcher" class="hidden flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+      <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mb-3">
+        <div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="partTabs" class="flex flex-wrap gap-1.5"></div>
+        <button id="btnShowSummary" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">成績總結</button>
+      </div>
+    </section>
+
+    <section id="summaryPanel" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="summaryHeading" class="text-base font-extrabold text-slate-900">📊 測驗成績總結</h2>
+          <p id="summarySub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRetakeSummary" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+          <button id="btnCloseSummary" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1">關閉 ✕</button>
+        </div>
+      </div>
+      <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3"></div>
+      <div id="summaryWrongWrap" class="hidden">
+        <h3 class="text-xs font-bold text-rose-700 mb-1.5">錯題跳轉</h3>
+        <div id="summaryWrongList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <div id="questionsContainer" class="space-y-4"></div>
+
+    <section id="bottomCompleteBar" class="hidden mt-6 bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center shadow-sm">
+      <div class="text-2xl mb-1">🎉</div>
+      <h3 class="text-base font-extrabold text-emerald-950">全部題目已作答完成！</h3>
+      <p id="bottomCompleteStats" class="text-xs text-emerald-800 mt-1 mb-3"></p>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnBottomSummary" type="button" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">📊 查看各 Part 成績總結</button>
+        <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
+      </div>
+    </section>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.23（2026-12-12 更新）</footer>
+  </main>
+
+  <script>
+    const MOCK_DATA = {"title": "Ch4-2 多益簡單練習｜第 2 回（24 題）", "subtitle": "購物前期：選擇與詢問｜Part 1(4) · Part 2(4) · Part 3(4) · Part 4(4) · Part 5(4) · Part 6(4)", "backUrl": "../../index.html", "backLabel": "← 回第 4 章目錄", "storageKey": "toeic_ch4_2_practice_v2", "part1": [{"id": 1, "options": [{"label": "A", "en": "A customer is holding a tablet in an electronics store.", "zh": "一名顧客在電子產品店內手持平板電腦。", "note": "✅ 正解｜【單字/片語】單字 `tablet`（n. 平板電腦）；單字 `customer/client`（n. 顧客／客戶）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}, {"label": "B", "en": "A salesperson is locking a glass display case.", "zh": "業務員正在鎖上玻璃展示櫃。", "note": "❌ 干擾｜【單字/片語】關鍵字 `salesperson`、`locking`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "C", "en": "Laptops are packed inside cardboard boxes.", "zh": "筆電被裝在紙箱內。", "note": "❌ 干擾｜【單字/片語】單字 `box/package`（n. 紙箱／包裹）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}, {"label": "D", "en": "Shoppers are waiting in line at an exit.", "zh": "顧客正在出口排隊等候。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Shoppers`、`waiting`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}], "answer": "A", "tip": "Part 1 動作描述：holding a tablet in an electronics store（在電子店拿著平板）符合 4-2 選購情境。", "img": "../../../assets/part1/p1_422_q1.jpg"}, {"id": 2, "options": [{"label": "A", "en": "Workers are painting the walls of a showroom.", "zh": "工人正在粉刷展示廳牆面。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Workers`、`painting`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "Electronic devices are arranged neatly on display shelves.", "zh": "電子裝置整齊擺放在展示貨架上。", "note": "✅ 正解｜【單字/片語】單字 `display shelves`（n. 展示貨架）；單字 `shelf/shelves`（n. 貨架）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（語意與題目精準吻合）"}, {"label": "C", "en": "A technician is unplugging a desktop monitor.", "zh": "技術人員正在拔掉桌機螢幕插頭。", "note": "❌ 干擾｜【單字/片語】單字 `screen/monitor`（n. 螢幕）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "D", "en": "Customers are carrying shopping bags out the door.", "zh": "顧客正提著購物袋走出大門。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Customers`、`carrying`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}], "answer": "B", "tip": "Part 1 被動狀態：arranged neatly on display shelves（整齊陳列於展示貨架）。", "img": "../../../assets/part1/p1_422_q2.jpg"}, {"id": 3, "options": [{"label": "A", "en": "Two colleagues are eating lunch at a desk.", "zh": "兩位同事正在辦公桌旁吃午餐。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Two`、`colleagues`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "Paper trays have been removed from a copier.", "zh": "紙匣已從影印機拆下。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Paper`、`trays`｜【文法】現在完成被動式 `have/has been p.p.`（表已完成狀態）（與照片實際動作或物件不符）"}, {"label": "C", "en": "A representative is showing features on an office printer.", "zh": "業務代表正在展示辦公印表機的功能。", "note": "✅ 正解｜【單字/片語】單字 `printer`（n. 印表機）；單字 `representative`（n. 代表；業務）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}, {"label": "D", "en": "A printer is sitting on the floor in a hallway.", "zh": "印表機放在走廊地板上。", "note": "❌ 干擾｜【單字/片語】單字 `printer`（n. 印表機）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}], "answer": "C", "tip": "4-2 核心場景：showing features on an office printer（展示印表機功能 = product demonstration）。", "img": "../../../assets/part1/p1_422_q3.jpg"}, {"id": 4, "options": [{"label": "A", "en": "A clerk is sweeping the floor behind a counter.", "zh": "店員正在櫃台後方掃地。", "note": "❌ 干擾｜【單字/片語】單字 `clerk`（n. 店員；辦事員）；單字 `table/counter`（n. 桌子／櫃台）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "B", "en": "Chairs are stacked on top of a wooden desk.", "zh": "椅子疊放在木桌上。", "note": "❌ 干擾｜【單字/片語】單字 `stacked`（adj. 堆疊的）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（與照片實際動作或物件不符）"}, {"label": "C", "en": "A store employee is hanging up a discount banner.", "zh": "店員正在懸掛折扣布條。", "note": "❌ 干擾｜【單字/片語】單字 `discount`（n./v. 折扣）；單字 `discount`（n. 折扣）｜【文法】現在進行式 `be + V-ing`（表動作進行中）（與照片實際動作或物件不符）"}, {"label": "D", "en": "A shopper is comparing laptops in a showroom.", "zh": "一位顧客正在展示廳比較筆電。", "note": "✅ 正解｜【單字/片語】關鍵字 `shopper`、`comparing`｜【文法】現在進行式 `be + V-ing`（表動作進行中）（語意與題目精準吻合）"}], "answer": "D", "tip": "4-2 核心動作：comparing laptops in a showroom（在展示廳比較筆電）。", "img": "../../../assets/part1/p1_422_q4.jpg"}], "part2": [{"id": 5, "promptEn": "Can I help you find anything specific today?", "promptZh": "今天有需要我幫您找什麼特定商品嗎？", "options": [{"label": "A", "en": "Thanks, I'm just browsing for now.", "zh": "謝謝，我現在只是隨意看看。", "note": "✅ 正解｜【單字/片語】單字 `browse`（v. 瀏覽選購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "Yes, I returned it yesterday afternoon.", "zh": "是的，我昨天下午退貨了。", "note": "❌ 干擾｜【單字/片語】關鍵字 `returned`、`yesterday`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}, {"label": "C", "en": "On the top shelf near the loading dock.", "zh": "在靠近裝貨碼頭的最上層貨架。", "note": "❌ 干擾｜【單字/片語】單字 `load`（v. 裝貨上車）；單字 `shelf/shelves`（n. 貨架）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}], "answer": "A", "tip": "4-2 高頻應答：just browsing for now（只是先逛逛，A）。", "stemAnalysis": {"vocab": "`find`（v. 找到、發現）；`help`（v./n. 協助、幫忙）", "grammar": "Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）；情態助動詞結構 `Can I`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）"}}, {"id": 6, "promptEn": "Do we have a good selection of office supplies in stock?", "promptZh": "我們目前辦公用品的庫存品項齊全嗎？", "options": [{"label": "A", "en": "No, the office closes at five o'clock.", "zh": "不，辦公室五點關門。", "note": "❌ 干擾｜【單字/片語】關鍵字 `office`、`closes`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}, {"label": "B", "en": "Yes, we recently diversified our inventory.", "zh": "是的，我們最近擴充了多元庫存品項。", "note": "✅ 正解｜【單字/片語】單字 `inventory`（n. 庫存）｜【文法】口語轉折／應答副詞開頭（語意與題目精準吻合）"}, {"label": "C", "en": "By company credit card or cash.", "zh": "用公司信用卡或現金。", "note": "❌ 干擾｜【單字/片語】單字 `credit card`（n. 信用卡）；單字 `card`（n. 卡片；信用卡）｜【文法】時間／條件介系詞片語搭配（常見答非所問或同音／重複字陷阱）"}], "answer": "B", "tip": "4-2 詞彙呼應：good selection ↔ diversified our inventory（擴充多樣化品項，B）。", "stemAnalysis": {"vocab": "`in stock`（片語：有現貨）；`select`（v. 選擇、挑選）", "grammar": "Yes/No 或選擇性問句（常出現委婉肯定／否定或替代方案回應，不一定直說 Yes/No）"}}, {"id": 7, "promptEn": "Why should we buy the portable printer right now?", "promptZh": "我們為什麼應該現在就買這台可攜式印表機？", "options": [{"label": "A", "en": "In the warehouse behind the building.", "zh": "在建築物後方的倉庫裡。", "note": "❌ 干擾｜【單字/片語】單字 `warehouse`（n. 倉庫）；單字 `warehouse/facility`（n. 倉庫／廠區）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}, {"label": "B", "en": "Sure, let me print your receipt.", "zh": "當然，我來印您的收據。", "note": "❌ 干擾｜【單字/片語】單字 `receipt`（n. 收據）｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}, {"label": "C", "en": "Because we have limited stock and it sells quickly.", "zh": "因為目前庫存有限，而且這款賣得很快。", "note": "✅ 正解｜【單字/片語】單字 `stock`（n. 庫存）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}], "answer": "C", "tip": "Why 問原因：limited stock and it sells quickly（庫存有限且熱銷，C）為 4-2 必考理由句型。", "stemAnalysis": {"vocab": "`portable`（adj. 便攜的）", "grammar": "Wh- 疑問句（`Why` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）；疑問句助動詞倒裝 `should + 主詞 + buy`（助動詞移至主詞前，後方動詞維持原形）"}}, {"id": 8, "promptEn": "If I order the silver tablet for later, when will it arrive?", "promptZh": "如果我先預訂銀色平板等之後再拿，何時會到貨？", "options": [{"label": "A", "en": "It's currently on order, so the arrival date is uncertain.", "zh": "目前正在訂貨中，所以到貨日期還不確定。", "note": "✅ 正解｜【單字/片語】片語 `on order`（已下單訂購中）；單字 `order`（n./v. 訂單；訂購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "Yes, the silver case costs extra.", "zh": "是的，銀色保護殼要另外加價。", "note": "❌ 干擾｜【單字/片語】關鍵字 `silver`、`case`｜【文法】口語轉折／應答副詞開頭（常見答非所問或同音／重複字陷阱）"}, {"label": "C", "en": "I used a discount voucher at checkout.", "zh": "我在結帳時用了折價券。", "note": "❌ 干擾｜【單字/片語】單字 `voucher`（n. 折價券 = coupon）；單字 `discount`（n./v. 折扣）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（常見答非所問或同音／重複字陷阱）"}], "answer": "A", "tip": "4-2 狀態對照：on order → arrival date is uncertain（已訂購但交期未定，A）。", "stemAnalysis": {"vocab": "`order`（n./v. 訂單；訂購）", "grammar": "疑問句助動詞倒裝 `will + 主詞 + arrive`（助動詞移至主詞前，後方動詞維持原形）"}}], "part3": [{"title": "對話 1：筆電庫存與急單調貨", "lines": [{"speaker": "W", "gender": "female", "text": "Excuse me, I'm looking for a lightweight laptop for frequent business travel."}, {"speaker": "M", "gender": "male", "text": "Our X200 model is very durable and long-lasting, though we only have two on hand right now."}, {"speaker": "W", "gender": "female", "text": "Actually, our team needs five units by next Tuesday. Is there any way I could get them?"}, {"speaker": "M", "gender": "male", "text": "Let me check our main warehouse. I can rush order the other three so you get all five on Monday."}], "zhLines": ["女：不好意思，我在找適合經常出差的輕量筆電。", "男：我們的 X200 機型非常耐用持久，不過手邊現在只有兩台。", "女：其實我們團隊下週二前需要五台。有辦法拿到嗎？", "男：我查一下總倉。我可以幫您下急單調另外三台，讓您週一拿到全部五台。"], "questions": [{"id": 9, "q": "How many X200 laptops are immediately available in the store?", "qZh": "店內目前立即可取的 X200 筆電有幾台？", "options": [{"label": "A", "en": "Three units", "zh": "三台", "note": "❌ 干擾｜【單字/片語】關鍵字 `Three`、`units`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "Two units", "zh": "兩台", "note": "✅ 正解｜【單字/片語】關鍵字 `Two`、`units`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "C", "en": "Five units", "zh": "五台", "note": "❌ 干擾｜【單字/片語】關鍵字 `Five`、`units`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "Seven units", "zh": "七台", "note": "❌ 干擾｜【單字/片語】關鍵字 `Seven`、`units`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "B", "tip": "細節定位：we only have two on hand right now（手邊現貨只有兩台，B）。", "stemAnalysis": {"vocab": "`available`（adj. 可取得的、有空的）；`store / shop`（n. 商店、門市）", "grammar": "Wh- 疑問句（`How many` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）"}}, {"id": 10, "q": "How will the man fulfill the full request?", "qZh": "男士將如何滿足客戶的全部需求？", "options": [{"label": "A", "en": "By offering a used display model", "zh": "提供二手展示機", "note": "❌ 干擾｜【單字/片語】單字 `model`（n. 型號）｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "By recommending a desktop computer", "zh": "改推薦桌上型電腦", "note": "❌ 干擾｜【單字/片語】關鍵字 `recommending`、`desktop`｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "By placing a rush order for three more", "zh": "再下急單補調三台", "note": "✅ 正解｜【單字/片語】單字 `rush order`（n. 急單）；單字 `order`（n./v. 訂單；訂購）｜【文法】時間／條件介系詞片語搭配（語意與題目精準吻合）"}, {"label": "D", "en": "By asking the woman to come back next month", "zh": "請女士下個月再來", "note": "❌ 干擾｜【單字/片語】關鍵字 `asking`、`woman`｜【文法】時間／條件介系詞片語搭配（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "C", "tip": "結尾行動：rush order the other three（急單調貨另外三台，C）。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "疑問句助動詞倒裝＋被動語態 `will ... request`（助動詞移至主詞前，後方維持原形 `be + p.p.`）；Wh- 疑問句（`How` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）；疑問句助動詞倒裝 `will + 主詞 + request`（助動詞移至主詞前，後方動詞維持原形）"}}], "analysis": {"vocab": "`on hand`（片語：手邊現有庫存）；`lightweight`（adj. 輕量的）；`durable / sturdy`（adj. 耐用的、堅固的）；`unit`（n. 件、單位）；`order`（n./v. 訂單；訂購）", "grammar": "情態助動詞結構 `could get`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）"}}, {"title": "對話 2：展示廳選購與替代方案", "lines": [{"speaker": "M", "gender": "male", "text": "I'm interested in the Pro-Jet portable printer, but the tag says it's sold out."}, {"speaker": "W", "gender": "female", "text": "Yes, that model is temporarily unavailable. Would you like to see a product demonstration of our new S100 instead?"}, {"speaker": "M", "gender": "male", "text": "Does it have similar specifications and weight?"}, {"speaker": "W", "gender": "female", "text": "It's actually lighter, and we have much better availability in both black and silver."}], "zhLines": ["男：我對 Pro-Jet 可攜式印表機有興趣，但標籤寫已售罄。", "女：是的，那款暫時缺貨。您想改看新款 S100 的產品實機展示嗎？", "男：它的規格和重量相近嗎？", "女：其實它更輕巧，而且黑色和銀色的供貨狀況都充裕得多。"], "questions": [{"id": 11, "q": "Why can't the man buy the Pro-Jet printer today?", "qZh": "男士為何今天買不到 Pro-Jet 印表機？", "options": [{"label": "A", "en": "It is too heavy to carry.", "zh": "它太重不方便攜帶。", "note": "❌ 干擾｜【單字/片語】關鍵字 `heavy`、`carry`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "It is only sold online.", "zh": "它只在網路上販售。", "note": "❌ 干擾｜【單字/片語】關鍵字 `sold`、`online`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Its price increased today.", "zh": "它今天漲價了。", "note": "❌ 干擾｜【單字/片語】單字 `price/fee/charge`（n. 價格／費用）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "It is out of stock.", "zh": "目前已售罄缺貨。", "note": "✅ 正解｜【單字/片語】片語 `out of stock`（缺貨 = unavailable）；單字 `stock`（n. 庫存）｜【文法】被動語態 `be + p.p.`（主詞為受詞）（語意與題目精準吻合）"}], "answer": "D", "tip": "同義轉換：sold out / temporarily unavailable ↔ out of stock（D）。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`Why` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）"}}, {"id": 12, "q": "What advantage does the S100 have over the Pro-Jet?", "qZh": "S100 相較於 Pro-Jet 有什麼優勢？", "options": [{"label": "A", "en": "It weighs less and is easier to get.", "zh": "重量更輕且更容易買到現貨。", "note": "✅ 正解｜【單字/片語】關鍵字 `weighs`、`less`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "It includes a free leather case.", "zh": "附贈免費皮革保護套。", "note": "❌ 干擾｜【單字/片語】關鍵字 `includes`、`free`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "It prints twice as fast.", "zh": "列印速度快兩倍。", "note": "❌ 干擾｜【單字/片語】關鍵字 `prints`、`twice`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "It comes with a five-year refund policy.", "zh": "附帶五年退款政策。", "note": "❌ 干擾｜【單字/片語】單字 `refund`（n./v. 退款）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "A", "tip": "細節整合：lighter（更輕）＋ better availability（供貨較佳），對應 A。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）"}}], "analysis": {"vocab": "`sold out`（片語：已售罄）；`product demonstration`（n. 產品實機展示）；`portable`（adj. 便攜的）；`specifications`（n. 規格明細）；`availability`（n. 供貨狀況）", "grammar": "主詞＋動詞＋受詞基本句構（核對主詞單複數一致、動詞時態與介系詞搭配）"}}], "part4": [{"title": "獨白 1：展示廳產品示範公告", "gender": "male", "text": "Good afternoon, shoppers. At 3:00 p.m. today, our technical specialist will hold a live product demonstration of our newest lightweight tablets near the main entrance. Feel free to look around, test the devices, and ask about specifications. If you have a specific need for your office, our staff can also recommend alternative products.", "zhText": "各位顧客午安。今天下午三點，我們的技術專員將在主入口附近舉辦最新款輕量平板的現場產品展示。歡迎隨意逛逛、體驗實機並詢問規格。若您的辦公室有特定需求，店員也能推薦替代產品。", "questions": [{"id": 13, "q": "What will take place at 3:00 p.m.?", "qZh": "下午三點將舉行什麼活動？", "options": [{"label": "A", "en": "A clearance sale on office chairs", "zh": "辦公椅出清特賣", "note": "❌ 干擾｜【單字/片語】關鍵字 `clearance`、`sale`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "A live demonstration of new tablets", "zh": "新款平板的現場展示", "note": "✅ 正解｜【單字/片語】關鍵字 `live`、`demonstration`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "C", "en": "A store closing announcement", "zh": "商店打烊廣播", "note": "❌ 干擾｜【單字/片語】關鍵字 `store`、`closing`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "A software training workshop", "zh": "軟體操作訓練坊", "note": "❌ 干擾｜【單字/片語】關鍵字 `software`、`training`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "B", "tip": "獨白核心事件：live product demonstration of our newest lightweight tablets（B）。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）；情態助動詞結構 `will take`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）"}}, {"id": 14, "q": "What can staff do for visitors with special office requirements?", "qZh": "店員能為有特殊辦公需求的訪客做什麼？", "options": [{"label": "A", "en": "Waive all sales taxes", "zh": "免除所有營業稅", "note": "❌ 干擾｜【單字/片語】單字 `waive`（v. 免除費用）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "Offer free overnight shipping", "zh": "提供免費隔夜配送", "note": "❌ 干擾｜【單字/片語】單字 `ship`（v. 出貨、運送）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Suggest alternative options", "zh": "建議替代產品選項", "note": "✅ 正解｜【單字/片語】單字 `alternative`（n./adj. 替代方案）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "D", "en": "Repair broken printers", "zh": "維修故障印表機", "note": "❌ 干擾｜【單字/片語】關鍵字 `Repair`、`broken`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "C", "tip": "同義轉換：recommend alternative products ↔ suggest alternative options（C）。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）；情態助動詞結構 `can staff`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）"}}], "analysis": {"vocab": "`product demonstration`（n. 產品實機展示）；`lightweight`（adj. 輕量的）；`specifications`（n. 規格明細）；`alternative(ly)`（n./adj./adv. 替代方案／作為替代）；`recommend`（v. 建議、推薦）", "grammar": "條件／時間副詞子句 `If ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `will hold`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）"}}, {"title": "獨白 2：採購部商品選購語音留言", "gender": "female", "text": "Hi Mark, this is Jenny from the procurement team. I visited the showroom earlier to check inventory on the portable scanners we need for the field staff. Unfortunately, the model we wanted has limited stock left and sells quickly. I suggest we place an order for ten units immediately rather than waiting until next week.", "zhText": "嗨馬克，我是採購團隊的珍妮。我稍早去展示廳確認外勤人員所需可攜式掃描器的庫存。很遺憾我們要的型號庫存所剩不多且賣得很快。我建議我們立即下單訂購十台，不要等到下週。", "questions": [{"id": 15, "q": "Why did Jenny visit the showroom?", "qZh": "珍妮為何前往展示廳？", "options": [{"label": "A", "en": "To return a defective laptop", "zh": "退回故障筆電", "note": "❌ 干擾｜【單字/片語】單字 `laptop`（n. 筆記型電腦）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "B", "en": "To attend a trade show", "zh": "參加商業展覽", "note": "❌ 干擾｜【單字/片語】關鍵字 `attend`、`trade`｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "To pay an overdue invoice", "zh": "支付逾期發票", "note": "❌ 干擾｜【單字/片語】單字 `invoice`（n. 發票、請款單）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "To verify item availability", "zh": "確認商品庫存狀況", "note": "✅ 正解｜【單字/片語】單字 `availability`（n. 供貨狀況）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}], "answer": "D", "tip": "同義轉換：check inventory ↔ verify item availability（確認庫存／供貨狀況，D）。", "stemAnalysis": {"vocab": "本句以商務情境高頻動詞與名詞搭配為主，建議搭配中譯熟記常用動賓搭配。", "grammar": "Wh- 疑問句（`Why` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）"}}, {"id": 16, "q": "What does Jenny recommend doing?", "qZh": "珍妮建議採取什麼行動？", "options": [{"label": "A", "en": "Purchasing ten scanners right away", "zh": "立即購買十台掃描器", "note": "✅ 正解｜【單字/片語】片語 `right away`（立刻 = immediately）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "B", "en": "Continuing to browse other stores", "zh": "繼續逛其他店家", "note": "❌ 干擾｜【單字/片語】單字 `browse`（v. 瀏覽選購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "C", "en": "Waiting for a seasonal discount", "zh": "等待季節性折扣", "note": "❌ 干擾｜【單字/片語】單字 `discount`（n./v. 折扣）；單字 `discount`（n. 折扣）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}, {"label": "D", "en": "Reducing the order to two units", "zh": "將訂單減為兩台", "note": "❌ 干擾｜【單字/片語】單字 `order`（n./v. 訂單；訂購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（與文章／對話細節（時間、對象或數字）不符）"}], "answer": "A", "tip": "建議句：place an order for ten units immediately（立即下單訂購十台，A）。", "stemAnalysis": {"vocab": "`recommend`（v. 建議、推薦）", "grammar": "Wh- 疑問句（`What` 開頭詢問具體資訊，作答時鎖定對應的時間、地點、方式或對象，不可用 Yes/No 回答）"}}], "analysis": {"vocab": "`portable`（adj. 便攜的）；`inventory`（n. 庫存）；`unit`（n. 件、單位）；`order`（n./v. 訂單；訂購）；`suggest`（v. 建議、暗示）", "grammar": "不定詞片語 `to check`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）；現在完成式 `has limited`（have/has + p.p.，表已完成或從過去持續至今的狀態）"}}], "part5": [{"id": 17, "q": "Because of _______ stock, popular portable printers often sell out before Friday.", "qZh": "因為庫存有限，熱門的可攜式印表機常在週五前就售罄。", "options": [{"label": "A", "en": "limit", "zh": "限制（名詞／動詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `limit`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "limited", "zh": "有限的（形容詞，limited stock）", "note": "✅ 正解｜【單字/片語】關鍵字 `limited`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（語意與題目精準吻合）"}, {"label": "C", "en": "limiting", "zh": "限制性的（現在分詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `limiting`｜【文法】分詞／動詞時態變化（核對主動或被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "limitation", "zh": "限制（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `limitation`｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}], "answer": "B", "tip": "4-2 固定搭配：limited stock（庫存有限），形容詞修飾名詞 stock（B）。", "stemAnalysis": {"vocab": "`because of`（介系詞片語：因為 + 名詞）；`portable`（adj. 便攜的）", "grammar": "原因副詞子句 `Because ...`（引導完整主詞＋動詞子句說明原因；注意與介系詞 `because of / due to + N` 區別）；介系詞片語 `Because of`（介系詞後接名詞／動名詞，精準標示原因、期限或條件）"}}, {"id": 18, "q": "This new laptop is light enough to be truly _______ for staff who travel every week.", "qZh": "這款新筆電輕巧到對每週出差的員工來說真正便於攜帶。", "options": [{"label": "A", "en": "portably", "zh": "便攜地（副詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `portably`｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "portability", "zh": "便攜性（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `portability`｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "portable", "zh": "可攜式的（形容詞）", "note": "✅ 正解｜【單字/片語】單字 `portable`（adj. 便攜的）｜【文法】形容詞字尾（修飾名詞）（語意與題目精準吻合）"}, {"label": "D", "en": "portions", "zh": "部分（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `portions`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}], "answer": "C", "tip": "be 動詞後接形容詞作補語：truly portable（真正可攜式的，C）。", "stemAnalysis": {"vocab": "`portable`（adj. 便攜的）", "grammar": "被動語態 `is light`（be + p.p.，主詞為動作承受者）；關係子句 `staff who travel every week...`（關係代名詞引導形容詞子句，後位修飾先行詞）"}}, {"id": 19, "q": "When a requested item is _______, our sales team offers an alternative with similar features.", "qZh": "當顧客詢問的商品缺貨時，我們的銷售團隊會提供功能相近的替代品。", "options": [{"label": "A", "en": "availability", "zh": "供貨狀況（名詞）", "note": "❌ 干擾｜【單字/片語】單字 `availability`（n. 供貨狀況）｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "available", "zh": "有貨的（語意相反）", "note": "❌ 干擾｜【單字/片語】關鍵字 `available`｜【文法】形容詞字尾（修飾名詞）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "availably", "zh": "可得地（罕用副詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `availably`｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "unavailable", "zh": "買不到的；缺貨的（= out of stock）", "note": "✅ 正解｜【單字/片語】關鍵字 `unavailable`｜【文法】形容詞字尾（修飾名詞）（語意與題目精準吻合）"}], "answer": "D", "tip": "語意邏輯：需提供替代品表示原商品「缺貨」，且 be 動詞後接形容詞 unavailable（D）。", "stemAnalysis": {"vocab": "`unavailable`（adj. 缺貨的、無法取得的）；`alternative(ly)`（n./adj./adv. 替代方案／作為替代）；`offer`（v./n. 提供；優惠）；`product / item`（n. 產品；品項）", "grammar": "主詞＋動詞＋受詞基本句構（核對主詞單複數一致、動詞時態與介系詞搭配）"}}, {"id": 20, "q": "To attract more corporate buyers, the store decided to _______ its office supply selection.", "qZh": "為了吸引更多企業買家，這家店決定使辦公用品的選擇更加多樣化。", "options": [{"label": "A", "en": "diversify", "zh": "使多樣化（原形動詞）", "note": "✅ 正解｜【單字/片語】單字 `diversify`（v. 使多樣化）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（語意與題目精準吻合）"}, {"label": "B", "en": "diverse", "zh": "多樣的（形容詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `diverse`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "diversity", "zh": "多樣性（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `diversity`｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "diversification", "zh": "多樣化（名詞）", "note": "❌ 干擾｜【單字/片語】關鍵字 `diversification`｜【文法】名詞字尾（接在冠詞／介系詞／所有格後）（詞性或字彙搭配不符空格語意）"}], "answer": "A", "tip": "decide to + 原形動詞：diversify its selection（使選擇多樣化，A）。", "stemAnalysis": {"vocab": "`diversify`（v. 使多樣化）；`select`（v. 選擇、挑選）；`buyer`（n. 買家、採購人員）；`store / shop`（n. 商店、門市）", "grammar": "不定詞片語 `To attract`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}}], "part6": [{"passageId": "422_p6_1", "title": "段落填空：展示廳選購與庫存確認回覆", "body": "Dear Ms. Wu,\n\nThank you for visiting our showroom to [21] our newest office printers. After checking our inventory, we found that the white compact model is currently [22] and sells quickly. [23] If you prefer the black version, we have five units on hand and can prepare your order [24].", "zhBody": "吳小姐您好：\n\n感謝您蒞臨展示廳瀏覽我們最新的辦公印表機。經查詢庫存後，我們發現白色輕巧款目前庫存有限且銷售迅速。若您仍希望保留該款，我們可立即為您下單預留。若您不介意黑色款，我們手邊有五台現貨可立即為您備貨。", "questions": [{"id": 21, "q": "Blank [21]", "qZh": "第 21 格（動詞搭配）", "options": [{"label": "A", "en": "waive", "zh": "免除", "note": "❌ 干擾｜【單字/片語】單字 `waive`（v. 免除費用）｜【文法】及物／不及物動詞（核對受詞與主動／被動語意）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "browse", "zh": "瀏覽；隨意看看（= look around）", "note": "✅ 正解｜【單字/片語】單字 `browse`（v. 瀏覽選購）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（語意與題目精準吻合）"}, {"label": "C", "en": "postpone", "zh": "延後", "note": "❌ 干擾｜【單字/片語】單字 `postpone`（v. 延期 = delay）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "dismantle", "zh": "拆除", "note": "❌ 干擾｜【單字/片語】關鍵字 `dismantle`｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}], "answer": "B", "tip": "4-2 核心動詞：browse our newest office printers（瀏覽最新辦公印表機，B）。", "stemAnalysis": {"vocab": "`browse`", "grammar": "不定詞片語 `to browse`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}}, {"id": 22, "q": "Blank [22]", "qZh": "第 22 格（庫存狀態）", "options": [{"label": "A", "en": "free of charge", "zh": "免費", "note": "❌ 干擾｜【單字/片語】片語 `free of charge`（免費、免運）；單字 `price/fee/charge`（n. 價格／費用）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "in transit", "zh": "運送中", "note": "❌ 干擾｜【單字/片語】片語 `in transit`（運送途中）｜【文法】詞性／字彙語意辨析（核對空格前後搭配詞）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "in limited stock", "zh": "庫存有限", "note": "✅ 正解｜【單字/片語】單字 `stock`（n. 庫存）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}, {"label": "D", "en": "after tax", "zh": "稅後", "note": "❌ 干擾｜【單字/片語】片語 `after tax`（稅後 = plus tax）；單字 `tax`（n. 稅金）｜【文法】時間／條件介系詞片語搭配（詞性或字彙搭配不符空格語意）"}], "answer": "C", "tip": "與後段 sells quickly 呼應：is currently in limited stock（目前庫存有限，C）。", "stemAnalysis": {"vocab": "`in limited stock`；`inventory`（n. 庫存）；`check`（v./n. 檢查、確認）；`find`（v. 找到、發現）", "grammar": "主詞＋動詞＋受詞基本句構（核對主詞單複數一致、動詞時態與介系詞搭配）"}}, {"id": 23, "q": "Blank [23]", "qZh": "第 23 格（句子插入題）", "options": [{"label": "A", "en": "All trade show booths must be cleared by Sunday.", "zh": "所有商展攤位須於週日前撤除。", "note": "❌ 干擾｜【單字/片語】關鍵字 `trade`、`show`｜【文法】被動語態 `be + p.p.`（主詞為受詞）（詞性或字彙搭配不符空格語意）"}, {"label": "B", "en": "Please attach two credit references to your application.", "zh": "請在申請表附上兩份信用證明。", "note": "❌ 干擾｜【單字/片語】單字 `credit references`（n. 信用證明）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "Late payment fees apply after thirty days.", "zh": "超過三十天將收取逾期滯納金。", "note": "❌ 干擾｜【單字/片語】關鍵字 `Late`、`payment`｜【文法】時間／條件介系詞片語搭配（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "We recommend placing an order today if you want to reserve one.", "zh": "若您想預留一台，建議您今天就下單。", "note": "✅ 正解｜【單字/片語】單字 `order`（n./v. 訂單；訂購）｜【文法】主詞＋動詞＋受詞基本句構（核對時態與語意）（語意與題目精準吻合）"}], "answer": "D", "tip": "前句說「白色款庫存有限且熱銷」，自然銜接「建議今日下單預留」（D）。", "stemAnalysis": {"vocab": "`on hand`（片語：手邊現有庫存）；`unit`（n. 件、單位）；`prefer`（v. 偏好、較喜歡）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `can prepare`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）；不定詞片語 `to reserve`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}}, {"id": 24, "q": "Blank [24]", "qZh": "第 24 格（副詞搭配）", "options": [{"label": "A", "en": "immediately", "zh": "立即（= right away）", "note": "✅ 正解｜【單字/片語】單字 `immediately`（adv. 立即）｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（語意與題目精準吻合）"}, {"label": "B", "en": "alternatively", "zh": "不然；作為替代（語意不合句尾）", "note": "❌ 干擾｜【單字/片語】單字 `alternatively`（adv. 作為替代方案）｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}, {"label": "C", "en": "uncertainly", "zh": "不確定地", "note": "❌ 干擾｜【單字/片語】關鍵字 `uncertainly`｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}, {"label": "D", "en": "exclusively", "zh": "專門地", "note": "❌ 干擾｜【單字/片語】關鍵字 `exclusively`｜【文法】副詞 `-ly`（修飾動詞／形容詞／全句）（詞性或字彙搭配不符空格語意）"}], "answer": "A", "tip": "prepare your order immediately（立即為您備妥訂單，A）。", "stemAnalysis": {"vocab": "`immediately`；`on hand`（片語：手邊現有庫存）；`unit`（n. 件、單位）；`order`（n./v. 訂單；訂購）；`prefer`（v. 偏好、較喜歡）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `can prepare`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）；不定詞片語 `to reserve`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}}], "analysis": {"vocab": "`on hand`（片語：手邊現有庫存）；`browse`（v. 瀏覽選購）；`inventory`（n. 庫存）；`unit`（n. 件、單位）；`order`（n./v. 訂單；訂購）", "grammar": "條件／時間副詞子句 `if ...`（若指未來時間，子句用現在簡單式代替未來式「主將從現」）；情態助動詞結構 `can prepare`（助動詞後接原形動詞，表達語氣、建議、義務或未來承諾）；不定詞片語 `to browse`（to + 原形動詞，常用於表達目的「為了⋯⋯」或動詞補語）"}}]};
+    const STORAGE_KEY = MOCK_DATA.storageKey;
+
+    let answers = {};
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) answers = JSON.parse(s) || {}; } catch (e) {}
+
+    let currentPart = 'all';
+    let currentAccent = 'auto';
+    let currentRate = 1.0;
+    const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+    const IS_IOS_EDGE = IS_IOS && /EdgiOS|Edg\/|Edge/i.test(navigator.userAgent);
+    const AUDIO_BASE = (location.pathname.indexOf('/practice') !== -1) ? '../../../assets/audio' : '../../assets/audio';
+    const VOICE_KEY_MAP = {
+      'en-US:male': 'us_m', 'en-US:female': 'us_f',
+      'en-GB:male': 'uk_m', 'en-GB:female': 'uk_f',
+      'en-CA:male': 'ca_m', 'en-CA:female': 'ca_f',
+      'en-AU:male': 'au_m', 'en-AU:female': 'au_f'
+    };
+    const localAudioVoices = new Set();
+    function hasLocalAudio() { return localAudioVoices.size > 0; }
+    function normAudioText(text) {
+      return String(text || '').replace(/\.\.\./g, '').replace(/\s+/g, ' ').trim();
+    }
+    function audioTextHash(text) {
+      const s = normAudioText(text);
+      let h1 = 0x811c9dc5 >>> 0;
+      let h2 = 0x9e3779b9 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 ^= c;
+        h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      }
+      return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    }
+    let spriteWatchTimer = null;
+    let localAudioManifest = null;
+    function clearSpriteWatcher() {
+      if (spriteWatchTimer) { clearInterval(spriteWatchTimer); spriteWatchTimer = null; }
+    }
+    function getLocalAudioUrl(text, accent, gender) {
+      const key = VOICE_KEY_MAP[`${accent}:${gender}`];
+      if (!key || !localAudioVoices.has(key)) return null;
+      const cleaned = normAudioText(text);
+      if (!cleaned) return null;
+      return `${AUDIO_BASE}/${key}/${audioTextHash(cleaned)}.mp3`;
+    }
+    function playLocalAudioFile(text, accent, gender, rate, onDone, onMiss) {
+      const key = VOICE_KEY_MAP[`${accent}:${gender}`];
+      const hasSprite = localAudioManifest && localAudioManifest.mode === 'sprite' && localAudioManifest.sprites && localAudioManifest.sprites[key];
+      if (!key || (!hasSprite && !localAudioVoices.has(key))) { if (onMiss) onMiss(); return false; }
+      const cleaned = normAudioText(text);
+      if (!cleaned) { if (onMiss) onMiss(); return false; }
+      const hash = audioTextHash(cleaned);
+      const effRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0));
+
+      // Mode 1: Audio Sprite (chunked <= 18 MB per MP3 for GitHub Web UI upload!)
+      if (localAudioManifest && localAudioManifest.mode === 'sprite') {
+        const sp = localAudioManifest.sprites && localAudioManifest.sprites[key];
+        const clip = sp && sp.clips && sp.clips[hash];
+        if (!clip) { if (onMiss) onMiss(); return false; }
+        let fileName = sp.file || '';
+        let startSec = 0;
+        let durSec = 0.5;
+        if (clip.length >= 3 && Array.isArray(sp.files)) {
+          fileName = sp.files[Number(clip[0]) || 0] || '';
+          startSec = Number(clip[1]) || 0;
+          durSec = Number(clip[2]) || 0.5;
+        } else {
+          startSec = Number(clip[0]) || 0;
+          durSec = Number(clip[1]) || 0.5;
+        }
+        if (!fileName) { if (onMiss) onMiss(); return false; }
+        const endSec = startSec + durSec + 0.08;
+        const spriteUrl = `${AUDIO_BASE}/${fileName}`;
+        stopEdgeAudio();
+        const myId = edgeAudioRunId;
+        const audio = getEdgeAudio();
+        let settled = false;
+        const done = (ok) => {
+          if (settled || myId !== edgeAudioRunId) return;
+          settled = true;
+          clearSpriteWatcher();
+          audio.onended = null;
+          audio.onerror = null;
+          audio.onloadedmetadata = null;
+          audio.oncanplay = null;
+          audio.muted = false;
+          try { audio.pause(); } catch (e) {}
+          if (ok) { if (onDone) onDone(); }
+          else { if (onMiss) onMiss(); }
+        };
+        const startWatcher = () => {
+          clearSpriteWatcher();
+          const maxMs = Math.max(3000, Math.round((durSec / effRate) * 1000) + 4500);
+          const startedAt = Date.now();
+          spriteWatchTimer = setInterval(() => {
+            if (myId !== edgeAudioRunId) { clearSpriteWatcher(); return; }
+            if (audio.currentTime >= endSec || (Date.now() - startedAt) > maxMs) {
+              done(true);
+            }
+          }, 25);
+        };
+        audio.onended = () => done(true);
+        audio.onerror = () => done(false);
+
+        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+          audio.muted = false;
+          try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => done(false));
+          startWatcher();
+        } else {
+          let readyHandled = false;
+          const onReady = () => {
+            if (readyHandled || myId !== edgeAudioRunId) return;
+            readyHandled = true;
+            audio.onloadedmetadata = null;
+            audio.oncanplay = null;
+            try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
+            audio.muted = false;
+            const p2 = audio.play();
+            if (p2 && typeof p2.catch === 'function') p2.catch(() => done(false));
+            startWatcher();
+          };
+          audio.dataset.spriteUrl = spriteUrl;
+          audio.onloadedmetadata = onReady;
+          audio.oncanplay = onReady;
+          audio.muted = true;
+          audio.src = spriteUrl;
+          const p0 = audio.play();
+          if (p0 && typeof p0.catch === 'function') p0.catch(() => {});
+        }
+        return true;
+      }
+
+      // Mode 2: Legacy per-file MP3 fallback
+      const url = getLocalAudioUrl(text, accent, gender);
+      if (!url) { if (onMiss) onMiss(); return false; }
+      stopEdgeAudio();
+      const myId = edgeAudioRunId;
+      const audio = getEdgeAudio();
+      delete audio.dataset.spriteUrl;
+      audio.muted = false;
+      let settled = false;
+      const done = (ok) => {
+        if (settled || myId !== edgeAudioRunId) return;
+        settled = true;
+        audio.onended = null;
+        audio.onerror = null;
+        if (ok) { if (onDone) onDone(); }
+        else { if (onMiss) onMiss(); }
+      };
+      audio.onended = () => done(true);
+      audio.onerror = () => done(false);
+      audio.src = url;
+      try { audio.playbackRate = effRate; } catch (e) {}
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => done(false));
+      }
+      return true;
+    }
+    function loadLocalAudioManifest() {
+      if (typeof fetch !== 'function') return;
+      fetch(`${AUDIO_BASE}/manifest.json`, { cache: 'no-cache' })
+        .then(r => (r && r.ok ? r.json() : null))
+        .then(data => {
+          if (data && Array.isArray(data.voices) && data.voices.length > 0) {
+            localAudioManifest = data;
+            localAudioVoices.clear();
+            data.voices.forEach(v => localAudioVoices.add(String(v)));
+            syncTestAccentOptions();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function useOnlineAudio() { return IS_IOS_EDGE; }
+    let edgeAudioEl = null;
+    let edgeAudioRunId = 0;
+    function getEdgeAudio() {
+      if (!edgeAudioEl) {
+        edgeAudioEl = new Audio();
+        edgeAudioEl.setAttribute('playsinline', '');
+      }
+      return edgeAudioEl;
+    }
+    function stopEdgeAudio() {
+      edgeAudioRunId += 1;
+      clearSpriteWatcher();
+      if (edgeAudioEl) {
+        try {
+          edgeAudioEl.onended = null;
+          edgeAudioEl.onerror = null;
+          edgeAudioEl.onloadedmetadata = null;
+          edgeAudioEl.oncanplay = null;
+          edgeAudioEl.muted = false;
+          edgeAudioEl.pause();
+        } catch (e) {}
+      }
+    }
+    function splitTtsChunks(text, maxLen = 150) {
+      const s = String(text || '').trim();
+      if (!s) return [];
+      if (s.length <= maxLen) return [s];
+      const parts = s.match(/[^.!?;,。！？；，]+[.!?;,。！？；，]*/g) || [s];
+      const chunks = [];
+      let cur = '';
+      for (const p of parts) {
+        if ((cur + p).length > maxLen && cur) { chunks.push(cur.trim()); cur = p; }
+        else cur += p;
+      }
+      if (cur.trim()) chunks.push(cur.trim());
+      return chunks;
+    }
+    function buildEdgeTtsUrls(chunk, lang) {
+      const q = encodeURIComponent(chunk);
+      const isZh = String(lang || '').toLowerCase().startsWith('zh');
+      if (isZh) {
+        return [`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-TW&q=${q}`];
+      }
+      const l = String(lang || 'en-US');
+      const isUk = l.toLowerCase().startsWith('en-gb') || l.toLowerCase().startsWith('en-au');
+      return [
+        `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUk ? 1 : 2}`,
+        `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(l)}&q=${q}`
+      ];
+    }
+    function playEdgeAudioText(text, lang, rate, onDone, onErr) {
+      const chunks = splitTtsChunks(text, 150);
+      if (!chunks.length) { if (onDone) onDone(); return; }
+      stopEdgeAudio();
+      const myId = edgeAudioRunId;
+      const audio = getEdgeAudio();
+      let ci = 0;
+      const playChunk = () => {
+        if (myId !== edgeAudioRunId) return;
+        if (ci >= chunks.length) { if (onDone) onDone(); return; }
+        const urls = buildEdgeTtsUrls(chunks[ci++], lang);
+        let ui = 0;
+        const tryUrl = () => {
+          if (myId !== edgeAudioRunId) return;
+          if (ui >= urls.length) { if (onErr) onErr(); return; }
+          audio.onended = () => { if (myId === edgeAudioRunId) playChunk(); };
+          audio.onerror = () => { if (myId === edgeAudioRunId) tryUrl(); };
+          delete audio.dataset.spriteUrl; audio.muted = false; audio.src = urls[ui++];
+          try { audio.playbackRate = Math.max(0.5, Math.min(2.0, Number(rate) || 1.0)); } catch (e) {}
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { if (myId === edgeAudioRunId) tryUrl(); });
+          }
+        };
+        tryUrl();
+      };
+      playChunk();
+    }
+    let voices = [];
+
+    const FULL_TEST_VOICES = [
+      { value: 'en-US:male', accent: 'en-US', gender: 'male', label: '美式男音' },
+      { value: 'en-US:female', accent: 'en-US', gender: 'female', label: '美式女音' },
+      { value: 'en-GB:male', accent: 'en-GB', gender: 'male', label: '英式男音' },
+      { value: 'en-GB:female', accent: 'en-GB', gender: 'female', label: '英式女音' },
+      { value: 'en-CA:male', accent: 'en-CA', gender: 'male', label: '加拿大男音' },
+      { value: 'en-CA:female', accent: 'en-CA', gender: 'female', label: '加拿大女音' },
+      { value: 'en-AU:male', accent: 'en-AU', gender: 'male', label: '澳式男音' },
+      { value: 'en-AU:female', accent: 'en-AU', gender: 'female', label: '澳式女音' }
+    ];
+    function syncTestAccentOptions() {
+      const sel = document.getElementById('accentSelect');
+      if (!sel) return;
+      let opts = [];
+      if (hasLocalAudio()) {
+        const picked = FULL_TEST_VOICES
+          .filter(x => localAudioVoices.has(VOICE_KEY_MAP[x.value]))
+          .map(x => ({ value: x.value, label: x.label }));
+        opts = [{ value: 'auto', label: '自動輪播（美加／英澳互配）' }, ...picked];
+      } else if (useOnlineAudio()) {
+        opts = [
+          { value: 'auto', label: '自動輪播（美英音檔互配）' },
+          { value: 'en-US:female', label: '美式音檔（US）' },
+          { value: 'en-GB:female', label: '英式音檔（UK）' }
+        ];
+      } else if (voices.length > 0) {
+        const seenUri = new Set();
+        const picked = [];
+        const addItem = (item, requireGender) => {
+          const r = resolveVoice(item.accent, item.gender);
+          if (!r.voice || normalizeAccent(r.voice.lang, '') !== item.accent) return;
+          const hay = `${r.voice.name || ''} ${r.voice.voiceURI || ''}`;
+          const gMatch = item.gender === 'male' ? MALE_RE.test(hay) : FEMALE_RE.test(hay);
+          if (requireGender && !gMatch) return;
+          const key = r.voice.voiceURI || r.voice.name;
+          if (seenUri.has(key)) return;
+          seenUri.add(key);
+          const sn = IS_IOS ? String(r.voice.name || '').split('(')[0].trim() : '';
+          picked.push({ value: item.value, label: sn ? `${item.label}（${sn}）` : item.label });
+        };
+        FULL_TEST_VOICES.forEach(it => addItem(it, true));
+        FULL_TEST_VOICES.forEach(it => addItem(it, false));
+        const hasCa = picked.some(x => x.value.startsWith('en-CA'));
+        opts = [{ value: 'auto', label: hasCa ? '自動輪播（美加／英澳互配）' : '自動輪播（依已裝語音）' }, ...picked];
+      } else if (IS_IOS) {
+        opts = [{ value: 'auto', label: '自動輪播（依已裝語音）' }];
+      } else {
+        opts = [{ value: 'auto', label: '自動輪播（美加／英澳互配）' }, ...FULL_TEST_VOICES.map(x => ({ value: x.value, label: x.label }))];
+      }
+      if (!opts.some(o => o.value === currentAccent)) currentAccent = 'auto';
+      sel.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+      sel.value = currentAccent;
+    }
+    function loadVoices() {
+      loadLocalAudioManifest();
+    if (!useOnlineAudio() && 'speechSynthesis' in window) {
+        voices = window.speechSynthesis.getVoices() || [];
+        syncTestAccentOptions();
+      }
+    }
+    if (!useOnlineAudio() && 'speechSynthesis' in window) {
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = () => {
+          loadVoices();
+          if (!IS_IOS && document.getElementById('questionsContainer')) renderQuestions();
+        };
+      }
+    }
+
+    const ACCENT_POOL = ['en-US', 'en-GB', 'en-CA', 'en-AU'];
+    const PAIRED_ACCENT = {
+      'en-US': 'en-CA',
+      'en-CA': 'en-US',
+      'en-GB': 'en-AU',
+      'en-AU': 'en-GB',
+    };
+    function parseSelectedVoice() {
+      if (!currentAccent || currentAccent === 'auto') return { accent: null, gender: null };
+      const parts = currentAccent.split(':');
+      return { accent: parts[0] || 'en-US', gender: parts[1] || null };
+    }
+    function getQuestionAccent(seed, offset = 0) {
+      const sel = parseSelectedVoice();
+      if (sel.accent) return sel.accent;
+      const n = Math.abs(parseInt(seed, 10) || 0) + offset;
+      return ACCENT_POOL[n % ACCENT_POOL.length];
+    }
+    function getPairedAccent(baseAccent) {
+      const sel = parseSelectedVoice();
+      if (sel.accent) return sel.accent;
+      return PAIRED_ACCENT[baseAccent] || baseAccent;
+    }
+    function getEffectiveGender(defaultGender = 'female') {
+      const sel = parseSelectedVoice();
+      return sel.gender || defaultGender;
+    }
+
+    const MALE_RE = /\b(?:male|guy|ryan|christopher|eric|thomas|william|liam|oliver|daniel|arthur|gordon|james|jamie|lee|malcolm|aaron|evan|nathan|tom|david|mark|george|alex|sean|richard)\b|en-us-x-(?:iom|tpd|iol)|en-gb-x-(?:gbd|rjs)|en-au-x-(?:aub|aud)|en-ca-x-(?:cac|cad)/i;
+    const FEMALE_RE = /\b(?:female|woman|aria|jenny|ava|allison|michelle|sara|sonia|libby|maisie|natasha|annette|clara|samantha|karen|catherine|victoria|kathy|kate|martha|stephanie|matilda|noelle|zoe|moira|tessa|serena|susan|hazel|zira|nicky|fiona|hayley)\b|en-us-x-(?:sfg|tpf|iog|iob)|en-gb-x-(?:gba|gbb|gbc)|en-au-x-(?:aua|auc)|en-ca-x-(?:caa|cab)/i;
+    const ROBOTIC_HINTS = ['espeak', 'compact', 'microsoft david', 'microsoft zira', 'microsoft mark', 'microsoft george', 'microsoft hazel', 'microsoft susan', 'microsoft heera', 'microsoft ravi', 'microsoft sean', 'microsoft linda', 'microsoft richard', 'microsoft james', 'microsoft catherine', 'fred', 'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'eddy', 'flo', 'good news', 'grandma', 'grandpa', 'hysterical', 'jester', 'junior', 'kathy', 'organ', 'princess', 'ralph', 'reed', 'rocko', 'sandy', 'shelley', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'];
+
+    function scoreVoice(v, gender = 'female') {
+      const name = (v.name || '').toLowerCase();
+      const uri = (v.voiceURI || '').toLowerCase();
+      const hay = `${name} ${uri}`;
+      let s = 0;
+      if (/online|natural|neural|wavenet|studio/.test(name)) s += 120;
+      else if (name.includes('google')) s += 90;
+      else if (/enhanced|premium/.test(name)) s += 75;
+      else if (!v.localService) s += 45;
+      if (ROBOTIC_HINTS.some(h => name.includes(h))) s -= 160;
+      const isMale = MALE_RE.test(hay);
+      const isFemale = FEMALE_RE.test(hay);
+      if (gender === 'male') {
+        if (isMale && !isFemale) s += 55;
+        else if (isFemale && !isMale) s -= 45;
+      } else {
+        if (isFemale && !isMale) s += 55;
+        else if (isMale && !isFemale) s -= 45;
+      }
+      return s;
+    }
+
+    function normalizeAccent(lang, fallback = 'en-US') {
+      if (!lang) return fallback;
+      const norm = lang.replace('_', '-').toLowerCase();
+      if (norm.startsWith('en-gb')) return 'en-GB';
+      if (norm.startsWith('en-au')) return 'en-AU';
+      if (norm.startsWith('en-ca')) return 'en-CA';
+      if (norm.startsWith('en-us')) return 'en-US';
+      return fallback;
+    }
+
+    function resolveVoice(accent, gender = 'female') {
+      if (!voices.length) loadVoices();
+      const target = (accent || 'en-US').toLowerCase();
+      const enPool = voices.filter(v => {
+        if (!v.lang || !v.lang.toLowerCase().startsWith('en')) return false;
+        if (IS_IOS) {
+          const vname = (v.name || '').toLowerCase();
+          const vuri = (v.voiceURI || '').toLowerCase();
+          if (/eloquence|novelty/.test(vuri) || ROBOTIC_HINTS.some(h => h !== 'compact' && vname.includes(h))) return false;
+        }
+        return true;
+      });
+      if (!enPool.length) return { voice: null, actualAccent: accent || 'en-US' };
+      const exactPool = enPool.filter(v => v.lang.replace('_', '-').toLowerCase() === target);
+      const sortBest = (arr) => [...arr].sort((a, b) => scoreVoice(b, gender) - scoreVoice(a, gender));
+      const bestExact = sortBest(exactPool)[0];
+      const bestAny = sortBest(enPool)[0];
+      let chosen = bestExact;
+      if (!chosen || (scoreVoice(chosen, gender) < 0 && bestAny && scoreVoice(bestAny, gender) >= 30)) {
+        chosen = bestAny;
+      }
+      if (!chosen) chosen = enPool[0];
+      return { voice: chosen, actualAccent: normalizeAccent(chosen.lang, accent) };
+    }
+
+    const ACCENT_ZH = {
+      'en-US': '美式',
+      'en-GB': '英式',
+      'en-CA': '加拿大',
+      'en-AU': '澳式',
+    };
+    function getVoiceLabel(accent, gender = 'female') {
+      const effGender = getEffectiveGender(gender);
+      const resolved = resolveVoice(accent, effGender);
+      const a = ACCENT_ZH[resolved.actualAccent] || '美式';
+      const g = effGender === 'male' ? '男音' : '女音';
+      return `${a}${g}`;
+    }
+
+    let speechTimer = null;
+    let speechRunId = 0;
+    let activeSpeakRestore = null;
+    let activeSpeakBtn = null;
+    let activeUtteranceRef = null;
+    function isSpeakingActive(btn = null) {
+      const active = Boolean(speechTimer || activeSpeakBtn || (window.speechSynthesis && window.speechSynthesis.speaking));
+      if (!btn) return active;
+      return active && activeSpeakBtn === btn;
+    }
+    function stopSpeech(skipCancel = false) {
+      speechRunId += 1;
+      if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+      stopEdgeAudio();
+      if (!useOnlineAudio() && !skipCancel && 'speechSynthesis' in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+      activeSpeakBtn = null;
+      activeUtteranceRef = null;
+      if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
+    }
+
+    function speakSequence(segments, btn, opts = {}) {
+      if (!hasLocalAudio() && !useOnlineAudio() && !('speechSynthesis' in window)) return;
+      const wasSpeaking = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending || speechTimer);
+      const isLoop = Boolean(opts && opts.loop);
+      const loopPauseMs = (opts && opts.loopPauseMs) || (segments.length > 1 ? 1800 : 1300);
+      stopSpeech(!wasSpeaking);
+      const runId = speechRunId;
+      let idx = 0;
+      if (btn) {
+        activeSpeakBtn = btn;
+        const origHtml = btn.innerHTML;
+        const origClass = btn.className;
+        const origW = btn.getBoundingClientRect().width;
+        if (origW > 0) {
+          btn.style.width = `${origW}px`;
+          btn.style.justifyContent = 'center';
+        }
+        activeSpeakRestore = () => {
+          activeSpeakBtn = null;
+          btn.innerHTML = origHtml;
+          btn.className = origClass;
+          btn.style.width = '';
+          btn.style.justifyContent = '';
+        };
+        if (isLoop) {
+          btn.classList.add('!bg-rose-600', '!text-white', '!border-rose-600');
+          btn.innerHTML = (origW > 0 && origW < 52) ? '<span>⏹️</span>' : '<span>⏹️</span><span>停止</span>';
+        } else {
+          btn.innerHTML = (origW > 0 && origW < 52) ? '<span>⏹️</span>' : '<span>⏹️</span><span>停止</span>';
+        }
+      }
+      function finish() {
+        activeSpeakBtn = null;
+        if (activeSpeakRestore) { const fn = activeSpeakRestore; activeSpeakRestore = null; fn(); }
+      }
+      function next() {
+        speechTimer = null;
+        if (runId !== speechRunId) return;
+        if (idx >= segments.length) {
+          if (isLoop) {
+            const rateSel = document.getElementById('rateSelect');
+            if (rateSel) currentRate = Number(rateSel.value) || 1.0;
+            const effRate = Number(currentRate) || 1.0;
+            const wait = Math.round(loopPauseMs / effRate);
+            speechTimer = setTimeout(() => { idx = 0; next(); }, wait);
+            return;
+          }
+          finish();
+          return;
+        }
+        const seg = segments[idx++];
+        const selVoice = parseSelectedVoice();
+        const targetAccent = selVoice.accent || seg.accent || 'en-US';
+        const targetGender = selVoice.gender || seg.gender || 'female';
+        const resolved = resolveVoice(targetAccent, targetGender);
+        const rateSel = document.getElementById('rateSelect');
+        if (rateSel) currentRate = Number(rateSel.value) || 1.0;
+        const effRate = Number(currentRate) || 1.0;
+        const onSegDone = () => {
+          if (runId !== speechRunId) return;
+          const wait = seg.pauseAfter ? Math.round(seg.pauseAfter / effRate) : 0;
+          if (wait > 0 && idx < segments.length) {
+            speechTimer = setTimeout(next, wait);
+          } else if (idx >= segments.length && isLoop) {
+            const lWait = Math.round(loopPauseMs / effRate);
+            speechTimer = setTimeout(() => { idx = 0; next(); }, lWait);
+          } else {
+            if (wasSpeaking && !useOnlineAudio()) { speechTimer = setTimeout(next, 40); } else { next(); }
+          }
+        };
+        const playSegFallback = () => {
+          if (runId !== speechRunId) return;
+          if (useOnlineAudio()) {
+            playEdgeAudioText(seg.text, targetAccent, effRate, onSegDone, () => { if (runId === speechRunId) finish(); });
+            return;
+          }
+          if (!('speechSynthesis' in window)) { finish(); return; }
+          const u = new SpeechSynthesisUtterance(seg.text);
+          u.lang = (resolved.voice && resolved.voice.lang) ? resolved.voice.lang.replace('_', '-') : targetAccent;
+          u.rate = effRate;
+          u.pitch = 1.0;
+          u.volume = 1.0;
+          if (resolved.voice) u.voice = resolved.voice;
+          u.onend = onSegDone;
+          u.onerror = () => { if (runId === speechRunId) finish(); };
+          activeUtteranceRef = u;
+          try {
+            if (!IS_IOS && window.speechSynthesis.paused) window.speechSynthesis.resume();
+            window.speechSynthesis.speak(u);
+          } catch (e) { if (runId === speechRunId) finish(); }
+        };
+        if (hasLocalAudio()) {
+          const ok = playLocalAudioFile(seg.text, targetAccent, targetGender, effRate, onSegDone, playSegFallback);
+          if (ok) return;
+        }
+        playSegFallback();
+      }
+      if (wasSpeaking) {
+        speechTimer = setTimeout(next, 80);
+      } else {
+        next();
+      }
+    }
+
+    function saveAnswers() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {} }
+
+    function getAllFlatQuestions() {
+      const list = [];
+      (MOCK_DATA.part1 || []).forEach(q => list.push({ part: 'p1', ...q }));
+      (MOCK_DATA.part2 || []).forEach(q => list.push({ part: 'p2', ...q }));
+      (MOCK_DATA.part3 || []).forEach(c => c.questions.forEach(q => list.push({ part: 'p3', ...q })));
+      (MOCK_DATA.part4 || []).forEach(t => t.questions.forEach(q => list.push({ part: 'p4', ...q })));
+      (MOCK_DATA.part5 || []).forEach(q => list.push({ part: 'p5', ...q }));
+      (MOCK_DATA.part6 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p6', ...q })));
+      (MOCK_DATA.part7 || []).forEach(p => p.questions.forEach(q => list.push({ part: 'p7', ...q })));
+      return list;
+    }
+
+    function buildTabs() {
+      const tabsEl = document.getElementById('partTabs');
+      const all = getAllFlatQuestions();
+      const defs = [
+        { key: 'all', label: `全部 (${all.length})` },
+        { key: 'p1', label: `P1 照片 (${(MOCK_DATA.part1||[]).length})` },
+        { key: 'p2', label: `P2 應答 (${(MOCK_DATA.part2||[]).length})` },
+        { key: 'p3', label: `P3 對話 (${(MOCK_DATA.part3||[]).reduce((a,c)=>a+c.questions.length,0)})` },
+        { key: 'p4', label: `P4 獨白 (${(MOCK_DATA.part4||[]).reduce((a,t)=>a+t.questions.length,0)})` },
+        { key: 'p5', label: `P5 單句 (${(MOCK_DATA.part5||[]).length})` },
+        { key: 'p6', label: `P6 段落 (${(MOCK_DATA.part6||[]).reduce((a,p)=>a+p.questions.length,0)})` }
+      ];
+      if ((MOCK_DATA.part7 || []).length > 0) {
+        defs.push({ key: 'p7', label: `P7 閱讀 (${MOCK_DATA.part7.reduce((a,p)=>a+p.questions.length,0)})` });
+      }
+      tabsEl.innerHTML = '';
+      defs.forEach(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.part = d.key;
+        b.textContent = d.label;
+        b.className = 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        b.addEventListener('click', () => { stopSpeech(); currentPart = d.key; updatePartTabs(); renderQuestions(); });
+        tabsEl.appendChild(b);
+      });
+      updatePartTabs();
+    }
+
+    function updatePartTabs() {
+      document.querySelectorAll('.part-tab').forEach(b => {
+        b.className = b.dataset.part === currentPart
+          ? 'part-tab px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white'
+          : 'part-tab px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function updateStats() {
+      const all = getAllFlatQuestions();
+      const done = all.filter(q => answers[q.id]).length;
+      const ok = all.filter(q => answers[q.id] === q.answer).length;
+      const pct = done > 0 ? Math.round((ok / done) * 100) : 0;
+      document.getElementById('statProgress').textContent = `${done} / ${all.length}`;
+      document.getElementById('statScore').textContent = `${ok} (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${Math.round((done / all.length) * 100)}%`;
+
+      const bottomBar = document.getElementById('bottomCompleteBar');
+      if (all.length > 0 && done === all.length) {
+        bottomBar.classList.remove('hidden');
+        document.getElementById('bottomCompleteStats').textContent = `總共 ${all.length} 題，答對 ${ok} 題（正確率 ${pct}%）`;
+      } else {
+        bottomBar.classList.add('hidden');
+      }
+    }
+
+    function selectAnswer(qid, label) {
+      if (answers[qid]) return;
+      answers[qid] = label;
+      saveAnswers();
+      updateStats();
+      renderQuestions();
+      const all = getAllFlatQuestions();
+      if (all.length > 0 && all.every(q => answers[q.id])) {
+        showSummary(true);
+      }
+    }
+
+    function splitSentences(text) {
+      return String(text || '').replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(text || '')];
+    }
+
+    function createRepeatBtn(getSegs, cls = 'px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap', label = '🔁', loopPauseMs = null) {
+      const r = document.createElement('button');
+      r.type = 'button';
+      r.title = '重複播放（再按一次停止）';
+      r.className = `shrink-0 inline-flex items-center gap-1 ${cls}`;
+      r.innerHTML = label;
+      r.addEventListener('click', () => {
+        if (isSpeakingActive(r)) { stopSpeech(); return; }
+        const segs = getSegs();
+        if (segs && segs.length) speakSequence(segs, r, { loop: true, loopPauseMs });
+      });
+      return r;
+    }
+
+    function createMiniSpeakBtn(text, gender = 'female', accent = null, label = '🔊 朗讀') {
+      const box = document.createElement('span');
+      box.className = 'shrink-0 inline-flex items-center gap-1';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap';
+      b.innerHTML = label;
+      b.addEventListener('click', () => {
+        if (isSpeakingActive(b)) { stopSpeech(); return; }
+        const acc = accent || getQuestionAccent(1);
+        speakSequence([{ text, gender, accent: acc }], b);
+      });
+      const rb = createRepeatBtn(() => [{ text, gender, accent: accent || getQuestionAccent(1) }]);
+      box.appendChild(b);
+      box.appendChild(rb);
+      return box;
+    }
+
+    function renderStemAnalysisBox(q) {
+      if (!answers[q.id] || !q.stemAnalysis) return null;
+      const box = document.createElement('div');
+      box.className = 'mt-1.5 mb-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-700 space-y-0.5 leading-relaxed';
+      box.innerHTML = `<div><strong class="text-indigo-700">📘 題目單字/片語：</strong>${q.stemAnalysis.vocab}</div><div><strong class="text-emerald-700">📐 題目文法解析：</strong>${q.stemAnalysis.grammar}</div>`;
+      return box;
+    }
+
+    function renderOptionButtons(q, hideTextUntilAnswered = false, voiceGender = 'female', voiceAccent = null) {
+      const userAns = answers[q.id];
+      const isAnswered = Boolean(userAns);
+      const wrap = document.createElement('div');
+      wrap.className = 'grid grid-cols-1 gap-2 mt-2.5';
+      const qAccent = voiceAccent || getQuestionAccent(q.id);
+      const vLabel = getVoiceLabel(qAccent, voiceGender);
+
+      q.options.forEach(opt => {
+        if (!isAnswered) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-start justify-between gap-2 border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-medium';
+          const textHtml = hideTextUntilAnswered
+            ? `<span class="text-slate-500 italic">（Listen to option ${opt.label}）</span>`
+            : `<span>${opt.en}</span>`;
+          btn.innerHTML = `<span class="flex items-start gap-2.5"><span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}</span>`;
+          btn.addEventListener('click', () => selectAnswer(q.id, opt.label));
+          wrap.appendChild(btn);
+        } else {
+          const row = document.createElement('div');
+          let cls = 'w-full text-left px-3.5 py-2 rounded-xl border text-sm transition flex items-center justify-between gap-2 ';
+          if (opt.label === q.answer) cls += 'border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold';
+          else if (opt.label === userAns) cls += 'border-2 border-rose-400 bg-rose-50 text-rose-800 font-semibold';
+          else cls += 'border-slate-200 bg-slate-50 text-slate-500';
+          row.className = cls;
+
+          const textHtml = `<span>${opt.en}${opt.zh ? ` <span class="text-xs font-normal text-slate-500">(${opt.zh})</span>` : ''}${opt.note ? `<span class="block text-[11px] font-normal text-indigo-700 mt-1">📌 ${opt.note}</span>` : ''}</span>`;
+          const left = document.createElement('span');
+          left.className = 'flex items-start gap-2.5 min-w-0';
+          left.innerHTML = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 text-slate-700 font-extrabold text-xs shrink-0 mt-0.5">${opt.label}</span>${textHtml}`;
+
+          const optBtns = document.createElement('span');
+          optBtns.className = 'shrink-0 inline-flex items-center gap-1';
+          const playOpt = document.createElement('button');
+          playOpt.type = 'button';
+          playOpt.className = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap';
+          playOpt.innerHTML = `<span>🔊</span><span>${vLabel}</span>`;
+          playOpt.addEventListener('click', () => {
+            if (isSpeakingActive(playOpt)) { stopSpeech(); return; }
+            speakSequence([{ text: opt.en, gender: voiceGender, accent: qAccent }], playOpt);
+          });
+          const repeatOpt = createRepeatBtn(
+            () => [{ text: opt.en, gender: voiceGender, accent: qAccent }],
+            'px-2 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm transition whitespace-nowrap'
+          );
+          optBtns.appendChild(playOpt);
+          optBtns.appendChild(repeatOpt);
+
+          row.appendChild(left);
+          row.appendChild(optBtns);
+          wrap.appendChild(row);
+        }
+      });
+
+      if (isAnswered) {
+        const fb = document.createElement('div');
+        const isCorrect = userAns === q.answer;
+        fb.className = `mt-2.5 rounded-xl p-3 text-xs leading-relaxed ${isCorrect ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'}`;
+        const p2Label = getVoiceLabel(qAccent, 'female');
+        fb.innerHTML = `
+          <div class="font-bold mb-1">${isCorrect ? '✓ 答對！' : `✕ 答錯（正解：${q.answer}）`}</div>
+          ${q.qZh ? `<div class="text-slate-700 mb-1">題意：${q.qZh}</div>` : ''}
+          ${!q.promptEn && q.q && q.q.includes('_______') ? `<div class="flex flex-wrap items-center justify-between gap-2 text-slate-800 font-semibold mb-1"><span>完整句：${q.q.replace('_______', (q.options.find(o=>o.label===q.answer)||{}).en || '')}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀完整句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p5-full shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>` : ''}
+          <div>💡 解析：${q.tip}</div>
+
+        `;
+        const p5Btn = fb.querySelector('.play-p5-full');
+        if (p5Btn) {
+          const fullSent = q.q.replace('_______', (q.options.find(o => o.label === q.answer) || {}).en || '');
+          p5Btn.addEventListener('click', () => {
+            if (isSpeakingActive(p5Btn)) { stopSpeech(); return; }
+            speakSequence([{ text: fullSent, gender: 'female', accent: qAccent }], p5Btn);
+          });
+        }
+        const p5RepBtn = fb.querySelector('.repeat-p5-full');
+        if (p5RepBtn) {
+          const fullSent = q.q.replace('_______', (q.options.find(o => o.label === q.answer) || {}).en || '');
+          p5RepBtn.addEventListener('click', () => {
+            if (isSpeakingActive(p5RepBtn)) { stopSpeech(); return; }
+            speakSequence([{ text: fullSent, gender: 'female', accent: qAccent }], p5RepBtn, { loop: true });
+          });
+        }
+        wrap.appendChild(fb);
+      }
+      return wrap;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      const show = (p) => currentPart === 'all' || currentPart === p;
+
+      if (show('p1') && (MOCK_DATA.part1 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 1 照片描述（${MOCK_DATA.part1.length} 題）</h2>`;
+        MOCK_DATA.part1.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          const mediaHtml = q.img ? `<img src="${q.img}" alt="TOEIC Part 1 Photo ${q.id}" class="w-full max-w-lg mx-auto rounded-xl border border-slate-300 shadow-sm aspect-[4/3] object-cover grayscale" loading="lazy" />` : (q.svg || '');
+          const p1Accent = getQuestionAccent(q.id);
+          const p1Voice = getVoiceLabel(p1Accent, 'female');
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 1</span><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p1 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放 A–D（${p1Voice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div><div class="mb-3">${mediaHtml}</div>`;
+          const getP1Segs = () => {
+            const segs = [{ text: `Question ${q.id}.`, gender: 'female', accent: p1Accent, pauseAfter: 700 }];
+            q.options.forEach(o => {
+              segs.push({ text: `Option ${o.label}`, gender: 'female', accent: p1Accent, pauseAfter: 650 });
+              segs.push({ text: o.en, gender: 'female', accent: p1Accent, pauseAfter: 900 });
+            });
+            return segs;
+          };
+          const btn = card.querySelector('.play-p1');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP1Segs(), btn);
+          });
+          const repBtn = card.querySelector('.repeat-p1');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP1Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
+          });
+          card.appendChild(renderOptionButtons(q, true, 'female', p1Accent));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p2') && (MOCK_DATA.part2 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 2 應答問題（${MOCK_DATA.part2.length} 題）</h2>`;
+        MOCK_DATA.part2.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          const p2Accent = getQuestionAccent(q.id);
+          const p2OptAccent = getPairedAccent(p2Accent);
+          const p2QVoice = getVoiceLabel(p2Accent, 'female');
+          const p2AVoice = getVoiceLabel(p2OptAccent, 'male');
+          card.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Q${q.id} · Part 2</span><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放問句（${p2QVoice}）與 A–C（${p2AVoice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>`;
+          const getP2Segs = () => {
+            const segs = [
+              { text: `Question ${q.id}.`, gender: 'female', accent: p2Accent, pauseAfter: 700 },
+              { text: q.promptEn, gender: 'female', accent: p2Accent, pauseAfter: 900 },
+            ];
+            q.options.forEach(o => {
+              segs.push({ text: o.label, gender: 'male', accent: p2OptAccent, pauseAfter: 550 });
+              segs.push({ text: o.en, gender: 'male', accent: p2OptAccent, pauseAfter: 900 });
+            });
+            return segs;
+          };
+          const btn = card.querySelector('.play-p2');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP2Segs(), btn);
+          });
+          const repBtn = card.querySelector('.repeat-p2');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP2Segs(), repBtn, { loop: true, loopPauseMs: 1800 });
+          });
+          if (answers[q.id] && q.promptEn) {
+            const p2Label = getVoiceLabel(p2Accent, 'female');
+            const p2PromptBox = document.createElement('div');
+            p2PromptBox.className = 'mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 text-xs text-slate-800 font-semibold';
+            p2PromptBox.innerHTML = `<span>原文：${q.promptEn} <span class="font-normal text-slate-600">(${q.promptZh})</span></span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" class="play-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 重聽問句（${p2Label}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p2-prompt shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span>`;
+            const p2Btn = p2PromptBox.querySelector('.play-p2-prompt');
+            p2Btn.addEventListener('click', () => {
+              if (isSpeakingActive(p2Btn)) { stopSpeech(); return; }
+              speakSequence([{ text: q.promptEn, gender: 'female', accent: p2Accent }], p2Btn);
+            });
+            const p2RepBtn = p2PromptBox.querySelector('.repeat-p2-prompt');
+            p2RepBtn.addEventListener('click', () => {
+              if (isSpeakingActive(p2RepBtn)) { stopSpeech(); return; }
+              speakSequence([{ text: q.promptEn, gender: 'female', accent: p2Accent }], p2RepBtn, { loop: true });
+            });
+            card.appendChild(p2PromptBox);
+          }
+          const p2Sa = renderStemAnalysisBox(q);
+          if (p2Sa) card.appendChild(p2Sa);
+          card.appendChild(renderOptionButtons(q, true, 'male', p2OptAccent));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p3') && (MOCK_DATA.part3 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 3 簡短對話</h2>`;
+        MOCK_DATA.part3.forEach(conv => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = conv.questions.every(q => answers[q.id]);
+          const p3BaseId = conv.questions[0] ? conv.questions[0].id : 1;
+          const p3BaseAccent = getQuestionAccent(p3BaseId);
+          const p3SpeakerOrder = [...new Set(conv.lines.map(l => l.speaker))];
+          const spkAccent = (spk, g) => (p3SpeakerOrder.indexOf(spk) % 2 === 1 ? getPairedAccent(p3BaseAccent) : p3BaseAccent);
+          const p3Voices = [...new Set(conv.lines.map(l => `${l.speaker}:${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}`))].join(' · ');
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${conv.title}</h3><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放對話（${p3Voices}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>${conv.svg ? conv.svg : ''}${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-2">${conv.lines.map((l,i)=>`<div class="flex items-start justify-between gap-2"><div><strong class="text-indigo-700">${l.speaker}（${getVoiceLabel(spkAccent(l.speaker, l.gender), l.gender)}）:</strong> ${l.text}<br><span class="text-slate-500">${conv.zhLines[i]}</span></div><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p3-line="${i}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p3-line-repeat="${i}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}</div>` : ''}${allAns && conv.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 對話重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${conv.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${conv.analysis.grammar}</div></div>` : ''}`;
+          block.querySelectorAll('[data-p3-line]').forEach(lb => {
+            lb.addEventListener('click', () => {
+              if (isSpeakingActive(lb)) { stopSpeech(); return; }
+              const line = conv.lines[Number(lb.dataset.p3Line)];
+              if (line) speakSequence([{ text: line.text, gender: line.gender, accent: spkAccent(line.speaker, line.gender) }], lb);
+            });
+          });
+          block.querySelectorAll('[data-p3-line-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const line = conv.lines[Number(rb.dataset.p3LineRepeat)];
+              if (line) speakSequence([{ text: line.text, gender: line.gender, accent: spkAccent(line.speaker, line.gender) }], rb, { loop: true });
+            });
+          });
+          const getP3Segs = () => {
+            const p3Ids = conv.questions.map(q => q.id);
+            const p3Intro = p3Ids.length > 1
+              ? `Questions ${p3Ids[0]} through ${p3Ids[p3Ids.length - 1]} refer to the following conversation.`
+              : `Question ${p3Ids[0]} refers to the following conversation.`;
+            return [
+              { text: p3Intro, gender: 'female', accent: getQuestionAccent(p3BaseId), pauseAfter: 900 },
+              ...conv.lines.map(l => ({ text: l.text, gender: l.gender, accent: spkAccent(l.speaker, l.gender), pauseAfter: 450 })),
+            ];
+          };
+          const btn = block.querySelector('.play-p3');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP3Segs(), btn);
+          });
+          const repBtn = block.querySelector('.repeat-p3');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP3Segs(), repBtn, { loop: true, loopPauseMs: 2000 });
+          });
+          conv.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            const qHdr = document.createElement('div');
+            qHdr.className = 'flex items-start justify-between gap-2';
+            qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
+            qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p4') && (MOCK_DATA.part4 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-indigo-600 pl-2.5">Part 4 簡短獨白</h2>`;
+        MOCK_DATA.part4.forEach(talk => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = talk.questions.every(q => answers[q.id]);
+          const p4BaseId = talk.questions[0] ? talk.questions[0].id : 1;
+          const p4Accent = getQuestionAccent(p4BaseId);
+          const p4Voice = getVoiceLabel(p4Accent, talk.gender);
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${talk.title}</h3><div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p4 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🔊 播放獨白（${p4Voice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p4 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-indigo-300 text-indigo-700 text-xs font-bold transition">🔁 重複</button></div></div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-indigo-700 mb-0.5">🎙️ ${p4Voice}</div>${splitSentences(talk.text).map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p4-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p4-sent-repeat="${si}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}<p class="text-slate-500 pt-1 border-t border-slate-200">${talk.zhText}</p></div>` : ''}${allAns && talk.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 獨白重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${talk.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${talk.analysis.grammar}</div></div>` : ''}`;
+          const p4Sents = splitSentences(talk.text);
+          block.querySelectorAll('[data-p4-sent]').forEach(sb => {
+            sb.addEventListener('click', () => {
+              if (isSpeakingActive(sb)) { stopSpeech(); return; }
+              const sTxt = (p4Sents[Number(sb.dataset.p4Sent)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: talk.gender, accent: p4Accent }], sb);
+            });
+          });
+          block.querySelectorAll('[data-p4-sent-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const sTxt = (p4Sents[Number(rb.dataset.p4SentRepeat)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: talk.gender, accent: p4Accent }], rb, { loop: true });
+            });
+          });
+          const getP4Segs = () => {
+            const p4Ids = talk.questions.map(q => q.id);
+            const p4Intro = p4Ids.length > 1
+              ? `Questions ${p4Ids[0]} through ${p4Ids[p4Ids.length - 1]} refer to the following talk.`
+              : `Question ${p4Ids[0]} refers to the following talk.`;
+            return [
+              { text: p4Intro, gender: 'female', accent: p4Accent, pauseAfter: 900 },
+              { text: talk.text, gender: talk.gender, accent: p4Accent },
+            ];
+          };
+          const btn = block.querySelector('.play-p4');
+          btn.addEventListener('click', () => {
+            if (isSpeakingActive(btn)) { stopSpeech(); return; }
+            speakSequence(getP4Segs(), btn);
+          });
+          const repBtn = block.querySelector('.repeat-p4');
+          repBtn.addEventListener('click', () => {
+            if (isSpeakingActive(repBtn)) { stopSpeech(); return; }
+            speakSequence(getP4Segs(), repBtn, { loop: true, loopPauseMs: 2000 });
+          });
+          talk.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            const qHdr = document.createElement('div');
+            qHdr.className = 'flex items-start justify-between gap-2';
+            qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-indigo-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
+            qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      }
+
+      if (show('p5') && (MOCK_DATA.part5 || []).length) {
+        const sec = document.createElement('div');
+        sec.className = 'space-y-3';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">Part 5 句子填空（${MOCK_DATA.part5.length} 題）</h2>`;
+        MOCK_DATA.part5.forEach(q => {
+          const card = document.createElement('div');
+          card.id = `q_${q.id}`;
+          card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm';
+          card.innerHTML = `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-block mb-2">Q${q.id} · Part 5</span><p class="text-sm font-bold text-slate-900">${q.q}</p>`;
+          const p5Sa = renderStemAnalysisBox(q);
+          if (p5Sa) card.appendChild(p5Sa);
+          card.appendChild(renderOptionButtons(q, false));
+          sec.appendChild(card);
+        });
+        container.appendChild(sec);
+      }
+
+      const renderPassageSection = (key, title, list, badgeCls) => {
+        if (!show(key) || !(list || []).length) return;
+        const sec = document.createElement('div');
+        sec.className = 'space-y-4';
+        sec.innerHTML = `<h2 class="text-sm font-extrabold text-slate-800 border-l-4 border-emerald-600 pl-2.5">${title}</h2>`;
+        list.forEach(p => {
+          const block = document.createElement('div');
+          block.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3';
+          const allAns = p.questions.every(q => answers[q.id]);
+          const bodyHtml = p.body.replace(/\[(\d+)\]/g, `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded ${badgeCls} font-extrabold text-xs">[$1]</span>`).replace(/\n/g, '<br>');
+          let completedBody = p.body;
+          if (key === 'p6') {
+            p.questions.forEach(q => {
+              const ansEn = (q.options.find(o => o.label === q.answer) || {}).en || '';
+              completedBody = completedBody.replace(`[${q.id}]`, ansEn);
+            });
+          }
+          const pAccent = getQuestionAccent(p.questions[0] ? p.questions[0].id : 1);
+          const pVoice = getVoiceLabel(pAccent, 'female');
+          const pSents = allAns ? splitSentences(completedBody) : [];
+          block.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100"><h3 class="text-xs sm:text-sm font-extrabold text-slate-900">${p.title}</h3>${allAns ? `<div class="flex items-center gap-1.5 flex-wrap"><button type="button" class="play-p67 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🔊 朗讀全文（${pVoice}）</button><button type="button" title="重複播放（再按一次停止）" class="repeat-p67 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 text-emerald-700 text-xs font-bold transition">🔁 重複</button></div>` : ''}</div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-800 leading-relaxed">${bodyHtml}</div>${allAns ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"><div class="text-[11px] font-bold text-emerald-700">🔊 逐句朗讀練習</div>${pSents.map((s,si)=>`<div class="flex items-start justify-between gap-2"><span>${s.trim()}</span><span class="shrink-0 inline-flex items-center gap-1"><button type="button" data-p67-sent="${si}" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔊 朗讀</button><button type="button" data-p67-sent-repeat="${si}" title="重複播放（再按一次停止）" class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-indigo-600 hover:text-white border border-slate-300 text-[11px] font-bold text-slate-700 transition">🔁</button></span></div>`).join('')}</div>` : ''}${allAns ? `<div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 leading-relaxed"><strong>全文中譯：</strong><br>${p.zhBody.replace(/\n/g, '<br>')}</div>` : ''}${allAns && p.analysis ? `<div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs text-slate-700 space-y-1 leading-relaxed"><div class="font-bold text-indigo-800">📖 文章重點解析（單字・片語・文法）</div><div><span class="font-bold text-amber-700">【單字/片語】</span>${p.analysis.vocab}</div><div><span class="font-bold text-emerald-700">【文法】</span>${p.analysis.grammar}</div></div>` : ''}`;
+          const p67Btn = block.querySelector('.play-p67');
+          if (p67Btn) {
+            p67Btn.addEventListener('click', () => {
+              if (isSpeakingActive(p67Btn)) { stopSpeech(); return; }
+              speakSequence([{ text: completedBody, gender: 'female', accent: pAccent }], p67Btn);
+            });
+          }
+          const p67RepBtn = block.querySelector('.repeat-p67');
+          if (p67RepBtn) {
+            p67RepBtn.addEventListener('click', () => {
+              if (isSpeakingActive(p67RepBtn)) { stopSpeech(); return; }
+              speakSequence([{ text: completedBody, gender: 'female', accent: pAccent }], p67RepBtn, { loop: true, loopPauseMs: 2000 });
+            });
+          }
+          block.querySelectorAll('[data-p67-sent]').forEach(sb => {
+            sb.addEventListener('click', () => {
+              if (isSpeakingActive(sb)) { stopSpeech(); return; }
+              const sTxt = (pSents[Number(sb.dataset.p67Sent)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: 'female', accent: pAccent }], sb);
+            });
+          });
+          block.querySelectorAll('[data-p67-sent-repeat]').forEach(rb => {
+            rb.addEventListener('click', () => {
+              if (isSpeakingActive(rb)) { stopSpeech(); return; }
+              const sTxt = (pSents[Number(rb.dataset.p67SentRepeat)] || '').trim();
+              if (sTxt) speakSequence([{ text: sTxt, gender: 'female', accent: pAccent }], rb, { loop: true });
+            });
+          });
+          p.questions.forEach(q => {
+            const qBox = document.createElement('div');
+            qBox.id = `q_${q.id}`;
+            qBox.className = 'pt-2.5 border-t border-slate-100';
+            const qHdr = document.createElement('div');
+            qHdr.className = 'flex items-start justify-between gap-2';
+            qHdr.innerHTML = `<div class="text-sm font-bold text-slate-900"><span class="text-emerald-600 mr-1">Q${q.id}.</span>${q.q}</div>`;
+            if (key === 'p7') qHdr.appendChild(createMiniSpeakBtn(q.q, 'female', getQuestionAccent(q.id), '🔊 朗讀題目'));
+            qBox.appendChild(qHdr);
+            const saBox = renderStemAnalysisBox(q);
+            if (saBox) qBox.appendChild(saBox);
+            qBox.appendChild(renderOptionButtons(q, false));
+            block.appendChild(qBox);
+          });
+          sec.appendChild(block);
+        });
+        container.appendChild(sec);
+      };
+
+      renderPassageSection('p6', 'Part 6 段落填空', MOCK_DATA.part6, 'bg-emerald-100 text-emerald-800');
+      renderPassageSection('p7', 'Part 7 閱讀理解', MOCK_DATA.part7, 'bg-amber-100 text-amber-800');
+    }
+
+    function showSummary(isCompleted = false) {
+      const allCheck = getAllFlatQuestions();
+      const doneCheck = allCheck.filter(q => answers[q.id]).length;
+      const okCheck = allCheck.filter(q => answers[q.id] === q.answer).length;
+      const pctCheck = doneCheck > 0 ? Math.round((okCheck / doneCheck) * 100) : 0;
+      const heading = document.getElementById('summaryHeading');
+      const sub = document.getElementById('summarySub');
+      if (isCompleted || (allCheck.length > 0 && doneCheck === allCheck.length)) {
+        heading.textContent = '🎉 全部測驗完成！成績總結';
+        sub.textContent = `總共 ${allCheck.length} 題，答對 ${okCheck} 題（正確率 ${pctCheck}%）— 可點右側「重新測驗（重考）」再練一次`;
+      } else {
+        heading.textContent = '📊 測驗成績總結';
+        sub.textContent = `目前已作答 ${doneCheck} / ${allCheck.length} 題`;
+      }
+      const panel = document.getElementById('summaryPanel');
+      const grid = document.getElementById('summaryGrid');
+      const wrongWrap = document.getElementById('summaryWrongWrap');
+      const wrongList = document.getElementById('summaryWrongList');
+      const all = getAllFlatQuestions();
+      const parts = [
+        { key: 'p1', name: 'P1 照片' }, { key: 'p2', name: 'P2 應答' },
+        { key: 'p3', name: 'P3 對話' }, { key: 'p4', name: 'P4 獨白' },
+        { key: 'p5', name: 'P5 單句' }, { key: 'p6', name: 'P6 段落' }
+      ];
+      if ((MOCK_DATA.part7 || []).length) parts.push({ key: 'p7', name: 'P7 閱讀' });
+      grid.innerHTML = '';
+      parts.forEach(pt => {
+        const sub = all.filter(q => q.part === pt.key);
+        const done = sub.filter(q => answers[q.id]).length;
+        const ok = sub.filter(q => answers[q.id] === q.answer).length;
+        const card = document.createElement('div');
+        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+        card.innerHTML = `<div class="text-[11px] font-bold text-slate-600">${pt.name}</div><div class="text-sm font-extrabold text-slate-900">${ok} / ${sub.length}</div><div class="text-[10px] text-slate-500">已答 ${done}</div>`;
+        grid.appendChild(card);
+      });
+      const wrongs = all.filter(q => answers[q.id] && answers[q.id] !== q.answer);
+      wrongList.innerHTML = '';
+      if (wrongs.length) {
+        wrongWrap.classList.remove('hidden');
+        wrongs.forEach(q => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold';
+          btn.textContent = `Q${q.id}(${answers[q.id]}/${q.answer})`;
+          btn.addEventListener('click', () => {
+            currentPart = 'all'; updatePartTabs(); renderQuestions();
+            const el = document.getElementById(`q_${q.id}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          wrongList.appendChild(btn);
+        });
+      } else wrongWrap.classList.add('hidden');
+      panel.classList.remove('hidden');
+    }
+
+    function retakeTest() {
+      stopSpeech();
+      answers = {};
+      saveAnswers();
+      currentPart = 'all';
+      updatePartTabs();
+      document.getElementById('summaryPanel').classList.add('hidden');
+      updateStats();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('accentSelect').addEventListener('change', (e) => { stopSpeech(); currentAccent = e.target.value; renderQuestions(); });
+    document.getElementById('rateSelect').addEventListener('change', (e) => { stopSpeech(); currentRate = Number(e.target.value) || 1.0; });
+    document.getElementById('btnShowSummary').addEventListener('click', () => showSummary(false));
+    document.getElementById('btnBottomSummary').addEventListener('click', () => { showSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    document.getElementById('btnCloseSummary').addEventListener('click', () => document.getElementById('summaryPanel').classList.add('hidden'));
+    document.getElementById('btnResetAll').addEventListener('click', retakeTest);
+    document.getElementById('btnSaveUnified').addEventListener('click', () => {
+      if (window.ToeicSave) window.ToeicSave.exportAll(() => alert('已下載全站單一存檔 toeic_all_save.json（含學習進度＋單元練習＋模擬考）！'));
+    });
+    document.getElementById('btnLoadUnified').addEventListener('click', () => document.getElementById('fileLoadUnified').click());
+    document.getElementById('fileLoadUnified').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !window.ToeicSave) return;
+      window.ToeicSave.importFile(f, (res) => {
+        if (res.mode === 'unified') {
+          try { const s = localStorage.getItem(STORAGE_KEY); answers = s ? (JSON.parse(s) || {}) : {}; } catch (err) {}
+          updateStats();
+          renderQuestions();
+          alert(`已成功還原全站存檔（共 ${res.count} 筆紀錄）！`);
+        } else {
+          alert('這是舊版單一單元字卡檔，請在該單元字卡頁面匯入。');
+        }
+      }, () => alert('讀取存檔失敗，請確認為 .json 存檔。'));
+      e.target.value = '';
+    });
+    document.getElementById('btnRetakeSummary').addEventListener('click', retakeTest);
+    document.getElementById('btnRetakeBottom').addEventListener('click', retakeTest);
+
+    (function initRoundSwitcher() {
+      const m = /^toeic_ch4_([1-4])_practice_v([123])$/.exec(STORAGE_KEY || '');
+      const box = document.getElementById('roundSwitcher');
+      if (!m || !box) return;
+      const cur = Number(m[2]);
+      const rounds = [
+        { r: 1, label: '第 1 回（基礎核心）', href: '../practice/index.html' },
+        { r: 2, label: '第 2 回（進階搭配）', href: '../practice-2/index.html' },
+        { r: 3, label: '第 3 回（綜合實戰）', href: '../practice-3/index.html' },
+      ];
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-[11px] font-bold text-slate-500 mr-1">單元回合：</span>' + rounds.map(it => (
+        it.r === cur
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm">${it.label}</span>`
+          : `<a href="${it.href}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition">${it.label}</a>`
+      )).join('');
+    })();
+    buildTabs();
+    updateStats();
+    loadVoices();
+    syncTestAccentOptions();
+    if (IS_IOS && !useOnlineAudio()) {
+      setTimeout(() => { loadVoices(); syncTestAccentOptions(); }, 350);
+      setTimeout(() => { if (voices.length === 0) { loadVoices(); syncTestAccentOptions(); } }, 1000);
+    }
+    renderQuestions();
+  </script>
+</body>
+</html>
