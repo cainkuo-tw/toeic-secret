@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.23（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.24（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -551,10 +551,11 @@
         <button id="btnCloseSettings" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">關閉</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div class="space-y-3 text-xs">
         <div>
-          <label for="selectVoiceCombo" class="block font-bold text-slate-700 mb-1">英文語音（依裝置已安裝語音顯示）</label>
-          <select id="selectVoiceCombo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+          <label class="block font-bold text-slate-700 mb-1.5">英文語音（直接點選切換）</label>
+          <div id="voiceChipGrid" class="flex flex-wrap gap-1.5"></div>
+          <select id="selectVoiceCombo" class="hidden">
             <option value="en-US:male">美式男音</option>
             <option value="en-US:female">美式女音</option>
             <option value="en-GB:male">英式男音</option>
@@ -568,8 +569,17 @@
           <select id="selectGender" class="hidden"><option value="female">female</option><option value="male">male</option></select>
         </div>
         <div>
-          <label for="selectRate" class="block font-bold text-slate-700 mb-1">朗讀語速</label>
-          <select id="selectRate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-semibold text-slate-700">
+          <label class="block font-bold text-slate-700 mb-1.5">朗讀語速（直接點選切換）</label>
+          <div id="rateChipGrid" class="flex flex-wrap gap-1.5">
+            <button type="button" data-rate-val="0.73" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">0.73x</button>
+            <button type="button" data-rate-val="0.82" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">0.82x</button>
+            <button type="button" data-rate-val="0.91" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">0.91x</button>
+            <button type="button" data-rate-val="1.0" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">1.0x</button>
+            <button type="button" data-rate-val="1.09" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">1.09x</button>
+            <button type="button" data-rate-val="1.18" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">1.18x</button>
+            <button type="button" data-rate-val="1.27" class="rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition">1.27x</button>
+          </div>
+          <select id="selectRate" class="hidden">
             <option value="1.27">1.27x</option>
             <option value="1.18">1.18x</option>
             <option value="1.09">1.09x</option>
@@ -2527,6 +2537,8 @@
       btnModeQuiz: document.getElementById('btnModeQuiz'),
       btnModeCloze: document.getElementById('btnModeCloze'),
       btnModeHandsFree: document.getElementById('btnModeHandsFree'),
+      voiceChipGrid: document.getElementById('voiceChipGrid'),
+      rateChipGrid: document.getElementById('rateChipGrid'),
       selectVoiceCombo: document.getElementById('selectVoiceCombo'),
       backPhonetic: document.getElementById('backPhonetic'),
       frontNormalBox: document.getElementById('frontNormalBox'),
@@ -3278,12 +3290,36 @@
       } else {
         opts = FULL_VOICE_COMBOS.map(x => ({ value: x.value, label: x.label }));
       }
+      const activeVal = `${state.accent}:${state.gender}`;
       el.selectVoiceCombo.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
-      el.selectVoiceCombo.value = `${state.accent}:${state.gender}`;
+      el.selectVoiceCombo.value = activeVal;
+      if (el.voiceChipGrid) {
+        el.voiceChipGrid.innerHTML = opts.map(o => {
+          const active = o.value === activeVal;
+          const cls = active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 border-slate-200 hover:border-indigo-300';
+          return `<button type="button" data-voice-val="${o.value}" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${cls}">${o.label}</button>`;
+        }).join('');
+      }
+    }
+    function syncRateChips() {
+      if (!el.rateChipGrid) return;
+      const curNum = parseFloat(state.rate) || 1.0;
+      const curStr = curNum === 1 ? '1.0' : curNum.toFixed(2);
+      el.rateChipGrid.querySelectorAll('[data-rate-val]').forEach(btn => {
+        const active = btn.dataset.rateVal === curStr;
+        btn.className = `rate-chip px-2.5 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 border-slate-200 hover:border-indigo-300'
+        }`;
+      });
     }
 
     function updateVoiceStatus() {
       syncVoiceComboOptions();
+      syncRateChips();
       const _rv = parseFloat(state.rate) || 1.0; const rateLbl = _rv === 1 ? '1.0x' : `${_rv.toFixed(2)}x`;
       if (hasLocalAudio()) {
         el.voiceSummaryLabel.textContent = `${ACCENT_SHORT[state.accent] || '美式'}${state.gender === 'male' ? '男音' : '女音'} · ${rateLbl}`;
@@ -4770,6 +4806,30 @@
     // Voice Settings
     el.selectAccent.addEventListener('change', (e) => { state.accent = e.target.value; savePrefs(); updateVoiceStatus(); });
     el.selectGender.addEventListener('change', (e) => { state.gender = e.target.value; savePrefs(); updateVoiceStatus(); });
+    if (el.voiceChipGrid) {
+      el.voiceChipGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-voice-val]');
+        if (!btn) return;
+        const [acc, gen] = (btn.dataset.voiceVal || 'en-US:female').split(':');
+        state.accent = acc || 'en-US';
+        state.gender = gen || 'female';
+        if (el.selectVoiceCombo) el.selectVoiceCombo.value = `${state.accent}:${state.gender}`;
+        if (el.selectAccent) el.selectAccent.value = state.accent;
+        if (el.selectGender) el.selectGender.value = state.gender;
+        savePrefs();
+        updateVoiceStatus();
+      });
+    }
+    if (el.rateChipGrid) {
+      el.rateChipGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rate-val]');
+        if (!btn) return;
+        state.rate = btn.dataset.rateVal;
+        if (el.selectRate) el.selectRate.value = state.rate;
+        savePrefs();
+        updateVoiceStatus();
+      });
+    }
     el.selectRate.addEventListener('change', (e) => { state.rate = e.target.value; savePrefs(); updateVoiceStatus(); });
     el.chkAutoPlay.addEventListener('change', (e) => { state.autoPlay = e.target.checked; });
     el.btnTestVoice.addEventListener('click', () => {
@@ -5047,6 +5107,7 @@
     const normRate = (r) => { const n = Number(r); return n === 1 ? '1.0' : n.toFixed(2); };
     if (!ALLOWED_RATES.includes(normRate(state.rate))) state.rate = '1.0';
     el.selectRate.value = normRate(state.rate);
+    syncRateChips();
     el.chkUnlearnedOnly.checked = state.unlearnedOnly;
     if (!savedPrefs.category || savedPrefs.category === 'all') {
       const hasLearning = CARDS.some(c => getCardSrs(c.id).status === 'learning');
