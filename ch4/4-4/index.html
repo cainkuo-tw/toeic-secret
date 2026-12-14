@@ -481,7 +481,7 @@
         </div>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.24（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.25（2026-12-12 更新）</footer>
   </main>
 
   <!-- MODAL 1: LOOP PLAYBACK SETTINGS -->
@@ -3160,6 +3160,7 @@
           audio.onerror = null;
           audio.onloadedmetadata = null;
           audio.oncanplay = null;
+          audio.onseeked = null;
           audio.muted = false;
           try { audio.pause(); } catch (e) {}
           if (ok) { if (onDone) onDone(); }
@@ -3167,7 +3168,7 @@
         };
         const startWatcher = () => {
           clearSpriteWatcher();
-          const maxMs = Math.max(3000, Math.round((durSec / effRate) * 1000) + 4500);
+          const maxMs = Math.max(1800, Math.round((durSec / effRate) * 1000) + 1800);
           const startedAt = Date.now();
           spriteWatchTimer = setInterval(() => {
             if (myId !== edgeAudioRunId) { clearSpriteWatcher(); return; }
@@ -3179,12 +3180,36 @@
         audio.onended = () => done(true);
         audio.onerror = () => done(false);
 
-        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+        const startAtTarget = () => {
+          if (settled || myId !== edgeAudioRunId) return;
+          try { audio.pause(); } catch (e) {}
           audio.muted = false;
-          try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
-          const p = audio.play();
-          if (p && typeof p.catch === 'function') p.catch(() => done(false));
-          startWatcher();
+          const beginPlay = () => {
+            if (settled || myId !== edgeAudioRunId) return;
+            try { audio.playbackRate = effRate; } catch (e) {}
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => done(false));
+            startWatcher();
+          };
+          if (Math.abs((audio.currentTime || 0) - startSec) <= 0.15) {
+            beginPlay();
+            return;
+          }
+          let seekDone = false;
+          let seekTimer = null;
+          const afterSeek = () => {
+            if (seekDone || settled || myId !== edgeAudioRunId) return;
+            seekDone = true;
+            if (seekTimer) { clearTimeout(seekTimer); seekTimer = null; }
+            audio.onseeked = null;
+            beginPlay();
+          };
+          audio.onseeked = afterSeek;
+          try { audio.currentTime = startSec; } catch (e) {}
+          seekTimer = setTimeout(afterSeek, 180);
+        };
+        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+          startAtTarget();
         } else {
           let readyHandled = false;
           const onReady = () => {
@@ -3192,17 +3217,14 @@
             readyHandled = true;
             audio.onloadedmetadata = null;
             audio.oncanplay = null;
-            try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
-            audio.muted = false;
-            const p2 = audio.play();
-            if (p2 && typeof p2.catch === 'function') p2.catch(() => done(false));
-            startWatcher();
+            startAtTarget();
           };
           audio.dataset.spriteUrl = spriteUrl;
           audio.onloadedmetadata = onReady;
           audio.oncanplay = onReady;
           audio.muted = true;
           audio.src = spriteUrl;
+          try { audio.load(); } catch (e) {}
           const p0 = audio.play();
           if (p0 && typeof p0.catch === 'function') p0.catch(() => {});
         }

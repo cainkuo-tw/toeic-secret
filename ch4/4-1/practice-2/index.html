@@ -107,7 +107,7 @@
         <button id="btnRetakeBottom" type="button" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">🔄 重新測驗（重考）</button>
       </div>
     </section>
-    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.24（2026-12-12 更新）</footer>
+    <footer class="mt-8 pb-6 text-center text-xs text-slate-400">TOEIC 複習網站 · v1.0.25（2026-12-12 更新）</footer>
   </main>
 
   <script>
@@ -199,6 +199,7 @@
           audio.onerror = null;
           audio.onloadedmetadata = null;
           audio.oncanplay = null;
+          audio.onseeked = null;
           audio.muted = false;
           try { audio.pause(); } catch (e) {}
           if (ok) { if (onDone) onDone(); }
@@ -206,7 +207,7 @@
         };
         const startWatcher = () => {
           clearSpriteWatcher();
-          const maxMs = Math.max(3000, Math.round((durSec / effRate) * 1000) + 4500);
+          const maxMs = Math.max(1800, Math.round((durSec / effRate) * 1000) + 1800);
           const startedAt = Date.now();
           spriteWatchTimer = setInterval(() => {
             if (myId !== edgeAudioRunId) { clearSpriteWatcher(); return; }
@@ -218,12 +219,36 @@
         audio.onended = () => done(true);
         audio.onerror = () => done(false);
 
-        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+        const startAtTarget = () => {
+          if (settled || myId !== edgeAudioRunId) return;
+          try { audio.pause(); } catch (e) {}
           audio.muted = false;
-          try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
-          const p = audio.play();
-          if (p && typeof p.catch === 'function') p.catch(() => done(false));
-          startWatcher();
+          const beginPlay = () => {
+            if (settled || myId !== edgeAudioRunId) return;
+            try { audio.playbackRate = effRate; } catch (e) {}
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => done(false));
+            startWatcher();
+          };
+          if (Math.abs((audio.currentTime || 0) - startSec) <= 0.15) {
+            beginPlay();
+            return;
+          }
+          let seekDone = false;
+          let seekTimer = null;
+          const afterSeek = () => {
+            if (seekDone || settled || myId !== edgeAudioRunId) return;
+            seekDone = true;
+            if (seekTimer) { clearTimeout(seekTimer); seekTimer = null; }
+            audio.onseeked = null;
+            beginPlay();
+          };
+          audio.onseeked = afterSeek;
+          try { audio.currentTime = startSec; } catch (e) {}
+          seekTimer = setTimeout(afterSeek, 180);
+        };
+        if (audio.dataset.spriteUrl === spriteUrl && audio.readyState >= 1) {
+          startAtTarget();
         } else {
           let readyHandled = false;
           const onReady = () => {
@@ -231,17 +256,14 @@
             readyHandled = true;
             audio.onloadedmetadata = null;
             audio.oncanplay = null;
-            try { audio.currentTime = startSec; audio.playbackRate = effRate; } catch (e) {}
-            audio.muted = false;
-            const p2 = audio.play();
-            if (p2 && typeof p2.catch === 'function') p2.catch(() => done(false));
-            startWatcher();
+            startAtTarget();
           };
           audio.dataset.spriteUrl = spriteUrl;
           audio.onloadedmetadata = onReady;
           audio.oncanplay = onReady;
           audio.muted = true;
           audio.src = spriteUrl;
+          try { audio.load(); } catch (e) {}
           const p0 = audio.play();
           if (p0 && typeof p0.catch === 'function') p0.catch(() => {});
         }
@@ -285,6 +307,7 @@
             localAudioVoices.clear();
             data.voices.forEach(v => localAudioVoices.add(String(v)));
             syncTestAccentOptions();
+            if (document.getElementById('questionsContainer')) renderQuestions();
           }
         })
         .catch(() => {});
@@ -537,6 +560,15 @@
     };
     function getVoiceLabel(accent, gender = 'female') {
       const effGender = getEffectiveGender(gender);
+      if (hasLocalAudio()) {
+        const key = VOICE_KEY_MAP[`${accent}:${effGender}`];
+        const sprites = (localAudioManifest && localAudioManifest.sprites) || {};
+        if (key && (sprites[key] || localAudioVoices.has(key))) {
+          const a = ACCENT_ZH[accent] || '美式';
+          const g = effGender === 'male' ? '男音' : '女音';
+          return `${a}${g}`;
+        }
+      }
       const resolved = resolveVoice(accent, effGender);
       const a = ACCENT_ZH[resolved.actualAccent] || '美式';
       const g = effGender === 'male' ? '男音' : '女音';
@@ -652,8 +684,11 @@
           u.pitch = 1.0;
           u.volume = 1.0;
           if (resolved.voice) u.voice = resolved.voice;
-          u.onend = onSegDone;
-          u.onerror = () => { if (runId === speechRunId) finish(); };
+          let uSettled = false;
+          const uDone = () => { if (uSettled) return; uSettled = true; onSegDone(); };
+          u.onend = uDone;
+          u.onerror = () => { if (uSettled) return; uSettled = true; if (runId === speechRunId) finish(); };
+          setTimeout(uDone, 15000);
           activeUtteranceRef = u;
           try {
             if (!IS_IOS && window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -661,8 +696,21 @@
           } catch (e) { if (runId === speechRunId) finish(); }
         };
         if (hasLocalAudio()) {
-          const ok = playLocalAudioFile(seg.text, targetAccent, targetGender, effRate, onSegDone, playSegFallback);
-          if (ok) return;
+          const tryKeys = [];
+          const pushKey = (k) => { if (k && !tryKeys.includes(k)) tryKeys.push(k); };
+          pushKey(VOICE_KEY_MAP[`${targetAccent}:${targetGender}`]);
+          pushKey(VOICE_KEY_MAP[`${targetAccent}:${targetGender === 'male' ? 'female' : 'male'}`]);
+          if (seg.accent) pushKey(VOICE_KEY_MAP[`${seg.accent}:${seg.gender || 'female'}`]);
+          const sprites = (localAudioManifest && localAudioManifest.sprites) || {};
+          const hash = audioTextHash(seg.text);
+          const matchedKey = tryKeys.find(k => sprites[k] && sprites[k].clips && sprites[k].clips[hash])
+            || Object.keys(sprites).find(k => sprites[k] && sprites[k].clips && sprites[k].clips[hash]);
+          if (matchedKey) {
+            const matchedEntry = Object.entries(VOICE_KEY_MAP).find(([, v]) => v === matchedKey);
+            const [mAcc, mGen] = matchedEntry ? matchedEntry[0].split(':') : [targetAccent, targetGender];
+            const ok = playLocalAudioFile(seg.text, mAcc, mGen, effRate, onSegDone, playSegFallback);
+            if (ok) return;
+          }
         }
         playSegFallback();
       }
